@@ -1,0 +1,92 @@
+[
+  {
+    "code": "2330",
+    "name": "台積電",
+    "market": "tse",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "2454",
+    "name": "聯發科",
+    "market": "tse",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "3661",
+    "name": "世芯-KY",
+    "market": "tse",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "2303",
+    "name": "聯電",
+    "market": "tse",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "4967",
+    "name": "十銓",
+    "market": "tse",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "6237",
+    "name": "驊訊",
+    "market": "otc",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "7769",
+    "name": "鴻勁",
+    "market": "tse",
+    "group": "AI與半導體"
+  },
+  {
+    "code": "2308",
+    "name": "台達電",
+    "market": "tse",
+    "group": "電子與零組件"
+  },
+  {
+    "code": "2421",
+    "name": "建準",
+    "market": "tse",
+    "group": "電子與零組件"
+  },
+  {
+    "code": "4958",
+    "name": "臻鼎-KY",
+    "market": "tse",
+    "group": "電子與零組件"
+  },
+  {
+    "code": "4977",
+    "name": "眾達-KY",
+    "market": "tse",
+    "group": "電子與零組件"
+  },
+  {
+    "code": "1504",
+    "name": "東元",
+    "market": "tse",
+    "group": "傳產與車用"
+  },
+  {
+    "code": "2002",
+    "name": "中鋼",
+    "market": "tse",
+    "group": "傳產與車用"
+  },
+  {
+    "code": "2022",
+    "name": "聚亨",
+    "market": "tse",
+    "group": "傳產與車用"
+  },
+  {
+    "code": "2201",
+    "name": "裕隆",
+    "market": "tse",
+    "group": "傳產與車用"
+  }
+]

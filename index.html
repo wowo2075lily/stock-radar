@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="庫存雷達" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23121722'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23f43f5e' stroke-width='5' opacity='0.4'/%3E%3Ccircle cx='50' cy='50' r='20' fill='none' stroke='%2310b981' stroke-width='5' opacity='0.7'/%3E%3Cpath d='M26 62 L44 46 L56 54 L76 32' fill='none' stroke='%23fb7185' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23121722'/%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23f43f5e' stroke-width='5' opacity='0.4'/%3E%3Ccircle cx='50' cy='50' r='20' fill='none' stroke='%2310b981' stroke-width='5' opacity='0.7'/%3E%3Cpath d='M26 62 L44 46 L56 54 L76 32' fill='none' stroke='%23fb7185' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>我的庫存雷達</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #131822;
+      --card-border: #1f2737;
+      --text: #f1f5f9;
+      --muted: #8b98ae;
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.14);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 14px 10px;
+    }
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .btn-row { display: flex; gap: 6px; align-items: center; }
+    .scan-btn {
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: linear-gradient(135deg, rgba(244,63,94,0.22), rgba(245,158,11,0.18));
+      color: #ffe4e6;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .scan-btn:disabled { opacity: 0.6; }
+    .icon-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 14px 4px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .stat-box.active { border-color: var(--blue); background: rgba(56, 189, 248, 0.1); }
+    .stat-num { font-size: 16px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .group-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 14px 4px;
+      scrollbar-width: none;
+    }
+    .group-tabs::-webkit-scrollbar { display: none; }
+    .chip {
+      white-space: nowrap;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .chip.active { background: #1e293b; color: #fff; border-color: #475569; font-weight: 700; }
+    .col-header {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr 0.9fr;
+      padding: 8px 16px 4px;
+      font-size: 11px;
+      color: var(--muted);
+      align-items: center;
+    }
+    .help-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #263145;
+      color: #cbd5e1;
+      font-size: 10px;
+      margin-left: 3px;
+      cursor: pointer;
+    }
+    .list { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .stock-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr 0.9fr;
+      align-items: center;
+      cursor: pointer;
+    }
+    .stock-card.warn-border { border-color: rgba(244, 63, 94, 0.45); }
+    .stock-card.buy-border { border-color: rgba(56, 189, 248, 0.45); }
+    .s-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+    .s-code { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      line-height: 1.3;
+    }
+    .t-fire { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(251,191,36,0.3); }
+    .t-buy { background: var(--blue-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+    .t-warn { background: var(--red-bg); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+    .t-avoid { background: rgba(244,63,94,0.22); color: #fecdd3; border: 1px dashed rgba(244,63,94,0.6); }
+    .t-hot { background: var(--purple-bg); color: #d8b4fe; }
+    .t-chip { background: rgba(16,185,129,0.12); color: #6ee7b7; }
+    .lights-box { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.r { background: var(--red); box-shadow: 0 0 6px rgba(244,63,94,0.6); }
+    .dot.g { background: var(--green); box-shadow: 0 0 6px rgba(16,185,129,0.5); }
+    .arrows { display: flex; gap: 5px; font-size: 11px; font-weight: 800; }
+    .ar-up { color: var(--red); }
+    .ar-dn { color: var(--green); }
+    .dot-labels { display: flex; gap: 6px; font-size: 9px; color: var(--muted); }
+    .price-box { text-align: right; }
+    .price { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .chg { font-size: 12px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .up { color: var(--red); }
+    .dn { color: var(--green); }
+    .flat { color: #fbbf24; }
+    .vol-mini { font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .status-banner {
+      margin: 8px 12px 2px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+      display: none;
+    }
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-mask.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #141a26;
+      border-top: 1px solid #2b364c;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px 28px;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .close-btn {
+      background: #232d40;
+      border: none;
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .sec-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .kv {
+      background: #0e131c;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+    .kv span { display: block; font-size: 10px; color: var(--muted); }
+    .kv strong { font-size: 13px; margin-top: 2px; display: block; }
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: #0e131c;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .wl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #0e131c;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .input-row { display: flex; gap: 6px; margin-top: 8px; }
+    .input-row input, .input-row select {
+      background: #0e131c;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .primary-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title-row">
+      <div>
+        <div class="app-title">📡 我的庫存雷達 <span id="modeBadge" style="font-size:10px;background:#1e293b;color:#94a3b8;padding:2px 6px;border-radius:5px;">盤後定案</span></div>
+        <div class="sub-meta" id="metaText">資料載入中...</div>
+      </div>
+      <div class="btn-row">
+        <button class="scan-btn" id="scanBtn" onclick="runIntradayScan()">⚡ 盤中掃描</button>
+        <button class="icon-btn" onclick="openHelp()" title="燈號說明">?</button>
+        <button class="icon-btn" onclick="openSettings()" title="自選股管理">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-banner" id="scanBanner"></div>
+
+  <div class="summary-strip">
+    <div class="stat-box active" id="f-all" onclick="setFilter('all')">
+      <div class="stat-num" id="cnt-all">0</div>
+      <div class="stat-lbl">全部監控</div>
+    </div>
+    <div class="stat-box" id="f-buy" onclick="setFilter('buy')">
+      <div class="stat-num" style="color:#7dd3fc" id="cnt-buy">0</div>
+      <div class="stat-lbl">💎 可加碼</div>
+    </div>
+    <div class="stat-box" id="f-fire" onclick="setFilter('fire')">
+      <div class="stat-num" style="color:#fbbf24" id="cnt-fire">0</div>
+      <div class="stat-lbl">🔥 點火轉強</div>
+    </div>
+    <div class="stat-box" id="f-warn" onclick="setFilter('warn')">
+      <div class="stat-num" style="color:#fda4af" id="cnt-warn">0</div>
+      <div class="stat-lbl">🚨 預警避開</div>
+    </div>
+  </div>
+
+  <div class="group-tabs" id="groupTabs"></div>
+
+  <div class="col-header">
+    <div>股票 / 訊號標籤</div>
+    <div style="text-align:center;">燈號(短·中·長)<span class="help-dot" onclick="openHelp()">?</span></div>
+    <div style="text-align:right;">現價 / 漲跌</div>
+  </div>
+
+  <div class="list" id="stockList"></div>
+
+  <!-- 個股詳情彈窗 -->
+  <div class="modal-mask" id="detailModal" onclick="if(event.target===this)closeModal('detailModal')">
+    <div class="sheet" id="detailContent"></div>
+  </div>
+
+  <!-- 燈號白話說明彈窗 -->
+  <div class="modal-mask" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <strong style="font-size:16px;">📖 燈號與標籤白話說明</strong>
+        <button class="close-btn" onclick="closeModal('helpModal')">✕</button>
+      </div>
+      <div class="sec-title">三顆燈號（短・中・長均線位階）</div>
+      <div class="check-row"><span>第 1 顆（短）＝ 5 日線</span><span><b style="color:#f43f5e">紅</b>站上 / <b style="color:#10b981">綠</b>跌破</span></div>
+      <div class="check-row"><span>第 2 顆（中）＝ 20 日月線</span><span><b style="color:#f43f5e">紅</b>波段偏多 / <b style="color:#10b981">綠</b>轉弱</span></div>
+      <div class="check-row"><span>第 3 顆（長）＝ 60 日季線</span><span><b style="color:#f43f5e">紅</b>大方向多 / <b style="color:#10b981">綠</b>長空</span></div>
+      <div class="sec-title">進攻與加碼標籤</div>
+      <div class="check-row"><span>🔥 點火</span><span>漲幅 ≥ 3.5% ＋ 量比 ≥ 1.5 倍 ＋ 站穩5/20日線</span></div>
+      <div class="check-row"><span>💎 量縮回測可加碼</span><span>站穩月線 ＋ 法人連買 ＋ 拉回10日線量縮</span></div>
+      <div class="check-row"><span>⚡ 帶量突破可加碼</span><span>站穩月線 ＋ 法人連買 ＋ 放量突破20日高</span></div>
+      <div class="sec-title">風險與盤中倒貨警報</div>
+      <div class="check-row"><span>規則A：DIF2綠+回落10%</span><span>MACD動能連2天轉弱且距高點回檔 ≥ 10%</span></div>
+      <div class="check-row"><span>⚠️ 便宜陷阱</span><span>跌深逾12%但月線下彎且法人連賣，防亂攤平</span></div>
+      <div class="check-row"><span>🔴 盤中疑似倒貨</span><span>量比 ≥ 1.8倍 ＋ 跌破均價線 ＋ 高點回落 ≥ 3.5%</span></div>
+    </div>
+  </div>
+
+  <!-- 自選股設定彈窗 -->
+  <div class="modal-mask" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
+    <div class="sheet">
+      <div class="sheet-head">
+        <strong style="font-size:16px;">⚙️ 自選股清單管理</strong>
+        <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;line-height:1.5;">在這裡新增或刪除股票後，點下方「複製 watchlist.json」，貼回 GitHub 的 <b>watchlist.json</b> 就會納入每日自動更新。</p>
+      <div class="input-row">
+        <input id="newCode" placeholder="代號如 2317" style="width:32%" />
+        <input id="newName" placeholder="名稱如 鴻海" style="width:34%" />
+        <select id="newGroup" style="width:34%">
+          <option value="AI與半導體">AI與半導體</option>
+          <option value="電子與零組件">電子與零組件</option>
+          <option value="傳產與車用">傳產與車用</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="primary-btn" onclick="addStockItem()">＋ 新增股票</button>
+        <button class="primary-btn" style="background:#0f766e" onclick="copyWatchlistJson()">📋 複製 watchlist.json</button>
+      </div>
+      <div id="copyMsg" style="font-size:11px;color:#6ee7b7;margin-top:5px;"></div>
+      <div class="sec-title">目前監控名單（<span id="wlCount">0</span> 檔）</div>
+      <div id="wlList"></div>
+    </div>
+  </div>
+
+  <script>
+    let stockData = [];
+    let currentFilter = 'all';
+    let currentGroup = '全部';
+    let isIntraday = false;
+
+    async function init() {
+      try {
+        const res = await fetch('./data.json?t=' + Date.now());
+        const json = await res.json();
+        stockData = json.stocks || [];
+        document.getElementById('metaText').textContent = `資料日期 ${json.tradeDate} · 更新於 ${json.updatedAt}`;
+      } catch (e) {
+        document.getElementById('metaText').textContent = '尚未讀取到 data.json，請確認檔案已上傳';
+      }
+      renderGroups();
+      render();
+    }
+
+    function evaluateIntradayAlert(s) {
+      if (!s.intradayAlert) return null;
+      return s.intradayAlert;
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'buy', 'fire', 'warn'].forEach(k => {
+        document.getElementById('f-' + k).classList.toggle('active', k === f);
+      });
+      render();
+    }
+
+    function renderGroups() {
+      const groups = ['全部', ...new Set(stockData.map(s => s.group || '自選股'))];
+      const box = document.getElementById('groupTabs');
+      box.innerHTML = groups.map(g =>
+        `<div class="chip ${g === currentGroup ? 'active' : ''}" onclick="setGroup('${g}')">${g}</div>`
+      ).join('');
+    }
+
+    function setGroup(g) {
+      currentGroup = g;
+      renderGroups();
+      render();
+    }
+
+    function render() {
+      document.getElementById('cnt-all').textContent = stockData.length;
+      document.getElementById('cnt-buy').textContent = stockData.filter(s => s.buyMode).length;
+      document.getElementById('cnt-fire').textContent = stockData.filter(s => s.ignition).length;
+      document.getElementById('cnt-warn').textContent = stockData.filter(s => s.avoidCount > 0 || s.intradayAlert).length;
+
+      const filtered = stockData.filter(s => {
+        if (currentGroup !== '全部' && s.group !== currentGroup) return false;
+        if (currentFilter === 'buy') return !!s.buyMode;
+        if (currentFilter === 'fire') return !!s.ignition;
+        if (currentFilter === 'warn') return s.avoidCount > 0 || !!s.intradayAlert;
+        return true;
+      });
+
+      const list = document.getElementById('stockList');
+      list.innerHTML = filtered.map(s => {
+        const cls = s.change > 0 ? 'up' : (s.change < 0 ? 'dn' : 'flat');
+        const sign = s.change > 0 ? '+' : '';
+        const tags = [];
+        if (s.intradayAlert) tags.push(`<span class="tag t-warn">${s.intradayAlert}</span>`);
+        if (s.ignition) tags.push(`<span class="tag t-fire">🔥點火</span>`);
+        if (s.buyMode === 'pullback') tags.push(`<span class="tag t-buy">💎量縮回測可加碼</span>`);
+        if (s.buyMode === 'breakout') tags.push(`<span class="tag t-buy">⚡帶量突破可加碼</span>`);
+        if (s.overheated) tags.push(`<span class="tag t-hot">乖離偏高·續抱</span>`);
+        if (s.ruleA) tags.push(`<span class="tag t-warn">規則A：DIF2綠+回落10%</span>`);
+        if (s.valueTrap) tags.push(`<span class="tag t-warn">⚠️便宜陷阱</span>`);
+        if (s.bigPlayerExit) tags.push(`<span class="tag t-warn">🏃大戶跑</span>`);
+        if (s.avoidCount > 0) tags.push(`<span class="tag t-avoid">避開×${s.avoidCount}</span>`);
+        if (s.trustStreak >= 2) tags.push(`<span class="tag t-chip">投信連${s.trustStreak}買</span>`);
+        else if (s.foreignStreak >= 3) tags.push(`<span class="tag t-chip">外資連${s.foreignStreak}買</span>`);
+
+        const cardBorder = (s.avoidCount > 0 || s.intradayAlert) ? 'warn-border' : (s.buyMode ? 'buy-border' : '');
+
+        return `
+          <div class="stock-card ${cardBorder}" onclick="openDetail('${s.code}')">
+            <div>
+              <div class="s-name">${s.name} <span class="s-code">${s.code}</span></div>
+              <div class="tags">${tags.length ? tags.join('') : '<span class="tag" style="background:#1e293b;color:#94a3b8;">趨勢觀察中</span>'}</div>
+            </div>
+            <div class="lights-box">
+              <div class="dots">
+                <span class="dot ${s.lights[0] ? 'r' : 'g'}"></span>
+                <span class="dot ${s.lights[1] ? 'r' : 'g'}"></span>
+                <span class="dot ${s.lights[2] ? 'r' : 'g'}"></span>
+              </div>
+              <div class="arrows">
+                <span class="${s.arrows[0]==='↗'?'ar-up':'ar-dn'}">${s.arrows[0]}</span>
+                <span class="${s.arrows[1]==='↗'?'ar-up':'ar-dn'}">${s.arrows[1]}</span>
+                <span class="${s.arrows[2]==='↗'?'ar-up':'ar-dn'}">${s.arrows[2]}</span>
+              </div>
+              <div class="dot-labels"><span>短</span><span>中</span><span>長</span></div>
+            </div>
+            <div class="price-box">
+              <div class="price ${cls}">${Number(s.close).toFixed(2)}</div>
+              <div class="chg ${cls}">${sign}${Number(s.changePct).toFixed(2)}%</div>
+              <div class="vol-mini">量比 ${s.volRatio}x</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function runIntradayScan() {
+      const btn = document.getElementById('scanBtn');
+      const banner = document.getElementById('scanBanner');
+      btn.disabled = true;
+      btn.textContent = '掃描中...';
+      banner.style.display = 'block';
+      banner.textContent = '正在向證交所抓最新即時報價與預估成交量...';
+
+      try {
+        const query = stockData.map(s => `${s.market === 'otc' ? 'otc' : 'tse'}_${s.code}.tw`).join('|');
+        const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(query)}&json=1&delay=0`;
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(twseUrl)}`;
+        const res = await fetch(proxyUrl);
+        const data = await res.json();
+        const msgs = data.msgArray || [];
+
+        const now = new Date();
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const elapsed = Math.max(30, Math.min(270, mins - 540));
+        const timeScale = (mins >= 540 && mins <= 810) ? (270 / elapsed) : 1.0;
+
+        let updatedCount = 0;
+        msgs.forEach(m => {
+          const s = stockData.find(x => x.code === m.c);
+          if (!s) return;
+          const z = parseFloat(m.z);
+          const y = parseFloat(m.y);
+          const h = parseFloat(m.h);
+          const l = parseFloat(m.l);
+          const v = parseInt(m.v || '0', 10);
+          if (!isNaN(z) && z > 0) {
+            s.close = z;
+            if (!isNaN(y) && y > 0) {
+              s.change = +(z - y).toFixed(2);
+              s.changePct = +(((z - y) / y) * 100).toFixed(2);
+            }
+            if (!isNaN(h) && h > 0) {
+              s.high = h;
+              s.highDropPct = +(((h - z) / h) * 100).toFixed(2);
+            }
+            if (!isNaN(h) && !isNaN(l) && h > 0 && l > 0) {
+              s.vwap = +((h + l + z) / 3).toFixed(2);
+            }
+            if (v > 0 && s.volMa5 > 0) {
+              const estVol = Math.round(v * timeScale);
+              s.volToday = v;
+              s.volRatio = +(estVol / s.volMa5).toFixed(2);
+            }
+            s.lights = [s.close >= s.ma5, s.close >= s.ma20, s.close >= s.ma60];
+
+            // 盤中抓倒貨三級警報
+            s.intradayAlert = null;
+            if (s.volRatio >= 1.5 && (s.close < s.ma5 || s.close < s.ma20) && s.changePct < 0) {
+              s.intradayAlert = '🚨 放量破線';
+            } else if (s.volRatio >= 1.8 && s.close < s.vwap && s.highDropPct >= 3.5) {
+              s.intradayAlert = s.bias20d >= 5 ? '🔴 疑似倒貨' : '🟣 低檔洗盤觀察';
+            } else if (s.volRatio >= 1.5 && s.highDropPct >= 2.5) {
+              s.intradayAlert = '🟡 爆量遇壓';
+            }
+            updatedCount++;
+          }
+        });
+
+        if (updatedCount > 0) {
+          isIntraday = true;
+          document.getElementById('modeBadge').textContent = '盤中即時';
+          document.getElementById('modeBadge').style.background = 'rgba(244,63,94,0.25)';
+          document.getElementById('modeBadge').style.color = '#fda4af';
+          banner.textContent = `已完成盤中掃描（更新 ${updatedCount} 檔即時價量，預估量倍率 ${timeScale.toFixed(1)}x）`;
+          render();
+        } else {
+          banner.textContent = '目前非盤中交易時段或證交所暫無即時成交價，維持顯示最新盤後資料。';
+        }
+      } catch (err) {
+        banner.textContent = '即時報價連線暫時忙線，請稍後再按一次「盤中掃描」。';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ 盤中掃描';
+      }
+    }
+
+    function openDetail(code) {
+      const s = stockData.find(x => x.code === code);
+      if (!s) return;
+      const g = s.gates || {};
+      const html = `
+        <div class="sheet-head">
+          <div>
+            <strong style="font-size:18px;">${s.name} ${s.code}</strong>
+            <span style="font-size:12px;color:#94a3b8;margin-left:6px;">${s.group}</span>
+          </div>
+          <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+        </div>
+        <div class="sec-title">關鍵價量與均線位置</div>
+        <div class="kv-grid">
+          <div class="kv"><span>最新股價</span><strong>${s.close} (${s.changePct > 0 ? '+' : ''}${s.changePct}%)</strong></div>
+          <div class="kv"><span>預估量比</span><strong>${s.volRatio}x (5日均 ${s.volMa5}張)</strong></div>
+          <div class="kv"><span>月線乖離</span><strong>${s.bias20d}%</strong></div>
+          <div class="kv"><span>5日 / 10日線</span><strong>${s.ma5} / ${s.ma10}</strong></div>
+          <div class="kv"><span>20日(月) / 60日(季)</span><strong>${s.ma20} / ${s.ma60}</strong></div>
+          <div class="kv"><span>高點回落 / DIF連弱</span><strong>-${s.drawdownPct}% / ${s.difGreenDays}天</strong></div>
+        </div>
+        <div class="sec-title">三大法人籌碼動態（盤後更新）</div>
+        <div class="kv-grid" style="grid-template-columns:repeat(2,1fr);">
+          <div class="kv"><span>外資今日 / 連續</span><strong>${s.foreignToday > 0 ? '+' : ''}${s.foreignToday} 張（${s.foreignStreak >= 0 ? '連買 ' + s.foreignStreak : '連賣 ' + Math.abs(s.foreignStreak)} 天）</strong></div>
+          <div class="kv"><span>投信今日 / 連續</span><strong>${s.trustToday > 0 ? '+' : ''}${s.trustToday} 張（${s.trustStreak >= 0 ? '連買 ' + s.trustStreak : '連賣 ' + Math.abs(s.trustStreak)} 天）</strong></div>
+        </div>
+        <div class="sec-title">可加碼四道關卡＋安全鎖</div>
+        <div class="check-row"><span>1. 趨勢順風（站穩月線且月線向上）</span><span>${g.trend ? '✅ 通過' : '❌ 未過'}</span></div>
+        <div class="check-row"><span>2. 籌碼護航（投信連2買 / 外資連3買 / 土洋合買）</span><span>${g.chip ? '✅ 通過' : '❌ 未過'}</span></div>
+        <div class="check-row"><span>3. 位階安全（月線乖離 ≤ 10% 不追高）</span><span>${g.position ? '✅ 通過' : (s.overheated ? '⚠️ 過熱續抱' : '❌ 未過')}</span></div>
+        <div class="check-row"><span>4. 買點觸發（量縮回測10日線 或 帶量突破）</span><span>${g.trigger ? '✅ 通過' : '⏳ 等待買點'}</span></div>
+        <div class="check-row"><span>5. 零警告安全鎖（無規則A / 便宜陷阱 / 大戶跑）</span><span>${g.safe ? '✅ 安全' : '🚨 封鎖禁買'}</span></div>
+      `;
+      document.getElementById('detailContent').innerHTML = html;
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function openHelp() { document.getElementById('helpModal').classList.add('open'); }
+
+    function openSettings() {
+      renderWlList();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+
+    function renderWlList() {
+      document.getElementById('wlCount').textContent = stockData.length;
+      document.getElementById('wlList').innerHTML = stockData.map((s, idx) => `
+        <div class="wl-row">
+          <span><b>${s.name}</b> (${s.code}) · <small style="color:#94a3b8">${s.group}</small></span>
+          <button onclick="removeStockItem(${idx})" style="background:#3f1d28;color:#fda4af;border:none;border-radius:6px;padding:4px 8px;font-size:11px;">刪除</button>
+        </div>
+      `).join('');
+    }
+
+    function addStockItem() {
+      const code = document.getElementById('newCode').value.trim();
+      const name = document.getElementById('newName').value.trim();
+      const group = document.getElementById('newGroup').value;
+      if (!code || !name) return;
+      if (stockData.some(s => s.code === code)) return;
+      stockData.push({
+        code, name, market: 'tse', group, date: '-', open: 0, high: 0, low: 0, close: 0, prevClose: 0,
+        change: 0, changePct: 0, volToday: 0, volMa5: 1, volRatio: 1, ma5: 0, ma10: 0, ma20: 0, ma60: 0,
+        vwap: 0, highDropPct: 0, drawdownPct: 0, bias20d: 0, difGreenDays: 0, lights: [true, true, true],
+        arrows: ['↗', '↗', '↗'], foreignToday: 0, trustToday: 0, foreignStreak: 0, trustStreak: 0,
+        ignition: false, ruleA: false, valueTrap: false, bigPlayerExit: false, avoidCount: 0,
+        buyMode: null, overheated: false, gates: {trend:false, chip:false, position:false, trigger:false, safe:true}
+      });
+      document.getElementById('newCode').value = '';
+      document.getElementById('newName').value = '';
+      renderWlList();
+      renderGroups();
+      render();
+    }
+
+    function removeStockItem(idx) {
+      stockData.splice(idx, 1);
+      renderWlList();
+      renderGroups();
+      render();
+    }
+
+    function copyWatchlistJson() {
+      const out = stockData.map(s => ({ code: s.code, name: s.name, market: s.market || 'tse', group: s.group || '自選股' }));
+      navigator.clipboard.writeText(JSON.stringify(out, null, 2));
+      document.getElementById('copyMsg').textContent = '✅ 已複製最新 watchlist.json！貼回 GitHub 即可生效。';
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    init();
+  </script>
+</body>
+</html>
