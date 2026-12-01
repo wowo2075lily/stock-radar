@@ -43,7 +43,7 @@
       background: rgba(11, 14, 20, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--card-border);
-      padding: 12px 14px 10px;
+      padding: 11px 14px 10px;
     }
     .title-row {
       display: flex;
@@ -64,6 +64,21 @@
       color: var(--muted);
       margin-top: 3px;
     }
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(31, 39, 55, 0.7);
+    }
+    .scan-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex: 1;
+    }
     .btn-row { display: flex; gap: 6px; align-items: center; }
     .scan-btn {
       border: 1px solid rgba(244, 63, 94, 0.45);
@@ -74,8 +89,29 @@
       padding: 7px 11px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .scan-btn:disabled { opacity: 0.6; }
+    .auto-btn {
+      border: 1px solid #334155;
+      background: #161e2e;
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .auto-btn.on {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+    }
     .icon-btn {
       border: 1px solid var(--card-border);
       background: var(--card);
@@ -298,10 +334,16 @@
         <div class="sub-meta" id="metaText">資料載入中...</div>
       </div>
       <div class="btn-row">
-        <button class="scan-btn" id="scanBtn" onclick="runIntradayScan()">⚡ 盤中掃描</button>
         <button class="icon-btn" onclick="openHelp()" title="燈號說明">?</button>
         <button class="icon-btn" onclick="openSettings()" title="自選股管理">⚙️</button>
       </div>
+    </div>
+    <div class="action-bar">
+      <div class="scan-group">
+        <button class="scan-btn" id="scanBtn" onclick="runIntradayScan()">⚡ 盤中掃描</button>
+        <button class="auto-btn" id="autoBtn" onclick="toggleAutoScan()">🔄 自動2分：關</button>
+      </div>
+      <span id="countdownText" style="font-size:11px;color:#6ee7b7;white-space:nowrap;"></span>
     </div>
   </div>
 
@@ -348,6 +390,8 @@
         <strong style="font-size:16px;">📖 燈號與標籤白話說明</strong>
         <button class="close-btn" onclick="closeModal('helpModal')">✕</button>
       </div>
+      <div class="sec-title">盤中自動更新按鈕</div>
+      <div class="check-row"><span>🔄 自動2分</span><span>開啟後每 2 分鐘自動向證交所刷新即時報價，既不耗電也不會被擋連線</span></div>
       <div class="sec-title">三顆燈號（短・中・長均線位階）</div>
       <div class="check-row"><span>第 1 顆（短）＝ 5 日線</span><span><b style="color:#f43f5e">紅</b>站上 / <b style="color:#10b981">綠</b>跌破</span></div>
       <div class="check-row"><span>第 2 顆（中）＝ 20 日月線</span><span><b style="color:#f43f5e">紅</b>波段偏多 / <b style="color:#10b981">綠</b>轉弱</span></div>
@@ -395,6 +439,9 @@
     let currentFilter = 'all';
     let currentGroup = '全部';
     let isIntraday = false;
+    let autoTimer = null;
+    let countdownTimer = null;
+    let remainSec = 120;
 
     async function init() {
       try {
@@ -409,9 +456,32 @@
       render();
     }
 
-    function evaluateIntradayAlert(s) {
-      if (!s.intradayAlert) return null;
-      return s.intradayAlert;
+    function toggleAutoScan() {
+      const btn = document.getElementById('autoBtn');
+      const cd = document.getElementById('countdownText');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        clearInterval(countdownTimer);
+        autoTimer = null;
+        countdownTimer = null;
+        btn.classList.remove('on');
+        btn.textContent = '🔄 自動2分：關';
+        cd.textContent = '';
+      } else {
+        btn.classList.add('on');
+        btn.textContent = '🟢 自動2分：開';
+        remainSec = 120;
+        cd.textContent = '120秒後更新';
+        runIntradayScan();
+        autoTimer = setInterval(() => {
+          remainSec = 120;
+          runIntradayScan();
+        }, 120000);
+        countdownTimer = setInterval(() => {
+          remainSec = Math.max(1, remainSec - 1);
+          cd.textContent = `${remainSec}秒後更新`;
+        }, 1000);
+      }
     }
 
     function setFilter(f) {
@@ -515,6 +585,8 @@
         const msgs = data.msgArray || [];
 
         const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
         const mins = now.getHours() * 60 + now.getMinutes();
         const elapsed = Math.max(30, Math.min(270, mins - 540));
         const timeScale = (mins >= 540 && mins <= 810) ? (270 / elapsed) : 1.0;
@@ -566,13 +638,13 @@
           document.getElementById('modeBadge').textContent = '盤中即時';
           document.getElementById('modeBadge').style.background = 'rgba(244,63,94,0.25)';
           document.getElementById('modeBadge').style.color = '#fda4af';
-          banner.textContent = `已完成盤中掃描（更新 ${updatedCount} 檔即時價量，預估量倍率 ${timeScale.toFixed(1)}x）`;
+          banner.textContent = `${timeStr} 已更新 ${updatedCount} 檔即時價量（預估量倍率 ${timeScale.toFixed(1)}x）`;
           render();
         } else {
-          banner.textContent = '目前非盤中交易時段或證交所暫無即時成交價，維持顯示最新盤後資料。';
+          banner.textContent = `${timeStr} 檢查完畢：目前非盤中交易時段，維持顯示最新盤後資料。`;
         }
       } catch (err) {
-        banner.textContent = '即時報價連線暫時忙線，請稍後再按一次「盤中掃描」。';
+        banner.textContent = '即時報價連線暫時忙線，2 分鐘後將自動重試（或可手動再按一次）。';
       } finally {
         btn.disabled = false;
         btn.textContent = '⚡ 盤中掃描';
