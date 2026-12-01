@@ -154,11 +154,11 @@
       color: #94a3b8;
       line-height: 1.45;
     }
-    /* 主分頁切換：我的課表 vs 盤後挖寶 */
+    /* 三分頁切換：我的課表 vs 盤後挖寶 vs 待觀察 */
     .mode-switcher {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
       padding: 10px 12px 2px;
     }
     .mode-tab {
@@ -166,11 +166,12 @@
       border: 1px solid var(--card-border);
       color: var(--muted);
       border-radius: 11px;
-      padding: 9px 10px;
-      font-size: 13px;
+      padding: 9px 4px;
+      font-size: 12px;
       font-weight: 800;
       text-align: center;
       cursor: pointer;
+      white-space: nowrap;
     }
     .mode-tab.active {
       background: #1e293b;
@@ -181,6 +182,11 @@
       background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(244,63,94,0.18));
       border-color: rgba(251, 191, 36, 0.55);
       color: #fde68a;
+    }
+    .mode-tab.watch.active {
+      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(16,185,129,0.16));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
     }
     .summary-strip {
       display: grid;
@@ -220,7 +226,7 @@
     .chip.active { background: #1e293b; color: #fff; border-color: #475569; font-weight: 700; }
     .col-header {
       display: grid;
-      grid-template-columns: 1.5fr 0.8fr 0.9fr;
+      grid-template-columns: 1.55fr 0.75fr 0.9fr;
       padding: 8px 16px 4px;
       font-size: 11px;
       color: var(--muted);
@@ -246,20 +252,30 @@
       border-radius: 13px;
       padding: 11px 12px;
       display: grid;
-      grid-template-columns: 1.5fr 0.8fr 0.9fr;
+      grid-template-columns: 1.55fr 0.75fr 0.9fr;
       align-items: center;
       cursor: pointer;
     }
     .stock-card.warn-border { border-color: rgba(244, 63, 94, 0.45); }
     .stock-card.buy-border { border-color: rgba(56, 189, 248, 0.45); }
     .stock-card.treasure-border { border-color: rgba(251, 191, 36, 0.45); }
-    .s-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 5px; }
+    .stock-card.watch-border { border-color: rgba(56, 189, 248, 0.42); }
+    .s-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .s-code { font-size: 11px; color: var(--muted); font-weight: 600; }
     .defense-mini {
       font-size: 11px;
       color: #93c5fd;
       margin-top: 4px;
       font-weight: 600;
+    }
+    .track-box {
+      margin-top: 5px;
+      padding: 5px 7px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #263349;
+      font-size: 11px;
+      line-height: 1.45;
     }
     .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
     .tag {
@@ -311,6 +327,16 @@
       color: #fde68a;
       line-height: 1.5;
     }
+    .watch-intro {
+      margin: 8px 12px 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12px;
+      color: #bae6fd;
+      line-height: 1.5;
+    }
     .modal-mask {
       position: fixed;
       inset: 0;
@@ -324,7 +350,7 @@
     .sheet {
       width: 100%;
       max-width: 520px;
-      max-height: 86vh;
+      max-height: 88vh;
       overflow-y: auto;
       background: #141a26;
       border-top: 1px solid #2b364c;
@@ -357,6 +383,16 @@
       color: #e0f2fe;
       font-size: 13px;
       font-weight: 700;
+    }
+    .track-detail-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #d1fae5;
+      font-size: 12.5px;
+      line-height: 1.5;
     }
     .sec-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
     .kv-grid {
@@ -407,10 +443,16 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 12.5px;
       cursor: pointer;
+    }
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
     }
   </style>
 </head>
@@ -447,10 +489,11 @@
 
   <div class="status-banner" id="scanBanner"></div>
 
-  <!-- 主視圖切換：我的課表 vs 盤後挖寶 -->
+  <!-- 三主分頁切換：我的課表 / 盤後挖寶 / 待觀察 -->
   <div class="mode-switcher">
     <div class="mode-tab active" id="view-mine" onclick="switchView('mine')">📋 我的課表 (<span id="mineCount">0</span>)</div>
     <div class="mode-tab treasure" id="view-treasure" onclick="switchView('treasure')">🌟 盤後挖寶 (<span id="treasureCount">0</span>)</div>
+    <div class="mode-tab watch" id="view-watch" onclick="switchView('watch')">👀 待觀察 (<span id="watchCount">0</span>)</div>
   </div>
 
   <!-- 我的課表專屬篩選列 -->
@@ -478,11 +521,19 @@
 
   <!-- 盤後挖寶說明橫幅 -->
   <div id="treasureBanner" class="treasure-intro" style="display:none;">
-    每日盤後自動從全市場 1,800 檔股票中，精選<strong>「法人連買＋量增剛起漲＋未追高」</strong>的前 5 名潛力股。點擊個股可查看明確防守底線價。
+    每日盤後自動精選全市場<strong>「法人連買＋量增剛起漲＋未追高」</strong>前 5 名。點開喜歡的個股可按<strong>「👀 加入待觀察」</strong>，系統會自動鎖定今天的建議參考價並持續追蹤波動！
+  </div>
+
+  <!-- 待觀察名單說明橫幅 -->
+  <div id="watchBanner" class="watch-intro" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span>已永久記住妳加入觀察的股票與<strong>當天建議價</strong>，每次開啟或按更新會自動刷新最新波動價與防守底線。</span>
+      <button class="primary-btn" style="padding:6px 10px;font-size:11px;white-space:nowrap;background:#0284c7;" onclick="refreshWatchQuotes(true)">🔄 更新波動價</button>
+    </div>
   </div>
 
   <div class="col-header">
-    <div>股票 / 防守底線價</div>
+    <div>股票 / 防守與觀察追蹤</div>
     <div style="text-align:center;">燈號(短·中·長)<span class="help-dot" onclick="openHelp()">?</span></div>
     <div style="text-align:right;">現價 / 漲跌</div>
   </div>
@@ -503,15 +554,12 @@
       </div>
       <div class="sec-title">每天 3 步驟照表操課</div>
       <div class="check-row"><span>1. 早上 08:40 看美股條</span><span>亮藍燈「偏弱」時，9 點開盤先觀望、不急著買進</span></div>
-      <div class="check-row"><span>2. 盤中開「🔄 自動2分」</span><span>每 2 分鐘自動幫妳檢查 15 檔有沒有主力偷倒貨</span></div>
+      <div class="check-row"><span>2. 挖寶看到喜歡的先放「👀 待觀察」</span><span>一鍵自動鎖定當天建議價，之後每天自動幫妳算波動 % 數</span></div>
       <div class="check-row"><span>3. 盯緊「🛡️ 防守底線價」</span><span>收盤價在防守價之上就續抱；跌破就照紀律減碼一半</span></div>
       <div class="sec-title">三顆燈號（短・中・長方向）</div>
       <div class="check-row"><span>第 1 顆（短）＝ 5 日線</span><span><b style="color:#f43f5e">紅</b>站上 / <b style="color:#10b981">綠</b>跌破</span></div>
       <div class="check-row"><span>第 2 顆（中）＝ 20 日月線</span><span><b style="color:#f43f5e">紅</b>波段偏多 / <b style="color:#10b981">綠</b>轉弱</span></div>
       <div class="check-row"><span>第 3 顆（長）＝ 60 日季線</span><span><b style="color:#f43f5e">紅</b>大方向多 / <b style="color:#10b981">綠</b>長空</span></div>
-      <div class="sec-title">重要警告標籤</div>
-      <div class="check-row"><span>規則A：DIF2綠+回落10%</span><span>連續兩天腳軟沒力，且從高點滑落 10%，先別接刀</span></div>
-      <div class="check-row"><span>🔴 疑似倒貨 / 🚨 放量破線</span><span>盤中爆量下殺，主力可能正在偷跑，提高警覺</span></div>
     </div>
   </div>
 
@@ -519,13 +567,13 @@
   <div class="modal-mask" id="settingsModal" onclick="if(event.target===this)closeModal('settingsModal')">
     <div class="sheet">
       <div class="sheet-head">
-        <strong style="font-size:16px;">⚙️ 自選股清單管理</strong>
+        <strong style="font-size:16px;">⚙️ 我的課表清單管理</strong>
         <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
       </div>
-      <p style="font-size:12px;color:#94a3b8;line-height:1.5;">在這裡新增或刪除股票後，點下方「複製 watchlist.json」，貼回 GitHub 的 <b>watchlist.json</b> 就會納入每日自動更新。</p>
+      <p style="font-size:12px;color:#94a3b8;line-height:1.5;">在這裡新增或刪除股票後，點下方「複製 watchlist.json」，貼回 GitHub 的 <b>watchlist.json</b> 就會納入每日雲端排程。</p>
       <div class="input-row">
-        <input id="newCode" placeholder="代號如 2317" style="width:32%" />
-        <input id="newName" placeholder="名稱如 鴻海" style="width:34%" />
+        <input id="newCode" placeholder="代號如 2308" style="width:32%" />
+        <input id="newName" placeholder="名稱如 台達電" style="width:34%" />
         <select id="newGroup" style="width:34%">
           <option value="AI與半導體">AI與半導體</option>
           <option value="電子與零組件">電子與零組件</option>
@@ -537,14 +585,16 @@
         <button class="primary-btn" style="background:#0f766e" onclick="copyWatchlistJson()">📋 複製 watchlist.json</button>
       </div>
       <div id="copyMsg" style="font-size:11px;color:#6ee7b7;margin-top:5px;"></div>
-      <div class="sec-title">目前監控名單（<span id="wlCount">0</span> 檔）</div>
+      <div class="sec-title">目前我的課表名單（<span id="wlCount">0</span> 檔）</div>
       <div id="wlList"></div>
     </div>
   </div>
 
   <script>
+    const WATCH_STORAGE_KEY = 'stock_radar_pending_watch_v1';
     let stockData = [];
     let treasureData = [];
+    let watchList = []; // 儲存在 localStorage 的待觀察名單
     let usMarketData = null;
     let currentView = 'mine';
     let currentFilter = 'all';
@@ -553,7 +603,24 @@
     let countdownTimer = null;
     let remainSec = 120;
 
+    function loadWatchStorage() {
+      try {
+        const raw = localStorage.getItem(WATCH_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveWatchStorage() {
+      try {
+        localStorage.setItem(WATCH_STORAGE_KEY, JSON.stringify(watchList));
+      } catch (e) {}
+    }
+
     async function init() {
+      watchList = loadWatchStorage();
       try {
         const res = await fetch('./data.json?t=' + Date.now());
         const json = await res.json();
@@ -561,12 +628,30 @@
         treasureData = json.treasurePicks || [];
         usMarketData = json.usMarket || null;
         document.getElementById('metaText').textContent = `資料日期 ${json.tradeDate} · 更新於 ${json.updatedAt}`;
+
+        // 同步最新的盤後技術/籌碼數據到待觀察名單（保留鎖定的 addedPrice 與 addedDate）
+        watchList = watchList.map(w => {
+          const fresh = stockData.find(x => x.code === w.code) || treasureData.find(x => x.code === w.code);
+          if (fresh) {
+            return {
+              ...fresh,
+              addedPrice: w.addedPrice,
+              addedDate: w.addedDate,
+              addedReason: w.addedReason || fresh.reason || ''
+            };
+          }
+          return w;
+        });
+        saveWatchStorage();
       } catch (e) {
         document.getElementById('metaText').textContent = '尚未讀取到 data.json，請確認檔案已上傳';
       }
       renderUsBar();
       renderGroups();
       render();
+      if (watchList.length > 0) {
+        refreshWatchQuotes(false);
+      }
     }
 
     function renderUsBar() {
@@ -599,9 +684,14 @@
       currentView = v;
       document.getElementById('view-mine').classList.toggle('active', v === 'mine');
       document.getElementById('view-treasure').classList.toggle('active', v === 'treasure');
+      document.getElementById('view-watch').classList.toggle('active', v === 'watch');
       document.getElementById('mineControls').style.display = v === 'mine' ? 'block' : 'none';
       document.getElementById('treasureBanner').style.display = v === 'treasure' ? 'block' : 'none';
+      document.getElementById('watchBanner').style.display = v === 'watch' ? 'block' : 'none';
       render();
+      if (v === 'watch' && watchList.length > 0) {
+        refreshWatchQuotes(false);
+      }
     }
 
     function toggleAutoScan() {
@@ -664,6 +754,7 @@
     function render() {
       document.getElementById('mineCount').textContent = stockData.length;
       document.getElementById('treasureCount').textContent = treasureData.length;
+      document.getElementById('watchCount').textContent = watchList.length;
       document.getElementById('cnt-all').textContent = stockData.length;
       document.getElementById('cnt-buy').textContent = stockData.filter(s => s.buyMode).length;
       document.getElementById('cnt-fire').textContent = stockData.filter(s => s.ignition).length;
@@ -672,6 +763,8 @@
       let displayList = [];
       if (currentView === 'treasure') {
         displayList = treasureData;
+      } else if (currentView === 'watch') {
+        displayList = watchList;
       } else {
         displayList = stockData.filter(s => {
           if (currentGroup !== '全部' && s.group !== currentGroup) return false;
@@ -687,13 +780,20 @@
         list.innerHTML = `<div style="text-align:center;padding:28px 16px;color:#8b98ae;font-size:13px;">今日尚未執行盤後全市場掃描，或今日大盤偏弱無符合四道關卡之標的（寧缺勿濫）。</div>`;
         return;
       }
+      if (!displayList.length && currentView === 'watch') {
+        list.innerHTML = `<div style="text-align:center;padding:28px 16px;color:#8b98ae;font-size:13px;line-height:1.6;">目前還沒有待觀察的股票喔！<br>去隔壁 <b>「🌟 盤後挖寶」</b> 點開喜歡的個股，按 <b>「👀 加入待觀察」</b> 就會自動鎖定今天的建議價並永久存放在這裡。</div>`;
+        return;
+      }
 
       list.innerHTML = displayList.map((s, idx) => {
         const cls = s.change > 0 ? 'up' : (s.change < 0 ? 'dn' : 'flat');
         const sign = s.change > 0 ? '+' : '';
         const tags = [];
+        const isWatched = watchList.some(w => w.code === s.code);
+
         if (currentView === 'treasure') {
           tags.push(`<span class="tag t-fire">🌟 精選第${idx + 1}名</span>`);
+          if (isWatched) tags.push(`<span class="tag t-chip">👀 已在待觀察</span>`);
           if (s.reason) tags.push(`<span class="tag t-buy">${s.reason}</span>`);
         }
         if (s.intradayAlert) tags.push(`<span class="tag t-warn">${s.intradayAlert}</span>`);
@@ -709,38 +809,144 @@
         else if (s.foreignStreak >= 3) tags.push(`<span class="tag t-chip">外資連${s.foreignStreak}買</span>`);
 
         const defPrice = calcDefense(s);
+
+        // 待觀察專屬追蹤區塊：顯示鎖定的當天建議價 vs 目前波動價
+        let watchTrackHtml = '';
+        if (currentView === 'watch' && s.addedPrice > 0) {
+          const diff = +(s.close - s.addedPrice).toFixed(2);
+          const diffPct = +(((s.close - s.addedPrice) / s.addedPrice) * 100).toFixed(2);
+          const dCls = diff > 0 ? 'up' : (diff < 0 ? 'dn' : 'flat');
+          const dSign = diff > 0 ? '+' : '';
+          watchTrackHtml = `
+            <div class="track-box">
+              <div style="color:#94a3b8;">📌 ${s.addedDate || '加入日'} 建議價：<b style="color:#f8fafc;">${Number(s.addedPrice).toFixed(2)} 元</b></div>
+              <div>📈 追蹤後波動：<b class="${dCls}">${dSign}${diff.toFixed(2)} 元 (${dSign}${diffPct.toFixed(2)}%)</b></div>
+            </div>
+          `;
+        }
+
         const cardBorder = currentView === 'treasure'
           ? 'treasure-border'
-          : ((s.avoidCount > 0 || s.intradayAlert) ? 'warn-border' : (s.buyMode ? 'buy-border' : ''));
+          : (currentView === 'watch'
+            ? 'watch-border'
+            : ((s.avoidCount > 0 || s.intradayAlert) ? 'warn-border' : (s.buyMode ? 'buy-border' : '')));
+
+        const lightsArr = s.lights || [true, true, true];
+        const arrowsArr = s.arrows || ['↗', '↗', '↗'];
 
         return `
           <div class="stock-card ${cardBorder}" onclick="openDetail('${s.code}', '${currentView}')">
             <div>
               <div class="s-name">${s.name} <span class="s-code">${s.code}</span></div>
               <div class="defense-mini">🛡️ 防守底線：${Number(defPrice).toFixed(2)} 元</div>
+              ${watchTrackHtml}
               <div class="tags">${tags.length ? tags.join('') : '<span class="tag" style="background:#1e293b;color:#94a3b8;">趨勢觀察中</span>'}</div>
             </div>
             <div class="lights-box">
               <div class="dots">
-                <span class="dot ${s.lights[0] ? 'r' : 'g'}"></span>
-                <span class="dot ${s.lights[1] ? 'r' : 'g'}"></span>
-                <span class="dot ${s.lights[2] ? 'r' : 'g'}"></span>
+                <span class="dot ${lightsArr[0] ? 'r' : 'g'}"></span>
+                <span class="dot ${lightsArr[1] ? 'r' : 'g'}"></span>
+                <span class="dot ${lightsArr[2] ? 'r' : 'g'}"></span>
               </div>
               <div class="arrows">
-                <span class="${s.arrows[0]==='↗'?'ar-up':'ar-dn'}">${s.arrows[0]}</span>
-                <span class="${s.arrows[1]==='↗'?'ar-up':'ar-dn'}">${s.arrows[1]}</span>
-                <span class="${s.arrows[2]==='↗'?'ar-up':'ar-dn'}">${s.arrows[2]}</span>
+                <span class="${arrowsArr[0]==='↗'?'ar-up':'ar-dn'}">${arrowsArr[0]}</span>
+                <span class="${arrowsArr[1]==='↗'?'ar-up':'ar-dn'}">${arrowsArr[1]}</span>
+                <span class="${arrowsArr[2]==='↗'?'ar-up':'ar-dn'}">${arrowsArr[2]}</span>
               </div>
               <div class="dot-labels"><span>短</span><span>中</span><span>長</span></div>
             </div>
             <div class="price-box">
               <div class="price ${cls}">${Number(s.close).toFixed(2)}</div>
               <div class="chg ${cls}">${sign}${Number(s.changePct).toFixed(2)}%</div>
-              <div class="vol-mini">量比 ${s.volRatio}x</div>
+              <div class="vol-mini">量比 ${s.volRatio || 1}x</div>
             </div>
           </div>
         `;
       }).join('');
+    }
+
+    async function fetchQuotesFromTwse(targetList) {
+      if (!targetList.length) return 0;
+      const uniqueMap = new Map();
+      targetList.forEach(s => uniqueMap.set(s.code, s));
+      const listToScan = Array.from(uniqueMap.values());
+
+      const query = listToScan.map(s => `${s.market === 'otc' ? 'otc' : 'tse'}_${s.code}.tw`).join('|');
+      const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(query)}&json=1&delay=0`;
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(twseUrl)}`;
+      const res = await fetch(proxyUrl);
+      const data = await res.json();
+      const msgs = data.msgArray || [];
+
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const elapsed = Math.max(30, Math.min(270, mins - 540));
+      const timeScale = (mins >= 540 && mins <= 810) ? (270 / elapsed) : 1.0;
+
+      let updatedCount = 0;
+      msgs.forEach(m => {
+        const matches = targetList.filter(x => x.code === m.c);
+        if (!matches.length) return;
+        const z = parseFloat(m.z);
+        const y = parseFloat(m.y);
+        const h = parseFloat(m.h);
+        const l = parseFloat(m.l);
+        const v = parseInt(m.v || '0', 10);
+        if (!isNaN(z) && z > 0) {
+          matches.forEach(s => {
+            s.close = z;
+            if (!isNaN(y) && y > 0) {
+              s.change = +(z - y).toFixed(2);
+              s.changePct = +(((z - y) / y) * 100).toFixed(2);
+            }
+            if (!isNaN(h) && h > 0) {
+              s.high = h;
+              s.highDropPct = +(((h - z) / h) * 100).toFixed(2);
+            }
+            if (!isNaN(h) && !isNaN(l) && h > 0 && l > 0) {
+              s.vwap = +((h + l + z) / 3).toFixed(2);
+            }
+            if (v > 0 && s.volMa5 > 0) {
+              const estVol = Math.round(v * timeScale);
+              s.volToday = v;
+              s.volRatio = +(estVol / s.volMa5).toFixed(2);
+            }
+            if (s.ma5 > 0 && s.ma20 > 0 && s.ma60 > 0) {
+              s.lights = [s.close >= s.ma5, s.close >= s.ma20, s.close >= s.ma60];
+            }
+            s.intradayAlert = null;
+            if (s.volRatio >= 1.5 && ((s.ma5 > 0 && s.close < s.ma5) || (s.ma20 > 0 && s.close < s.ma20)) && s.changePct < 0) {
+              s.intradayAlert = '🚨 放量破線';
+            } else if (s.volRatio >= 1.8 && s.close < s.vwap && s.highDropPct >= 3.5) {
+              s.intradayAlert = s.bias20d >= 5 ? '🔴 疑似倒貨' : '🟣 低檔洗盤觀察';
+            } else if (s.volRatio >= 1.5 && s.highDropPct >= 2.5) {
+              s.intradayAlert = '🟡 爆量遇壓';
+            }
+          });
+          updatedCount++;
+        }
+      });
+      saveWatchStorage();
+      return updatedCount;
+    }
+
+    async function refreshWatchQuotes(showMsg) {
+      const banner = document.getElementById('scanBanner');
+      if (showMsg) {
+        banner.style.display = 'block';
+        banner.textContent = '正在更新「👀 待觀察名單」的最新價格與波動幅度...';
+      }
+      try {
+        const cnt = await fetchQuotesFromTwse(watchList);
+        render();
+        if (showMsg) {
+          banner.textContent = cnt > 0
+            ? `✅ 已更新 ${cnt} 檔待觀察股票的最新價格與波動幅度！`
+            : '目前非盤中交易時段，已顯示最新收盤波動價格。';
+        }
+      } catch (e) {
+        if (showMsg) banner.textContent = '連線暫時忙線，請稍後再按一次更新。';
+      }
     }
 
     async function runIntradayScan() {
@@ -752,72 +958,18 @@
       banner.textContent = '正在向證交所抓最新即時報價與預估成交量...';
 
       try {
-        const allTargets = [...stockData, ...treasureData];
-        const uniqueMap = new Map();
-        allTargets.forEach(s => uniqueMap.set(s.code, s));
-        const listToScan = Array.from(uniqueMap.values());
-
-        const query = listToScan.map(s => `${s.market === 'otc' ? 'otc' : 'tse'}_${s.code}.tw`).join('|');
-        const twseUrl = `https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch=${encodeURIComponent(query)}&json=1&delay=0`;
-        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(twseUrl)}`;
-        const res = await fetch(proxyUrl);
-        const data = await res.json();
-        const msgs = data.msgArray || [];
+        const allTargets = [...stockData, ...treasureData, ...watchList];
+        const updatedCount = await fetchQuotesFromTwse(allTargets);
 
         const now = new Date();
         const pad = n => String(n).padStart(2, '0');
         const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-        const mins = now.getHours() * 60 + now.getMinutes();
-        const elapsed = Math.max(30, Math.min(270, mins - 540));
-        const timeScale = (mins >= 540 && mins <= 810) ? (270 / elapsed) : 1.0;
-
-        let updatedCount = 0;
-        msgs.forEach(m => {
-          const matches = allTargets.filter(x => x.code === m.c);
-          if (!matches.length) return;
-          const z = parseFloat(m.z);
-          const y = parseFloat(m.y);
-          const h = parseFloat(m.h);
-          const l = parseFloat(m.l);
-          const v = parseInt(m.v || '0', 10);
-          if (!isNaN(z) && z > 0) {
-            matches.forEach(s => {
-              s.close = z;
-              if (!isNaN(y) && y > 0) {
-                s.change = +(z - y).toFixed(2);
-                s.changePct = +(((z - y) / y) * 100).toFixed(2);
-              }
-              if (!isNaN(h) && h > 0) {
-                s.high = h;
-                s.highDropPct = +(((h - z) / h) * 100).toFixed(2);
-              }
-              if (!isNaN(h) && !isNaN(l) && h > 0 && l > 0) {
-                s.vwap = +((h + l + z) / 3).toFixed(2);
-              }
-              if (v > 0 && s.volMa5 > 0) {
-                const estVol = Math.round(v * timeScale);
-                s.volToday = v;
-                s.volRatio = +(estVol / s.volMa5).toFixed(2);
-              }
-              s.lights = [s.close >= s.ma5, s.close >= s.ma20, s.close >= s.ma60];
-              s.intradayAlert = null;
-              if (s.volRatio >= 1.5 && (s.close < s.ma5 || s.close < s.ma20) && s.changePct < 0) {
-                s.intradayAlert = '🚨 放量破線';
-              } else if (s.volRatio >= 1.8 && s.close < s.vwap && s.highDropPct >= 3.5) {
-                s.intradayAlert = s.bias20d >= 5 ? '🔴 疑似倒貨' : '🟣 低檔洗盤觀察';
-              } else if (s.volRatio >= 1.5 && s.highDropPct >= 2.5) {
-                s.intradayAlert = '🟡 爆量遇壓';
-              }
-            });
-            updatedCount++;
-          }
-        });
 
         if (updatedCount > 0) {
           document.getElementById('modeBadge').textContent = '盤中即時';
           document.getElementById('modeBadge').style.background = 'rgba(244,63,94,0.25)';
           document.getElementById('modeBadge').style.color = '#fda4af';
-          banner.textContent = `${timeStr} 已更新 ${updatedCount} 檔即時價量（預估量倍率 ${timeScale.toFixed(1)}x）`;
+          banner.textContent = `${timeStr} 已更新 ${updatedCount} 檔即時價量（含待觀察名單）`;
           render();
         } else {
           banner.textContent = `${timeStr} 檢查完畢：目前非盤中交易時段，維持顯示最新盤後資料。`;
@@ -831,17 +983,42 @@
     }
 
     function openDetail(code, source) {
-      const pool = source === 'treasure' ? treasureData : stockData;
-      const s = pool.find(x => x.code === code) || stockData.find(x => x.code === code);
+      let s = null;
+      if (source === 'watch') s = watchList.find(x => x.code === code);
+      else if (source === 'treasure') s = treasureData.find(x => x.code === code);
+      if (!s) s = stockData.find(x => x.code === code) || watchList.find(x => x.code === code) || treasureData.find(x => x.code === code);
       if (!s) return;
+
       const g = s.gates || {};
       const defPrice = calcDefense(s);
       const defNote = s.defenseText || `守穩 ${Number(defPrice).toFixed(2)} 元續抱，收盤跌破建議先減碼一半`;
+      const watchedItem = watchList.find(x => x.code === s.code);
       const isAlreadyMine = stockData.some(x => x.code === s.code);
 
-      const addBtnHtml = !isAlreadyMine
-        ? `<div style="margin-top:12px;"><button class="primary-btn" style="width:100%;padding:10px;background:#0f766e;" onclick="promoteTreasureToMine('${s.code}')">＋ 加入「我的課表」並前往複製清單</button></div>`
-        : '';
+      let watchBannerHtml = '';
+      if (watchedItem && watchedItem.addedPrice > 0) {
+        const diff = +(s.close - watchedItem.addedPrice).toFixed(2);
+        const diffPct = +(((s.close - watchedItem.addedPrice) / watchedItem.addedPrice) * 100).toFixed(2);
+        const dCls = diff > 0 ? 'up' : (diff < 0 ? 'dn' : 'flat');
+        const dSign = diff > 0 ? '+' : '';
+        watchBannerHtml = `
+          <div class="track-detail-banner">
+            <div>📌 <b>加入待觀察紀錄</b>（${watchedItem.addedDate || '近期'}）</div>
+            <div>當時建議參考價：<b>${Number(watchedItem.addedPrice).toFixed(2)} 元</b> → 目前現價：<b>${Number(s.close).toFixed(2)} 元</b></div>
+            <div>加入後累計波動：<b class="${dCls}">${dSign}${diff.toFixed(2)} 元（${dSign}${diffPct.toFixed(2)}%）</b></div>
+          </div>
+        `;
+      }
+
+      const actionBtns = [];
+      if (!watchedItem) {
+        actionBtns.push(`<button class="primary-btn" style="width:100%;padding:11px;background:#0284c7;" onclick="addToPendingWatch('${s.code}', '${source}')">👀 加入「待觀察名單」（自動鎖定今日價 ${Number(s.close).toFixed(2)} 元）</button>`);
+      } else {
+        actionBtns.push(`<button class="primary-btn" style="width:100%;padding:10px;background:#7f1d1d;color:#fecdd3;" onclick="removeFromPendingWatch('${s.code}')">🗑️ 從「待觀察名單」移除</button>`);
+      }
+      if (!isAlreadyMine) {
+        actionBtns.push(`<button class="primary-btn" style="width:100%;padding:10px;background:#0f766e;" onclick="promoteToMine('${s.code}')">📋 已買進！轉入「我的課表」並複製清單</button>`);
+      }
 
       const html = `
         <div class="sheet-head">
@@ -855,7 +1032,8 @@
           🛡️ 關鍵防守底線：${Number(defPrice).toFixed(2)} 元
           <div style="font-size:11.5px;font-weight:500;color:#bae6fd;margin-top:3px;">${defNote}</div>
         </div>
-        ${addBtnHtml}
+        ${watchBannerHtml}
+        <div class="btn-stack">${actionBtns.join('')}</div>
         <div class="sec-title">關鍵價量與均線位置</div>
         <div class="kv-grid">
           <div class="kv"><span>最新股價</span><strong>${s.close} (${s.changePct > 0 ? '+' : ''}${s.changePct}%)</strong></div>
@@ -881,11 +1059,39 @@
       document.getElementById('detailModal').classList.add('open');
     }
 
-    function promoteTreasureToMine(code) {
-      const t = treasureData.find(x => x.code === code);
+    function addToPendingWatch(code, source) {
+      const pool = source === 'treasure' ? treasureData : stockData;
+      const s = pool.find(x => x.code === code) || treasureData.find(x => x.code === code) || stockData.find(x => x.code === code);
+      if (!s) return;
+      if (!watchList.some(x => x.code === code)) {
+        const todayStr = (s.date && s.date !== '-') ? s.date.slice(5) : new Date().toLocaleDateString('zh-TW', {month:'2-digit', day:'2-digit'});
+        watchList.unshift({
+          ...s,
+          addedPrice: Number(s.close),
+          addedDate: todayStr,
+          addedReason: s.reason || ''
+        });
+        saveWatchStorage();
+      }
+      closeModal('detailModal');
+      switchView('watch');
+      const banner = document.getElementById('scanBanner');
+      banner.style.display = 'block';
+      banner.textContent = `✅ 已將「${s.name}」加入待觀察，並鎖定今日建議價 ${Number(s.close).toFixed(2)} 元！`;
+    }
+
+    function removeFromPendingWatch(code) {
+      watchList = watchList.filter(x => x.code !== code);
+      saveWatchStorage();
+      closeModal('detailModal');
+      render();
+    }
+
+    function promoteToMine(code) {
+      const t = watchList.find(x => x.code === code) || treasureData.find(x => x.code === code);
       if (!t) return;
       if (!stockData.some(x => x.code === code)) {
-        stockData.push({ ...t, group: t.group || '盤後挖寶精選' });
+        stockData.push({ ...t, group: t.group && t.group !== '盤後挖寶' ? t.group : 'AI與半導體' });
       }
       closeModal('detailModal');
       switchView('mine');
