@@ -196,8 +196,8 @@
           <p>卡片亮紅框或出現 <b>規則A、⚠️便宜陷阱、🏃大戶跑、避開×1</b> 時，代表資金正在撤退或跌勢未止，<b>禁止新買進或攤平</b>。</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
-          <div class="font-bold text-sky-300 mb-1">4. 👀 待觀察名單</div>
-          <p>看到喜歡的股票點一下「👀 追蹤」，系統會鎖定今天加入時的價錢，幫妳計算之後漲跌了幾 %，觀察幾天確認站穩再出手。</p>
+          <div class="font-bold text-sky-300 mb-1">4. 👀 待觀察名單與週末保留</div>
+          <p>看到喜歡的股票點一下「👀 追蹤」，系統會鎖定加入時的價錢計算漲跌幅；「🌟 盤後挖寶」名單也會自動保留整個週末直到下週開盤更新。</p>
         </div>
       </div>
       <button onclick="closeModal('helpModal')" class="mt-4 w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">我知道了</button>
@@ -258,9 +258,34 @@
     // ==========================================
     // 1. State & Storage Keys
     // ==========================================
-    const STORAGE_OBSERVE = 'stock_radar_observe_v3';
-    const STORAGE_PERSONAL = 'stock_radar_personal_v3';
-    const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v3';
+    const STORAGE_OBSERVE = 'stock_radar_observe_v4';
+    const STORAGE_PERSONAL = 'stock_radar_personal_v4';
+    const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v4';
+    const STORAGE_GEMS_CACHE = 'stock_radar_gems_cache_v4';
+
+    // Migrate any older localStorage entries seamlessly so existing observe/personal items are preserved
+    function loadWithMigration(targetKey, candidateOldKeys) {
+      const current = localStorage.getItem(targetKey);
+      if (current) {
+        try {
+          const parsed = JSON.parse(current);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (_) {}
+      }
+      for (const oldKey of candidateOldKeys) {
+        const oldVal = localStorage.getItem(oldKey);
+        if (oldVal) {
+          try {
+            const parsed = JSON.parse(oldVal);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              localStorage.setItem(targetKey, JSON.stringify(parsed));
+              return parsed;
+            }
+          } catch (_) {}
+        }
+      }
+      return [];
+    }
 
     let appState = {
       dataDate: '2026-12-01',
@@ -268,9 +293,9 @@
       modeLabel: '盤後定案',
       usMarket: '',
       baseWatchlist: [],
-      gemsList: [],
-      personalStocks: JSON.parse(localStorage.getItem(STORAGE_PERSONAL) || '[]'),
-      observeList: JSON.parse(localStorage.getItem(STORAGE_OBSERVE) || '[]'),
+      gemsList: loadWithMigration(STORAGE_GEMS_CACHE, ['stock_radar_gems_cache_v3', 'stock_radar_gems_v2', 'gemsList']),
+      personalStocks: loadWithMigration(STORAGE_PERSONAL, ['stock_radar_personal_v3', 'stock_radar_personal_v2', 'personalStocks']),
+      observeList: loadWithMigration(STORAGE_OBSERVE, ['stock_radar_observe_v3', 'stock_radar_observe_v2', 'observeList', 'observe']),
       privateOnly: localStorage.getItem(STORAGE_PRIVATE_ONLY) === 'true',
       mainTab: 'watchlist',     // 'watchlist' | 'gems' | 'observe'
       signalFilter: 'all',      // 'all' | 'buy' | 'fire' | 'warn'
@@ -281,7 +306,6 @@
       timerId: null
     };
 
-    // Fallback snapshot data (used only if data.json cannot be loaded locally)
     const FALLBACK_DATA = {
       date: '2026-12-01',
       updated_at: '2026-12-01 23:36',
@@ -303,31 +327,30 @@
     };
 
     // ==========================================
-    // 2. Normalization Helpers
+    // 2. Normalization & Smart JSON Array Extractor
     // ==========================================
     function normalizeStock(raw, defaultCat = '未分類') {
-      const code = String(raw.code || raw.symbol || raw.ticker || raw.id || '').trim();
-      const name = String(raw.name || raw.title || code).trim();
-      const category = String(raw.category || raw.group || raw.sector || defaultCat).trim();
-      const price = Number(raw.price ?? raw.close ?? raw.current_price ?? 0);
-      const prevClose = Number(raw.prev_close ?? raw.yesterday_close ?? price);
-      let changePct = raw.change_pct ?? raw.changePercent ?? raw.pct;
+      const code = String(raw.code || raw.symbol || raw.ticker || raw.id || raw.stock_id || raw['代號'] || '').trim();
+      const name = String(raw.name || raw.title || raw.stock_name || raw['名稱'] || code).trim();
+      const category = String(raw.category || raw.group || raw.sector || raw.industry || defaultCat).trim();
+      const price = Number(raw.price ?? raw.close ?? raw.current_price ?? raw.last_price ?? 0);
+      const prevClose = Number(raw.prev_close ?? raw.yesterday_close ?? raw.prevClose ?? raw.last_close ?? price);
+      let changePct = raw.change_pct ?? raw.changePercent ?? raw.pct ?? raw.chg_pct;
       if (changePct === undefined || changePct === null) {
         changePct = prevClose > 0 ? ((price - prevClose) / prevClose) * 100 : 0;
       } else {
         changePct = Number(changePct);
       }
       const volRatio = Number(raw.vol_ratio ?? raw.volume_ratio ?? raw.volRatio ?? 1.0);
-      const defense = Number(raw.defense ?? raw.defense_price ?? raw.support ?? raw.ma20 ?? 0);
+      const defense = Number(raw.defense ?? raw.defense_price ?? raw.support ?? raw.stop_loss ?? raw.ma20 ?? 0);
       const ma5 = raw.ma5 !== undefined ? Number(raw.ma5) : null;
       const ma20 = raw.ma20 !== undefined ? Number(raw.ma20) : (defense > 0 ? defense : null);
       const ma60 = raw.ma60 !== undefined ? Number(raw.ma60) : null;
 
       let lights = [false, false, false];
-      if (Array.isArray(raw.lights) && raw.lights.length >= 3) {
-        lights = raw.lights.map(v => v === true || v === 'red' || v === 1 || v === '🔴');
-      } else if (Array.isArray(raw.dots) && raw.dots.length >= 3) {
-        lights = raw.dots.map(v => v === true || v === 'red' || v === 1);
+      const rawLights = raw.lights || raw.dots || raw.signals || raw.trend_dots;
+      if (Array.isArray(rawLights) && rawLights.length >= 3) {
+        lights = rawLights.map(v => v === true || v === 'red' || v === 1 || v === '🔴' || v === 'up');
       } else if (ma5 !== null || ma20 !== null || ma60 !== null) {
         lights = [
           ma5 ? price >= ma5 : false,
@@ -337,13 +360,16 @@
       }
 
       let arrows = ['down', 'down', 'down'];
-      if (Array.isArray(raw.arrows) && raw.arrows.length >= 3) {
-        arrows = raw.arrows.map(a => (a === 'up' || a === 1 || a === '↗' || a === true) ? 'up' : 'down');
+      const rawArrows = raw.arrows || raw.trend_arrows || raw.slopes;
+      if (Array.isArray(rawArrows) && rawArrows.length >= 3) {
+        arrows = rawArrows.map(a => (a === 'up' || a === 1 || a === '↗' || a === true) ? 'up' : 'down');
       } else {
         arrows = lights.map(l => l ? 'up' : 'down');
       }
 
-      let tags = Array.isArray(raw.tags) ? [...raw.tags] : (Array.isArray(raw.badges) ? [...raw.badges] : []);
+      let tags = Array.isArray(raw.tags)
+        ? [...raw.tags]
+        : (Array.isArray(raw.badges) ? [...raw.badges] : (Array.isArray(raw.labels) ? [...raw.labels] : []));
       if (raw.is_warning && !tags.some(t => t.includes('避開'))) tags.push('避開×1');
       if (raw.is_buy && !tags.some(t => t.includes('可加碼'))) tags.unshift('💎 可加碼');
       if (tags.length === 0) tags.push('趨勢觀察中');
@@ -367,6 +393,57 @@
       };
     }
 
+    function isStockArray(arr) {
+      if (!Array.isArray(arr) || arr.length === 0) return false;
+      const first = arr[0];
+      if (!first || typeof first !== 'object') return false;
+      return Boolean(first.code || first.symbol || first.ticker || first.id || first.stock_id || first['代號']);
+    }
+
+    function extractListsFromJson(json) {
+      const root = (json && typeof json.data === 'object' && !Array.isArray(json.data)) ? json.data : json;
+
+      // 1. Find Watchlist
+      const watchKeys = ['watchlist', 'stocks', 'my_stocks', 'items', 'holdings', 'portfolio', '課表', '我的課表'];
+      let watchKeyUsed = null;
+      let rawWatch = [];
+      for (const k of watchKeys) {
+        if (isStockArray(root[k])) {
+          rawWatch = root[k];
+          watchKeyUsed = k;
+          break;
+        }
+      }
+
+      // 2. Find Gems (盤後挖寶) - try explicit keys first, then auto-detect any second stock array in data.json!
+      const gemKeys = [
+        'gems', 'treasure', 'after_hours', 'after_market', 'top_picks', 'picks',
+        'discover', 'discovery', 'radar', 'screener', 'candidates', 'opportunities',
+        'recommendations', 'hot', 'strong', 'scan', 'mining', 'market_gems', '挖寶', '盤後挖寶'
+      ];
+      let rawGems = [];
+      for (const k of gemKeys) {
+        if (k !== watchKeyUsed && isStockArray(root[k])) {
+          rawGems = root[k];
+          break;
+        }
+      }
+
+      // Fallback auto-scan: if still empty, grab any other stock-object array in root
+      if (rawGems.length === 0) {
+        for (const [k, val] of Object.entries(root)) {
+          if (k === watchKeyUsed) continue;
+          if (/us_|index|indices|history|log/i.test(k)) continue;
+          if (isStockArray(val)) {
+            rawGems = val;
+            break;
+          }
+        }
+      }
+
+      return { rawWatch, rawGems };
+    }
+
     function classifySignals(stock) {
       const tagStr = (stock.tags || []).join(' ');
       const isWarn = /避開|規則A|便宜陷阱|大戶跑|跌破/.test(tagStr) || (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense);
@@ -376,7 +453,7 @@
     }
 
     // ==========================================
-    // 3. Load Base Data (data.json)
+    // 3. Load Base Data (data.json) + Weekend Persistence
     // ==========================================
     async function loadInitialData() {
       document.getElementById('privateOnlyToggle').checked = appState.privateOnly;
@@ -397,14 +474,25 @@
           }
         }
 
-        const rawWatch = json.watchlist || json.stocks || json.my_stocks || json.items || [];
-        const rawGems = json.gems || json.treasure || json.after_hours || json.top_picks || [];
+        const { rawWatch, rawGems } = extractListsFromJson(json);
 
-        appState.baseWatchlist = rawWatch.map(item => normalizeStock(item));
-        appState.gemsList = rawGems.map(item => normalizeStock(item, '盤後挖寶'));
+        if (rawWatch.length > 0) {
+          appState.baseWatchlist = rawWatch.map(item => normalizeStock(item));
+        }
+
+        // If data.json has fresh gems, update & persist them through the weekend;
+        // if data.json has 0 gems (e.g. weekend empty run), keep cached gems until Monday!
+        if (rawGems.length > 0) {
+          appState.gemsList = rawGems.map(item => normalizeStock(item, '盤後挖寶'));
+          localStorage.setItem(STORAGE_GEMS_CACHE, JSON.stringify(appState.gemsList));
+        } else if (appState.gemsList.length === 0) {
+          appState.gemsList = FALLBACK_DATA.gems.map(item => normalizeStock(item, '盤後挖寶'));
+        }
       } catch (err) {
         appState.baseWatchlist = FALLBACK_DATA.watchlist.map(item => normalizeStock(item));
-        appState.gemsList = FALLBACK_DATA.gems.map(item => normalizeStock(item, '盤後挖寶'));
+        if (appState.gemsList.length === 0) {
+          appState.gemsList = FALLBACK_DATA.gems.map(item => normalizeStock(item, '盤後挖寶'));
+        }
       }
 
       updateHeaderDisplay();
@@ -414,7 +502,7 @@
 
     async function reloadBaseData() {
       await loadInitialData();
-      setBanner('✅ 已重新讀取最新盤後定案資料。', 'success');
+      setBanner('✅ 已重新讀取最新盤後定案與挖寶資料。', 'success');
       closeModal('settingsModal');
     }
 
@@ -441,7 +529,7 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
-    // Engine A: Anue 鉅亨網 Real-Time Intraday & Post-Market API (Direct CORS, supports both TWSE & TPEx)
+    // Engine A: Anue 鉅亨網 Real-Time Intraday & Post-Market API (Direct CORS, supports TWSE & TPEx)
     async function fetchAnueQuote(code) {
       const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=TWS:${code}:STOCK&quote=1&_t=${Date.now()}`;
       try {
@@ -504,7 +592,7 @@
       }
     }
 
-    // Engine B: FinMind Open Data API (Direct CORS, supports both TWSE & TPEx)
+    // Engine B: FinMind Open Data API (Direct CORS, supports TWSE & TPEx)
     async function fetchFinMindQuote(code, daysBack = 15) {
       const startDate = getDateDaysAgo(daysBack);
       const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code}&start_date=${startDate}`;
@@ -548,7 +636,6 @@
     }
 
     async function fetchSingleTickerLive(code) {
-      // Try Anue first (best for real-time intraday + immediate post-close), then FinMind as fallback
       const anue = await fetchAnueQuote(code);
       if (anue && anue.price > 0) return anue;
 
@@ -568,12 +655,10 @@
       if (quote.volRatio !== null) {
         stock.volRatio = quote.volRatio;
       }
-      // Recalculate lights if MAs exist
       if (stock.ma5 !== null) stock.lights[0] = stock.price >= stock.ma5;
       if (stock.ma20 !== null) stock.lights[1] = stock.price >= stock.ma20;
       if (stock.ma60 !== null) stock.lights[2] = stock.price >= stock.ma60;
 
-      // Dynamic defense breakdown tag
       if (stock.defense > 0 && stock.price < stock.defense) {
         if (!stock.tags.some(t => t.includes('跌破防守'))) {
           stock.tags.push('⚠️跌破防守線');
@@ -618,6 +703,9 @@
         });
       }
 
+      if (appState.gemsList.length > 0) {
+        localStorage.setItem(STORAGE_GEMS_CACHE, JSON.stringify(appState.gemsList));
+      }
       localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
       localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
 
@@ -699,7 +787,6 @@
       btn.disabled = true;
       btn.textContent = '抓取中';
 
-      // Fetch 110 days history from FinMind for MA5/MA20/MA60 + Anue for latest price/name
       const [hist, live] = await Promise.all([
         fetchFinMindQuote(code, 110),
         fetchAnueQuote(code)
