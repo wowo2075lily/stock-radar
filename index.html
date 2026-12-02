@@ -109,7 +109,7 @@
 
     <!-- Live Status Banner -->
     <div id="statusBanner" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between">
-      <span id="statusBannerMsg">點擊「⚡ 盤中掃描」可透過鉅亨網＋FinMind 雙線路抓取最新報價。</span>
+      <span id="statusBannerMsg">正在自動連線更新最新報價...</span>
     </div>
 
     <!-- US Market Wind Indicator -->
@@ -196,8 +196,8 @@
           <p>卡片亮紅框或出現 <b>規則A、⚠️便宜陷阱、🏃大戶跑、避開×1</b> 時，代表資金正在撤退或跌勢未止，<b>禁止新買進或攤平</b>。</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
-          <div class="font-bold text-sky-300 mb-1">4. 👀 待觀察名單與週末保留</div>
-          <p>看到喜歡的股票點一下「👀」，系統會鎖定加入時的價錢與日期，幫妳計算追蹤期間的累積漲跌 %；名單與「🌟 盤後挖寶」都會自動保存，直到手動移出或下週開盤更新。</p>
+          <div class="font-bold text-sky-300 mb-1">4. 全自動更新與 👀 待觀察保留</div>
+          <p>開啟網頁或從背景切回畫面時會自動抓取最新報價；平日盤中（09:00～13:35）會自動開啟每 2 分鐘刷新。點「👀」鎖定的股票會長期保存在手機裡計算累積漲跌 %。</p>
         </div>
       </div>
       <button onclick="closeModal('helpModal')" class="mt-4 w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">我知道了</button>
@@ -245,7 +245,7 @@
           <div class="font-bold text-amber-300">🔍 手機本機記憶區找回（歷史存過的代號）</div>
           <button onclick="refreshDeepVaultScan()" class="text-[11px] text-sky-300 underline">重新掃描</button>
         </div>
-        <p class="text-[11px] text-slate-400 mb-2">系統已深層翻找此手機瀏覽器曾儲存的所有紀錄，若看到昨天鎖定的代號可直接一鍵匯入「👀 待觀察」：</p>
+        <p class="text-[11px] text-slate-400 mb-2">系統已深層翻找此手機瀏覽器曾儲存的所有紀錄，若看到鎖定過的代號可直接一鍵匯入「👀 待觀察」：</p>
         <div id="vaultRecoveredList" class="space-y-1.5 max-h-40 overflow-y-auto">
           <!-- Rendered dynamically -->
         </div>
@@ -284,7 +284,7 @@
       gemsList: [],
       personalStocks: [],
       observeList: [],
-      vaultHits: [],            // All historical stock entries discovered across localStorage
+      vaultHits: [],
       privateOnly: localStorage.getItem(STORAGE_PRIVATE_ONLY) === 'true'
         || localStorage.getItem('stock_radar_private_only_v5') === 'true'
         || localStorage.getItem('stock_radar_private_only_v4') === 'true',
@@ -292,6 +292,7 @@
       signalFilter: 'all',      // 'all' | 'buy' | 'fire' | 'warn'
       categoryFilter: '全部',
       isScanning: false,
+      lastScanTimestamp: 0,
       autoRefresh: false,
       countdown: 120,
       timerId: null
@@ -441,7 +442,7 @@
     }
 
     // ==========================================
-    // 2B. Deep Recursive LocalStorage Scanner ("深層全翻找模式")
+    // 2B. Deep Recursive LocalStorage Scanner
     // ==========================================
     function findStockByCodeInPool(code) {
       return [...appState.baseWatchlist, ...appState.gemsList, ...appState.personalStocks].find(s => s.code === code) || null;
@@ -489,7 +490,7 @@
       const explicitObservePattern = /observe|watch|track|star|fav|lock|待觀察|追蹤|關注/i;
       const explicitPersonalPattern = /personal|custom|my_stock|自選/i;
 
-      const foundMap = new Map(); // code -> { entry, priority, sourcePath }
+      const foundMap = new Map();
 
       function registerHit(code, rawObj, pathStr) {
         const clean = cleanTickerCode(code);
@@ -521,7 +522,7 @@
         }
 
         if (Array.isArray(node)) {
-          if (node.length > 40) return; // skip huge unrelated arrays
+          if (node.length > 40) return;
           node.forEach((item, idx) => {
             if (typeof item === 'string' || typeof item === 'number') {
               const clean = cleanTickerCode(item);
@@ -563,7 +564,6 @@
           const parsed = JSON.parse(rawStr);
           traverse(parsed, topKey, 1);
         } catch (_) {
-          // Check comma/space separated raw ticker strings
           const tokens = rawStr.split(/[\s,;]+/).map(cleanTickerCode).filter(Boolean);
           if (tokens.length > 0 && tokens.length <= 20) {
             tokens.forEach(t => registerHit(t, {}, topKey));
@@ -574,7 +574,6 @@
       const allHits = Array.from(foundMap.values()).sort((a, b) => a.priority - b.priority);
       appState.vaultHits = allHits;
 
-      // 1. Restore Personal Stocks from v6 or prior personal keys
       let directPersonal = [];
       try {
         const p6 = JSON.parse(localStorage.getItem(STORAGE_PERSONAL) || '[]');
@@ -590,7 +589,6 @@
         localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(directPersonal));
       }
 
-      // 2. Restore Observe List from v6 or deep-scanned historical observe hits
       let directObserve = [];
       try {
         const o6 = JSON.parse(localStorage.getItem(STORAGE_OBSERVE) || '[]');
@@ -600,12 +598,10 @@
       } catch (_) {}
 
       if (directObserve.length === 0) {
-        // First take priority 1 (explicitly named observe/watch/track/star/fav)
         const p1 = allHits.filter(h => h.priority === 1).map(h => h.entry);
         if (p1.length > 0) {
           directObserve = p1;
         } else {
-          // Otherwise take any non-watchlist, non-gems stock codes found in localStorage
           const knownPoolCodes = new Set([
             ...appState.baseWatchlist.map(s => s.code),
             ...appState.gemsList.map(s => s.code)
@@ -634,8 +630,16 @@
     }
 
     // ==========================================
-    // 3. Load Base Data (data.json) + Weekend Persistence
+    // 3. Trading-Hours Helper & Auto-Boot Loader
     // ==========================================
+    function isTaiwanTradingHours() {
+      const now = new Date();
+      const day = now.getDay(); // 0 = Sun, 6 = Sat
+      if (day === 0 || day === 6) return false;
+      const mins = now.getHours() * 60 + now.getMinutes();
+      return mins >= (9 * 60) && mins <= (13 * 60 + 35);
+    }
+
     async function loadInitialData() {
       document.getElementById('privateOnlyToggle').checked = appState.privateOnly;
 
@@ -682,7 +686,6 @@
         appState.baseWatchlist = FALLBACK_DATA.watchlist.map(item => normalizeStock(item));
       }
 
-      // Run deep recursive scanner across localStorage
       deepScanLocalStorage();
 
       updateHeaderDisplay();
@@ -690,45 +693,31 @@
       renderPersonalManagerList();
       renderAll();
 
-      // If any recovered observe items have price === 0 (not in today's watchlist/gems), fetch their live quotes automatically
-      const missingQuoteObs = appState.observeList.filter(o => !o.price || o.price <= 0);
-      if (missingQuoteObs.length > 0) {
-        Promise.all(missingQuoteObs.map(async (item) => {
-          const [hist, live] = await Promise.all([
-            fetchFinMindQuote(item.code, 110),
-            fetchAnueQuote(item.code)
-          ]);
-          const q = live || hist;
-          if (q) {
-            applyQuoteToStock(item, q);
-            if (item.name === item.code && live && live.name !== item.code) {
-              item.name = live.name;
-            }
-            if (hist && hist.closes && hist.closes.length >= 5) {
-              const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
-              item.ma5 = Number(avg(hist.closes.slice(-5)).toFixed(2));
-              item.ma20 = Number(avg(hist.closes.slice(-20)).toFixed(2));
-              item.ma60 = Number(avg(hist.closes.slice(-60)).toFixed(2));
-              item.defense = item.ma20;
-              item.lights = [item.price >= item.ma5, item.price >= item.ma20, item.price >= item.ma60];
-              item.arrows = item.lights.map(l => l ? 'up' : 'down');
-            }
-            if (!item.lockedPrice || item.lockedPrice <= 0) {
-              item.lockedPrice = item.price;
-            }
-          }
-        })).then(() => {
-          localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
-          renderAll();
-        });
+      // Auto-fetch live quotes immediately upon opening the app!
+      // During weekday market hours (09:00-13:35), also turn ON 2-minute auto-refresh automatically.
+      if (isTaiwanTradingHours() && !appState.autoRefresh) {
+        toggleAutoRefresh();
+      } else {
+        runLiveScan(false);
       }
     }
 
     async function reloadBaseData() {
       await loadInitialData();
-      setBanner('✅ 已重新讀取最新盤後定案與挖寶資料。', 'success');
+      setBanner('✅ 已重新讀取最新盤後定案與即時報價。', 'success');
       closeModal('settingsModal');
     }
+
+    // Auto-refresh when returning from background / screen unlock (> 90 seconds since last scan)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !appState.isScanning) {
+        const elapsed = Date.now() - (appState.lastScanTimestamp || 0);
+        if (elapsed > 90 * 1000) {
+          if (appState.autoRefresh) appState.countdown = 120;
+          runLiveScan(false);
+        }
+      }
+    });
 
     // ==========================================
     // 4. Direct-CORS Dual Quote Engine (Anue 鉅亨網 + FinMind)
@@ -897,8 +886,8 @@
       const scanBtn = document.getElementById('scanBtn');
       const scanBtnText = document.getElementById('scanBtnText');
       scanBtn.classList.add('opacity-75');
-      scanBtnText.textContent = '掃描中...';
-      setBanner('🔄 正在直連鉅亨網＋FinMind 抓取最新報價，請稍候...', 'info');
+      scanBtnText.textContent = '更新中...';
+      setBanner('🔄 正在自動連線鉅亨網＋FinMind 抓取最新報價...', 'info');
 
       const allStocks = [
         ...appState.baseWatchlist,
@@ -938,12 +927,15 @@
       const dateStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
       const timeStr = `${dateStr} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
+      appState.lastScanTimestamp = Date.now();
+
       if (successCount > 0) {
         appState.dataDate = dateStr;
         appState.updatedAt = timeStr;
-        appState.modeLabel = '即時報價';
+        appState.modeLabel = isTaiwanTradingHours() ? '盤中即時' : '最新報價';
         updateHeaderDisplay();
-        setBanner(`✅ 已成功更新 ${successCount}/${uniqueCodes.length} 檔最新報價（鉅亨網＋FinMind 直連）。`, 'success');
+        const autoTag = appState.autoRefresh ? '（每 2 分鐘自動刷新中）' : '（開啟網頁已自動同步）';
+        setBanner(`✅ 已更新 ${successCount}/${uniqueCodes.length} 檔最新報價${autoTag}`, 'success');
       } else {
         setBanner('⚠️ 報價伺服器暫時無回應，請確認手機行動網路或 Wi-Fi 後再試一次。', 'warn');
       }
