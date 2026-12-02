@@ -86,7 +86,7 @@
         <button onclick="openModal('helpModal')" aria-label="說明" class="w-8 h-8 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 flex items-center justify-center text-sm font-bold active:scale-95">
           ?
         </button>
-        <button onclick="openModal('settingsModal')" aria-label="設定與個人自選" class="w-8 h-8 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 flex items-center justify-center text-sm active:scale-95">
+        <button onclick="openSettingsModal()" aria-label="設定與個人自選" class="w-8 h-8 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 flex items-center justify-center text-sm active:scale-95">
           ⚙️
         </button>
       </div>
@@ -197,7 +197,7 @@
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
           <div class="font-bold text-sky-300 mb-1">4. 👀 待觀察名單與週末保留</div>
-          <p>看到喜歡的股票點一下「👀 追蹤」，系統會鎖定加入時的價錢計算漲跌幅；「🌟 盤後挖寶」名單也會自動保留整個週末直到下週開盤更新。</p>
+          <p>看到喜歡的股票點一下「👀」，系統會鎖定加入時的價錢與日期，幫妳計算追蹤期間的累積漲跌 %；名單與「🌟 盤後挖寶」都會自動保存，直到手動移出或下週開盤更新。</p>
         </div>
       </div>
       <button onclick="closeModal('helpModal')" class="mt-4 w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">我知道了</button>
@@ -208,7 +208,7 @@
   <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[88vh] overflow-y-auto p-4 text-xs text-slate-300">
       <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
-        <h2 class="text-base font-bold text-white">⚙️ 個人獨立自選與分享設定</h2>
+        <h2 class="text-base font-bold text-white">⚙️ 個人獨立自選與舊紀錄找回</h2>
         <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
       </div>
 
@@ -239,10 +239,22 @@
         <p class="text-[11px] text-slate-400 mt-1.5">新增時會自動抓取近 3 個月日線，幫您算出短中長燈號與 20 日防守底線。</p>
       </div>
 
+      <!-- Deep LocalStorage Vault Recovery Section -->
+      <div class="p-3 rounded-xl bg-slate-800/80 border border-amber-600/40 mb-3">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="font-bold text-amber-300">🔍 手機本機記憶區找回（歷史存過的代號）</div>
+          <button onclick="refreshDeepVaultScan()" class="text-[11px] text-sky-300 underline">重新掃描</button>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-2">系統已深層翻找此手機瀏覽器曾儲存的所有紀錄，若看到昨天鎖定的代號可直接一鍵匯入「👀 待觀察」：</p>
+        <div id="vaultRecoveredList" class="space-y-1.5 max-h-40 overflow-y-auto">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
       <!-- Personal Stocks List -->
       <div class="mb-3">
         <div class="font-bold text-slate-300 mb-1.5">我的本機自選股清單：</div>
-        <div id="personalStockList" class="space-y-1.5 max-h-44 overflow-y-auto">
+        <div id="personalStockList" class="space-y-1.5 max-h-36 overflow-y-auto">
           <!-- Rendered dynamically -->
         </div>
       </div>
@@ -258,34 +270,10 @@
     // ==========================================
     // 1. State & Storage Keys
     // ==========================================
-    const STORAGE_OBSERVE = 'stock_radar_observe_v4';
-    const STORAGE_PERSONAL = 'stock_radar_personal_v4';
-    const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v4';
-    const STORAGE_GEMS_CACHE = 'stock_radar_gems_cache_v4';
-
-    // Migrate any older localStorage entries seamlessly so existing observe/personal items are preserved
-    function loadWithMigration(targetKey, candidateOldKeys) {
-      const current = localStorage.getItem(targetKey);
-      if (current) {
-        try {
-          const parsed = JSON.parse(current);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        } catch (_) {}
-      }
-      for (const oldKey of candidateOldKeys) {
-        const oldVal = localStorage.getItem(oldKey);
-        if (oldVal) {
-          try {
-            const parsed = JSON.parse(oldVal);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              localStorage.setItem(targetKey, JSON.stringify(parsed));
-              return parsed;
-            }
-          } catch (_) {}
-        }
-      }
-      return [];
-    }
+    const STORAGE_OBSERVE = 'stock_radar_observe_v6';
+    const STORAGE_PERSONAL = 'stock_radar_personal_v6';
+    const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v6';
+    const STORAGE_GEMS_CACHE = 'stock_radar_gems_cache_v6';
 
     let appState = {
       dataDate: '2026-12-01',
@@ -293,10 +281,13 @@
       modeLabel: '盤後定案',
       usMarket: '',
       baseWatchlist: [],
-      gemsList: loadWithMigration(STORAGE_GEMS_CACHE, ['stock_radar_gems_cache_v3', 'stock_radar_gems_v2', 'gemsList']),
-      personalStocks: loadWithMigration(STORAGE_PERSONAL, ['stock_radar_personal_v3', 'stock_radar_personal_v2', 'personalStocks']),
-      observeList: loadWithMigration(STORAGE_OBSERVE, ['stock_radar_observe_v3', 'stock_radar_observe_v2', 'observeList', 'observe']),
-      privateOnly: localStorage.getItem(STORAGE_PRIVATE_ONLY) === 'true',
+      gemsList: [],
+      personalStocks: [],
+      observeList: [],
+      vaultHits: [],            // All historical stock entries discovered across localStorage
+      privateOnly: localStorage.getItem(STORAGE_PRIVATE_ONLY) === 'true'
+        || localStorage.getItem('stock_radar_private_only_v5') === 'true'
+        || localStorage.getItem('stock_radar_private_only_v4') === 'true',
       mainTab: 'watchlist',     // 'watchlist' | 'gems' | 'observe'
       signalFilter: 'all',      // 'all' | 'buy' | 'fire' | 'warn'
       categoryFilter: '全部',
@@ -329,8 +320,16 @@
     // ==========================================
     // 2. Normalization & Smart JSON Array Extractor
     // ==========================================
+    function cleanTickerCode(rawVal) {
+      if (rawVal === null || rawVal === undefined) return '';
+      const str = String(rawVal).trim().replace(/\.TWO?$/i, '');
+      const match = str.match(/^(\d{4,6}[A-Za-z]?)$/);
+      return match ? match[1].toUpperCase() : '';
+    }
+
     function normalizeStock(raw, defaultCat = '未分類') {
-      const code = String(raw.code || raw.symbol || raw.ticker || raw.id || raw.stock_id || raw['代號'] || '').trim();
+      const code = cleanTickerCode(raw.code || raw.symbol || raw.ticker || raw.id || raw.stock_id || raw['代號'])
+        || String(raw.code || raw.symbol || raw.ticker || raw.id || '').trim();
       const name = String(raw.name || raw.title || raw.stock_name || raw['名稱'] || code).trim();
       const category = String(raw.category || raw.group || raw.sector || raw.industry || defaultCat).trim();
       const price = Number(raw.price ?? raw.close ?? raw.current_price ?? raw.last_price ?? 0);
@@ -343,9 +342,9 @@
       }
       const volRatio = Number(raw.vol_ratio ?? raw.volume_ratio ?? raw.volRatio ?? 1.0);
       const defense = Number(raw.defense ?? raw.defense_price ?? raw.support ?? raw.stop_loss ?? raw.ma20 ?? 0);
-      const ma5 = raw.ma5 !== undefined ? Number(raw.ma5) : null;
-      const ma20 = raw.ma20 !== undefined ? Number(raw.ma20) : (defense > 0 ? defense : null);
-      const ma60 = raw.ma60 !== undefined ? Number(raw.ma60) : null;
+      const ma5 = raw.ma5 !== undefined && raw.ma5 !== null ? Number(raw.ma5) : null;
+      const ma20 = raw.ma20 !== undefined && raw.ma20 !== null ? Number(raw.ma20) : (defense > 0 ? defense : null);
+      const ma60 = raw.ma60 !== undefined && raw.ma60 !== null ? Number(raw.ma60) : null;
 
       let lights = [false, false, false];
       const rawLights = raw.lights || raw.dots || raw.signals || raw.trend_dots;
@@ -403,7 +402,6 @@
     function extractListsFromJson(json) {
       const root = (json && typeof json.data === 'object' && !Array.isArray(json.data)) ? json.data : json;
 
-      // 1. Find Watchlist
       const watchKeys = ['watchlist', 'stocks', 'my_stocks', 'items', 'holdings', 'portfolio', '課表', '我的課表'];
       let watchKeyUsed = null;
       let rawWatch = [];
@@ -415,7 +413,6 @@
         }
       }
 
-      // 2. Find Gems (盤後挖寶) - try explicit keys first, then auto-detect any second stock array in data.json!
       const gemKeys = [
         'gems', 'treasure', 'after_hours', 'after_market', 'top_picks', 'picks',
         'discover', 'discovery', 'radar', 'screener', 'candidates', 'opportunities',
@@ -429,7 +426,6 @@
         }
       }
 
-      // Fallback auto-scan: if still empty, grab any other stock-object array in root
       if (rawGems.length === 0) {
         for (const [k, val] of Object.entries(root)) {
           if (k === watchKeyUsed) continue;
@@ -442,6 +438,191 @@
       }
 
       return { rawWatch, rawGems };
+    }
+
+    // ==========================================
+    // 2B. Deep Recursive LocalStorage Scanner ("深層全翻找模式")
+    // ==========================================
+    function findStockByCodeInPool(code) {
+      return [...appState.baseWatchlist, ...appState.gemsList, ...appState.personalStocks].find(s => s.code === code) || null;
+    }
+
+    function buildObserveEntry(code, rawObj = {}, sourceKey = '') {
+      const cleanCode = cleanTickerCode(code);
+      if (!cleanCode) return null;
+      const poolMatch = findStockByCodeInPool(cleanCode);
+      const base = poolMatch
+        ? JSON.parse(JSON.stringify(poolMatch))
+        : normalizeStock(typeof rawObj === 'object' && rawObj !== null ? { code: cleanCode, ...rawObj } : { code: cleanCode }, '待觀察');
+
+      const obj = (typeof rawObj === 'object' && rawObj !== null) ? rawObj : {};
+      const lockedPrice = Number(
+        obj.lockedPrice ?? obj.refPrice ?? obj.ref_price ?? obj.basePrice ?? obj.base_price ??
+        obj.entryPrice ?? obj.entry_price ?? obj.initPrice ?? obj.addPrice ?? obj.add_price ??
+        obj.locked_price ?? obj.price ?? base.price ?? 0
+      );
+      const lockedDate = String(
+        obj.lockedDate || obj.locked_date || obj.addedDate || obj.added_date ||
+        obj.addDate || obj.date || obj.createdAt || '2026-12-01'
+      ).slice(0, 10);
+
+      return {
+        ...base,
+        lockedPrice: lockedPrice > 0 ? lockedPrice : base.price,
+        lockedDate,
+        _sourceKey: sourceKey
+      };
+    }
+
+    function deepScanLocalStorage() {
+      const ignoredTopKeys = new Set([
+        STORAGE_GEMS_CACHE,
+        'stock_radar_gems_cache_v5',
+        'stock_radar_gems_cache_v4',
+        'stock_radar_gems_cache_v3',
+        'stock_radar_suffix_v2',
+        STORAGE_PRIVATE_ONLY,
+        'stock_radar_private_only_v5',
+        'stock_radar_private_only_v4'
+      ]);
+
+      const explicitObservePattern = /observe|watch|track|star|fav|lock|待觀察|追蹤|關注/i;
+      const explicitPersonalPattern = /personal|custom|my_stock|自選/i;
+
+      const foundMap = new Map(); // code -> { entry, priority, sourcePath }
+
+      function registerHit(code, rawObj, pathStr) {
+        const clean = cleanTickerCode(code);
+        if (!clean) return;
+        const isExplicitObs = explicitObservePattern.test(pathStr);
+        const isExplicitPers = explicitPersonalPattern.test(pathStr);
+        const priority = isExplicitObs ? 1 : (isExplicitPers ? 2 : 3);
+
+        const existing = foundMap.get(clean);
+        const candidateEntry = buildObserveEntry(clean, rawObj, pathStr);
+        if (!candidateEntry) return;
+
+        if (!existing || priority < existing.priority || (priority === existing.priority && candidateEntry.lockedPrice > 0 && existing.entry.lockedPrice === 0)) {
+          foundMap.set(clean, {
+            entry: candidateEntry,
+            priority,
+            sourcePath: pathStr
+          });
+        }
+      }
+
+      function traverse(node, pathStr, depth) {
+        if (depth > 5 || node === null || node === undefined) return;
+
+        if (typeof node === 'string' || typeof node === 'number') {
+          const clean = cleanTickerCode(node);
+          if (clean) registerHit(clean, {}, pathStr);
+          return;
+        }
+
+        if (Array.isArray(node)) {
+          if (node.length > 40) return; // skip huge unrelated arrays
+          node.forEach((item, idx) => {
+            if (typeof item === 'string' || typeof item === 'number') {
+              const clean = cleanTickerCode(item);
+              if (clean) registerHit(clean, {}, pathStr);
+            } else if (item && typeof item === 'object') {
+              const c = item.code || item.symbol || item.ticker || item.id || item.stock_id || item['代號'];
+              if (c && cleanTickerCode(c)) {
+                registerHit(c, item, pathStr);
+              } else {
+                traverse(item, `${pathStr}[${idx}]`, depth + 1);
+              }
+            }
+          });
+          return;
+        }
+
+        if (typeof node === 'object') {
+          const keys = Object.keys(node);
+          if (keys.length > 50) return;
+          for (const k of keys) {
+            if (/gems|treasure|after_hours|cache|suffix|private/i.test(k)) continue;
+            const val = node[k];
+            const cleanKeyCode = cleanTickerCode(k);
+            if (cleanKeyCode) {
+              registerHit(cleanKeyCode, typeof val === 'object' ? val : {}, pathStr);
+            } else {
+              traverse(val, pathStr ? `${pathStr}.${k}` : k, depth + 1);
+            }
+          }
+        }
+      }
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const topKey = localStorage.key(i);
+        if (!topKey || ignoredTopKeys.has(topKey)) continue;
+        const rawStr = localStorage.getItem(topKey);
+        if (!rawStr) continue;
+        try {
+          const parsed = JSON.parse(rawStr);
+          traverse(parsed, topKey, 1);
+        } catch (_) {
+          // Check comma/space separated raw ticker strings
+          const tokens = rawStr.split(/[\s,;]+/).map(cleanTickerCode).filter(Boolean);
+          if (tokens.length > 0 && tokens.length <= 20) {
+            tokens.forEach(t => registerHit(t, {}, topKey));
+          }
+        }
+      }
+
+      const allHits = Array.from(foundMap.values()).sort((a, b) => a.priority - b.priority);
+      appState.vaultHits = allHits;
+
+      // 1. Restore Personal Stocks from v6 or prior personal keys
+      let directPersonal = [];
+      try {
+        const p6 = JSON.parse(localStorage.getItem(STORAGE_PERSONAL) || '[]');
+        if (Array.isArray(p6)) directPersonal = p6.map(item => normalizeStock(item, '我的自選'));
+      } catch (_) {}
+      if (directPersonal.length === 0) {
+        directPersonal = allHits
+          .filter(h => h.priority === 2)
+          .map(h => normalizeStock({ ...h.entry, isPersonal: true }, '我的自選'));
+      }
+      appState.personalStocks = directPersonal;
+      if (directPersonal.length > 0) {
+        localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(directPersonal));
+      }
+
+      // 2. Restore Observe List from v6 or deep-scanned historical observe hits
+      let directObserve = [];
+      try {
+        const o6 = JSON.parse(localStorage.getItem(STORAGE_OBSERVE) || '[]');
+        if (Array.isArray(o6) && o6.length > 0) {
+          directObserve = o6.map(item => buildObserveEntry(item.code || item, item, STORAGE_OBSERVE)).filter(Boolean);
+        }
+      } catch (_) {}
+
+      if (directObserve.length === 0) {
+        // First take priority 1 (explicitly named observe/watch/track/star/fav)
+        const p1 = allHits.filter(h => h.priority === 1).map(h => h.entry);
+        if (p1.length > 0) {
+          directObserve = p1;
+        } else {
+          // Otherwise take any non-watchlist, non-gems stock codes found in localStorage
+          const knownPoolCodes = new Set([
+            ...appState.baseWatchlist.map(s => s.code),
+            ...appState.gemsList.map(s => s.code)
+          ]);
+          const orphanHits = allHits
+            .filter(h => !knownPoolCodes.has(h.entry.code))
+            .map(h => h.entry);
+          if (orphanHits.length > 0 && orphanHits.length <= 15) {
+            directObserve = orphanHits;
+          }
+        }
+      }
+
+      appState.observeList = directObserve;
+      if (directObserve.length > 0) {
+        localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(directObserve));
+      }
     }
 
     function classifySignals(stock) {
@@ -457,6 +638,19 @@
     // ==========================================
     async function loadInitialData() {
       document.getElementById('privateOnlyToggle').checked = appState.privateOnly;
+
+      try {
+        const cachedGems = JSON.parse(
+          localStorage.getItem(STORAGE_GEMS_CACHE) ||
+          localStorage.getItem('stock_radar_gems_cache_v5') ||
+          localStorage.getItem('stock_radar_gems_cache_v4') ||
+          '[]'
+        );
+        if (Array.isArray(cachedGems) && cachedGems.length > 0) {
+          appState.gemsList = cachedGems.map(item => normalizeStock(item, '盤後挖寶'));
+        }
+      } catch (_) {}
+
       try {
         const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -480,24 +674,54 @@
           appState.baseWatchlist = rawWatch.map(item => normalizeStock(item));
         }
 
-        // If data.json has fresh gems, update & persist them through the weekend;
-        // if data.json has 0 gems (e.g. weekend empty run), keep cached gems until Monday!
         if (rawGems.length > 0) {
           appState.gemsList = rawGems.map(item => normalizeStock(item, '盤後挖寶'));
           localStorage.setItem(STORAGE_GEMS_CACHE, JSON.stringify(appState.gemsList));
-        } else if (appState.gemsList.length === 0) {
-          appState.gemsList = FALLBACK_DATA.gems.map(item => normalizeStock(item, '盤後挖寶'));
         }
       } catch (err) {
         appState.baseWatchlist = FALLBACK_DATA.watchlist.map(item => normalizeStock(item));
-        if (appState.gemsList.length === 0) {
-          appState.gemsList = FALLBACK_DATA.gems.map(item => normalizeStock(item, '盤後挖寶'));
-        }
       }
 
+      // Run deep recursive scanner across localStorage
+      deepScanLocalStorage();
+
       updateHeaderDisplay();
+      renderVaultRecoveredList();
       renderPersonalManagerList();
       renderAll();
+
+      // If any recovered observe items have price === 0 (not in today's watchlist/gems), fetch their live quotes automatically
+      const missingQuoteObs = appState.observeList.filter(o => !o.price || o.price <= 0);
+      if (missingQuoteObs.length > 0) {
+        Promise.all(missingQuoteObs.map(async (item) => {
+          const [hist, live] = await Promise.all([
+            fetchFinMindQuote(item.code, 110),
+            fetchAnueQuote(item.code)
+          ]);
+          const q = live || hist;
+          if (q) {
+            applyQuoteToStock(item, q);
+            if (item.name === item.code && live && live.name !== item.code) {
+              item.name = live.name;
+            }
+            if (hist && hist.closes && hist.closes.length >= 5) {
+              const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
+              item.ma5 = Number(avg(hist.closes.slice(-5)).toFixed(2));
+              item.ma20 = Number(avg(hist.closes.slice(-20)).toFixed(2));
+              item.ma60 = Number(avg(hist.closes.slice(-60)).toFixed(2));
+              item.defense = item.ma20;
+              item.lights = [item.price >= item.ma5, item.price >= item.ma20, item.price >= item.ma60];
+              item.arrows = item.lights.map(l => l ? 'up' : 'down');
+            }
+            if (!item.lockedPrice || item.lockedPrice <= 0) {
+              item.lockedPrice = item.price;
+            }
+          }
+        })).then(() => {
+          localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+          renderAll();
+        });
+      }
     }
 
     async function reloadBaseData() {
@@ -529,7 +753,6 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
-    // Engine A: Anue 鉅亨網 Real-Time Intraday & Post-Market API (Direct CORS, supports TWSE & TPEx)
     async function fetchAnueQuote(code) {
       const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=TWS:${code}:STOCK&quote=1&_t=${Date.now()}`;
       try {
@@ -592,7 +815,6 @@
       }
     }
 
-    // Engine B: FinMind Open Data API (Direct CORS, supports TWSE & TPEx)
     async function fetchFinMindQuote(code, daysBack = 15) {
       const startDate = getDateDaysAgo(daysBack);
       const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code}&start_date=${startDate}`;
@@ -681,7 +903,8 @@
       const allStocks = [
         ...appState.baseWatchlist,
         ...appState.personalStocks,
-        ...appState.gemsList
+        ...appState.gemsList,
+        ...appState.observeList
       ];
       const uniqueCodes = [...new Set(allStocks.map(s => s.code).filter(Boolean))];
 
@@ -694,10 +917,11 @@
           const quote = results[idx];
           if (quote) {
             successCount++;
-            allStocks.filter(s => s.code === code).forEach(s => applyQuoteToStock(s, quote));
-            appState.observeList.filter(o => o.code === code).forEach(o => {
-              o.price = quote.price;
-              o.changePct = quote.changePct;
+            allStocks.filter(s => s.code === code).forEach(s => {
+              applyQuoteToStock(s, quote);
+              if (s.name === s.code && quote.name && quote.name !== s.code) {
+                s.name = quote.name;
+              }
             });
           }
         });
@@ -763,7 +987,7 @@
     }
 
     // ==========================================
-    // 5. Personal Watchlist & Observe Actions
+    // 5. Personal Watchlist, Vault Import & Observe Actions
     // ==========================================
     function togglePrivateMode() {
       appState.privateOnly = document.getElementById('privateOnlyToggle').checked;
@@ -772,11 +996,63 @@
       renderAll();
     }
 
+    async function fetchEnrichedStock(code, customName = '', category = '我的自選') {
+      const [hist, live] = await Promise.all([
+        fetchFinMindQuote(code, 110),
+        fetchAnueQuote(code)
+      ]);
+      const activeQuote = live || hist;
+      if (!activeQuote) {
+        return normalizeStock({
+          code,
+          name: customName || code,
+          category,
+          price: 0,
+          prevClose: 0,
+          changePct: 0,
+          volRatio: 1.0,
+          defense: 0,
+          lights: [false, false, false],
+          arrows: ['down', 'down', 'down'],
+          tags: [category === '我的自選' ? '個人自選' : '趨勢觀察中']
+        });
+      }
+
+      const price = activeQuote.price;
+      const prevClose = activeQuote.prevClose;
+      const changePct = activeQuote.changePct;
+      const closes = (hist && hist.closes && hist.closes.length >= 5)
+        ? hist.closes
+        : (activeQuote.closes || [price]);
+
+      const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : price;
+      const ma5 = Number(avg(closes.slice(-5)).toFixed(2));
+      const ma20 = Number(avg(closes.slice(-20)).toFixed(2));
+      const ma60 = Number(avg(closes.slice(-60)).toFixed(2));
+
+      return normalizeStock({
+        code,
+        name: customName || (live && live.name !== code ? live.name : code),
+        category,
+        price,
+        prevClose,
+        changePct,
+        volRatio: activeQuote.volRatio || 1.0,
+        defense: ma20,
+        ma5,
+        ma20,
+        ma60,
+        lights: [price >= ma5, price >= ma20, price >= ma60],
+        arrows: [price >= ma5 ? 'up' : 'down', price >= ma20 ? 'up' : 'down', price >= ma60 ? 'up' : 'down'],
+        tags: [category === '我的自選' ? '個人自選' : '趨勢觀察中']
+      });
+    }
+
     async function addPersonalStock() {
       const codeInput = document.getElementById('customCodeInput');
       const nameInput = document.getElementById('customNameInput');
       const btn = document.getElementById('addCustomBtn');
-      const code = codeInput.value.trim().replace(/[^0-9A-Za-z]/g, '');
+      const code = cleanTickerCode(codeInput.value);
       if (!code) return;
 
       if (appState.personalStocks.some(s => s.code === code)) {
@@ -787,60 +1063,8 @@
       btn.disabled = true;
       btn.textContent = '抓取中';
 
-      const [hist, live] = await Promise.all([
-        fetchFinMindQuote(code, 110),
-        fetchAnueQuote(code)
-      ]);
-
-      const activeQuote = live || hist;
-      let newStock;
-
-      if (activeQuote) {
-        const price = activeQuote.price;
-        const prevClose = activeQuote.prevClose;
-        const changePct = activeQuote.changePct;
-        const closes = (hist && hist.closes && hist.closes.length >= 5)
-          ? hist.closes
-          : (activeQuote.closes || [price]);
-
-        const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : price;
-        const ma5 = Number(avg(closes.slice(-5)).toFixed(2));
-        const ma20 = Number(avg(closes.slice(-20)).toFixed(2));
-        const ma60 = Number(avg(closes.slice(-60)).toFixed(2));
-
-        newStock = normalizeStock({
-          code,
-          name: nameInput.value.trim() || (live && live.name !== code ? live.name : code),
-          category: '我的自選',
-          price,
-          prevClose,
-          changePct,
-          volRatio: activeQuote.volRatio || 1.0,
-          defense: ma20,
-          ma5,
-          ma20,
-          ma60,
-          lights: [price >= ma5, price >= ma20, price >= ma60],
-          arrows: [price >= ma5 ? 'up' : 'down', price >= ma20 ? 'up' : 'down', price >= ma60 ? 'up' : 'down'],
-          tags: ['個人自選'],
-          isPersonal: true
-        });
-      } else {
-        newStock = normalizeStock({
-          code,
-          name: nameInput.value.trim() || code,
-          category: '我的自選',
-          price: 0,
-          prevClose: 0,
-          changePct: 0,
-          volRatio: 1.0,
-          defense: 0,
-          lights: [false, false, false],
-          arrows: ['down', 'down', 'down'],
-          tags: ['個人自選'],
-          isPersonal: true
-        });
-      }
+      const newStock = await fetchEnrichedStock(code, nameInput.value.trim(), '我的自選');
+      newStock.isPersonal = true;
 
       appState.personalStocks.unshift(newStock);
       localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
@@ -860,6 +1084,31 @@
       renderAll();
     }
 
+    async function importVaultHitToObserve(code) {
+      if (appState.observeList.some(o => o.code === code)) return;
+      const hit = appState.vaultHits.find(h => h.entry.code === code);
+      const poolMatch = findStockByCodeInPool(code);
+      let entry = poolMatch
+        ? JSON.parse(JSON.stringify(poolMatch))
+        : (hit ? JSON.parse(JSON.stringify(hit.entry)) : await fetchEnrichedStock(code, '', '待觀察'));
+
+      if (!entry.price || entry.price <= 0) {
+        entry = await fetchEnrichedStock(code, entry.name !== code ? entry.name : '', '待觀察');
+      }
+
+      const lockedPrice = (hit && hit.entry.lockedPrice > 0) ? hit.entry.lockedPrice : entry.price;
+      const lockedDate = (hit && hit.entry.lockedDate) ? hit.entry.lockedDate : new Date().toISOString().slice(0, 10);
+
+      appState.observeList.unshift({
+        ...entry,
+        lockedPrice,
+        lockedDate
+      });
+      localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+      renderVaultRecoveredList();
+      renderAll();
+    }
+
     function toggleObserve(code) {
       const existsIdx = appState.observeList.findIndex(o => o.code === code);
       if (existsIdx >= 0) {
@@ -875,7 +1124,20 @@
         });
       }
       localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+      renderVaultRecoveredList();
       renderAll();
+    }
+
+    function refreshDeepVaultScan() {
+      deepScanLocalStorage();
+      renderVaultRecoveredList();
+      renderAll();
+    }
+
+    function openSettingsModal() {
+      renderVaultRecoveredList();
+      renderPersonalManagerList();
+      openModal('settingsModal');
     }
 
     // ==========================================
@@ -1017,7 +1279,7 @@
         if (appState.mainTab === 'watchlist' && appState.privateOnly && appState.personalStocks.length === 0) {
           emptyHint = '您已開啟「隱藏公開課表」模式，請點右上角 ⚙️ 新增您自己的自選股！';
         } else if (appState.mainTab === 'observe') {
-          emptyHint = '尚未加入待觀察股票，可至「我的課表」或「盤後挖寶」點卡片右側 👀 加入追蹤。';
+          emptyHint = '尚未加入待觀察股票；可點右上角 ⚙️ 查看「手機本機記憶區找回」，或至「我的課表 / 盤後挖寶」點 👀 加入追蹤。';
         }
         listEl.innerHTML = `<div class="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400">${emptyHint}</div>`;
         return;
@@ -1049,7 +1311,8 @@
           const diffPct = ((stock.price - stock.lockedPrice) / stock.lockedPrice) * 100;
           const diffSign = diffPct > 0 ? '+' : '';
           const diffColor = diffPct >= 0 ? 'text-rose-300' : 'text-emerald-300';
-          observeSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">🔒 鎖定價 ${stock.lockedPrice.toFixed(2)} (<span class="${diffColor}">${diffSign}${diffPct.toFixed(2)}%</span>)</div>`;
+          const dateLabel = stock.lockedDate ? `${stock.lockedDate.slice(5)} ` : '';
+          observeSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">🔒 ${dateLabel}鎖定 ${stock.lockedPrice.toFixed(2)} (<span class="${diffColor}">${diffSign}${diffPct.toFixed(2)}%</span>)</div>`;
         }
 
         return `
@@ -1085,6 +1348,36 @@
               </div>
             </div>
           </article>
+        `;
+      }).join('');
+    }
+
+    function renderVaultRecoveredList() {
+      const container = document.getElementById('vaultRecoveredList');
+      if (!container) return;
+      if (appState.vaultHits.length === 0) {
+        container.innerHTML = `<div class="text-[11px] text-slate-500 py-1.5">此手機瀏覽器內目前沒有其他舊版儲存紀錄。</div>`;
+        return;
+      }
+      container.innerHTML = appState.vaultHits.map(hit => {
+        const s = hit.entry;
+        const alreadyObs = appState.observeList.some(o => o.code === s.code);
+        const priceInfo = s.lockedPrice > 0 ? ` • 基準 ${s.lockedPrice.toFixed(2)}` : '';
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="truncate pr-2">
+              <span class="font-bold text-white">${s.name}</span>
+              <span class="text-slate-400 font-mono ml-1">${s.code}</span>
+              <span class="text-[10px] text-slate-500">${priceInfo}</span>
+            </div>
+            <button onclick="importVaultHitToObserve('${s.code}')" ${alreadyObs ? 'disabled' : ''} class="shrink-0 px-2.5 py-1 rounded text-[11px] font-semibold ${
+              alreadyObs
+                ? 'bg-slate-800 text-emerald-400'
+                : 'bg-sky-600 text-white active:scale-95'
+            }">
+              ${alreadyObs ? '✓ 已在待觀察' : '➕ 匯入待觀察'}
+            </button>
+          </div>
         `;
       }).join('');
     }
