@@ -161,7 +161,7 @@
 
     <!-- Table Header -->
     <div class="grid grid-cols-12 items-center px-2 py-1.5 text-[11px] text-slate-400 border-b border-slate-800/80 mb-2.5">
-      <div class="col-span-5">股票 / 防守與觀察追蹤</div>
+      <div class="col-span-5">股票 / 點卡片看完整分析</div>
       <div class="col-span-4 text-center flex items-center justify-center gap-1">
         <span>燈號(短·中·長)</span>
         <button onclick="openModal('helpModal')" class="w-3.5 h-3.5 rounded-full bg-slate-700 text-slate-300 text-[9px] inline-flex items-center justify-center">?</button>
@@ -175,8 +175,46 @@
     </main>
   </div>
 
+  <!-- Individual Stock Deep Analysis Modal (點進個股的完整盤後與技術體檢) -->
+  <div id="stockDetailModal" onclick="if(event.target===this) closeModal('stockDetailModal')" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-2.5">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-4 text-xs text-slate-300 shadow-2xl">
+      <!-- Modal Top Bar -->
+      <div class="flex items-start justify-between pb-3 mb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 id="detailTitle" class="text-lg font-extrabold text-white tracking-tight">--</h2>
+            <span id="detailCode" class="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded">--</span>
+            <span id="detailCategory" class="text-[11px] text-sky-300 bg-sky-950/80 border border-sky-700/50 px-2 py-0.5 rounded">--</span>
+          </div>
+          <div class="flex items-baseline gap-2.5 mt-1.5">
+            <span id="detailPrice" class="text-2xl font-extrabold font-mono text-white">--</span>
+            <span id="detailChange" class="text-sm font-bold font-mono">--</span>
+            <span id="detailVolRatio" class="text-[11px] text-slate-400">量比 --</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="detailObserveBtn" onclick="toggleObserveFromDetail()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition">
+            👀 追蹤
+          </button>
+          <button onclick="closeModal('stockDetailModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-base">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Analysis Body (Rendered Dynamically) -->
+      <div id="detailBody" class="space-y-3">
+        <!-- Sections populated by openStockDetail() -->
+      </div>
+
+      <button onclick="closeModal('stockDetailModal')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs">
+        關閉個股分析
+      </button>
+    </div>
+  </div>
+
   <!-- Help Modal -->
-  <div id="helpModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+  <div id="helpModal" onclick="if(event.target===this) closeModal('helpModal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-4 text-xs leading-relaxed text-slate-300">
       <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
         <h2 class="text-base font-bold text-white">📖 看盤口訣與燈號白話指南</h2>
@@ -184,20 +222,20 @@
       </div>
       <div class="space-y-3">
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
-          <div class="font-bold text-white mb-1">1. 中間三顆點（短・中・長均線）</div>
+          <div class="font-bold text-white mb-1">1. 點擊任意股票卡片看完整體檢</div>
+          <p>點進個股卡片，即可查看 <b>5日／20日／60日均線具體價位、乖離率、三大法人籌碼動向、防守底線緩衝空間與盤後多維度診斷</b>。</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
+          <div class="font-bold text-white mb-1">2. 中間三顆點（短・中・長均線）</div>
           <p>代表 <b>5日線、20日月線、60日季線</b>。<b>紅點越多越強</b>（站上均線），綠點越多越弱。口訣：<b>「至少兩顆紅燈（🔴🔴🟢 或 🔴🔴🔴）且沒有紅框」</b>才安全。</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
-          <div class="font-bold text-white mb-1">2. 🛡️ 防守底線價</div>
+          <div class="font-bold text-white mb-1">3. 🛡️ 防守底線價</div>
           <p>這不是叫妳現在賣，而是<b>安全保護線</b>。下午 1:30 收盤只要還在底線<b>之上</b>就安心續抱；一旦收盤<b>跌破</b>這條線，才考慮先減碼一半保護資金。</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
-          <div class="font-bold text-rose-300 mb-1">3. 紅框與避開標籤（🚨 預警避開）</div>
+          <div class="font-bold text-rose-300 mb-1">4. 紅框與避開標籤（🚨 預警避開）</div>
           <p>卡片亮紅框或出現 <b>規則A、⚠️便宜陷阱、🏃大戶跑、避開×1</b> 時，代表資金正在撤退或跌勢未止，<b>禁止新買進或攤平</b>。</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
-          <div class="font-bold text-sky-300 mb-1">4. 全自動更新與 👀 待觀察保留</div>
-          <p>開啟網頁或從背景切回畫面時會自動抓取最新報價；平日盤中（09:00～13:35）會自動開啟每 2 分鐘刷新。點「👀」鎖定的股票會長期保存在手機裡計算累積漲跌 %。</p>
         </div>
       </div>
       <button onclick="closeModal('helpModal')" class="mt-4 w-full py-2.5 rounded-xl bg-sky-600 text-white font-bold text-xs">我知道了</button>
@@ -205,7 +243,7 @@
   </div>
 
   <!-- Settings & Personal Watchlist Modal -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+  <div id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[88vh] overflow-y-auto p-4 text-xs text-slate-300">
       <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
         <h2 class="text-base font-bold text-white">⚙️ 個人獨立自選與舊紀錄找回</h2>
@@ -285,6 +323,7 @@
       personalStocks: [],
       observeList: [],
       vaultHits: [],
+      activeDetailCode: null,
       privateOnly: localStorage.getItem(STORAGE_PRIVATE_ONLY) === 'true'
         || localStorage.getItem('stock_radar_private_only_v5') === 'true'
         || localStorage.getItem('stock_radar_private_only_v4') === 'true',
@@ -389,7 +428,8 @@
         lights,
         arrows,
         tags,
-        isPersonal: Boolean(raw.isPersonal)
+        isPersonal: Boolean(raw.isPersonal),
+        _raw: raw._raw || raw
       };
     }
 
@@ -634,7 +674,7 @@
     // ==========================================
     function isTaiwanTradingHours() {
       const now = new Date();
-      const day = now.getDay(); // 0 = Sun, 6 = Sat
+      const day = now.getDay();
       if (day === 0 || day === 6) return false;
       const mins = now.getHours() * 60 + now.getMinutes();
       return mins >= (9 * 60) && mins <= (13 * 60 + 35);
@@ -693,8 +733,6 @@
       renderPersonalManagerList();
       renderAll();
 
-      // Auto-fetch live quotes immediately upon opening the app!
-      // During weekday market hours (09:00-13:35), also turn ON 2-minute auto-refresh automatically.
       if (isTaiwanTradingHours() && !appState.autoRefresh) {
         toggleAutoRefresh();
       } else {
@@ -708,7 +746,6 @@
       closeModal('settingsModal');
     }
 
-    // Auto-refresh when returning from background / screen unlock (> 90 seconds since last scan)
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && !appState.isScanning) {
         const elapsed = Date.now() - (appState.lastScanTimestamp || 0);
@@ -945,6 +982,11 @@
       scanBtnText.textContent = '盤中掃描';
       if (appState.autoRefresh) appState.countdown = 120;
       renderAll();
+
+      // If detail modal is currently open, refresh its content too
+      if (appState.activeDetailCode && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
+        openStockDetail(appState.activeDetailCode, true);
+      }
     }
 
     function toggleAutoRefresh() {
@@ -979,7 +1021,289 @@
     }
 
     // ==========================================
-    // 5. Personal Watchlist, Vault Import & Observe Actions
+    // 5. Individual Stock Deep Analysis Modal (點進個股完整分析)
+    // ==========================================
+    function findActiveStockByCode(code) {
+      const currentList = getActiveDataset();
+      return currentList.find(s => s.code === code)
+        || [...appState.baseWatchlist, ...appState.gemsList, ...appState.personalStocks, ...appState.observeList].find(s => s.code === code)
+        || null;
+    }
+
+    function updateDetailObserveButton(code) {
+      const btn = document.getElementById('detailObserveBtn');
+      const isObs = appState.observeList.some(o => o.code === code);
+      if (isObs) {
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-sky-950/90 border-sky-500 text-sky-300 transition';
+        btn.textContent = '👀 已鎖定';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-slate-800 border-slate-700 text-slate-300 transition';
+        btn.textContent = '👀 加入追蹤';
+      }
+    }
+
+    function toggleObserveFromDetail() {
+      if (!appState.activeDetailCode) return;
+      toggleObserve(appState.activeDetailCode);
+      updateDetailObserveButton(appState.activeDetailCode);
+    }
+
+    function buildDetailHTML(stock, isFetchingMA = false) {
+      const raw = stock._raw || {};
+      const { isWarn, isBuy, isFire } = classifySignals(stock);
+      const tagsStr = (stock.tags || []).join(' ');
+
+      // 1. Overall Diagnosis Verdict Banner
+      let verdictBoxClass = 'bg-slate-800/80 border-slate-700 text-slate-200';
+      let verdictTitle = '⏳ 趨勢觀察與整理階段';
+      let verdictDesc = '目前尚未出現強烈加碼或危險訊號，建議沿著 20 日防守底線觀察量價變化。';
+
+      if (isWarn) {
+        verdictBoxClass = 'bg-rose-950/50 border-rose-600/70 text-rose-200';
+        verdictTitle = '🚨 預警避開・嚴禁新買進或攤平';
+        if (/規則A/.test(tagsStr)) {
+          verdictDesc = '觸發【規則A】動能轉弱與高檔回落警戒，資金正在撤出，宜先觀望或依紀律減碼。';
+        } else if (/便宜陷阱/.test(tagsStr)) {
+          verdictDesc = '觸發【便宜陷阱】中長線均線空頭排列，切勿因為股價看起來便宜而進場接刀。';
+        } else if (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense) {
+          verdictDesc = `現價 (${stock.price.toFixed(2)}) 已跌破防守底線 (${stock.defense.toFixed(2)})，短線轉弱，建議先減碼保護資金。`;
+        } else {
+          verdictDesc = '目前結構偏弱或籌碼鬆動，保留現金等待重新站回均線再評估。';
+        }
+      } else if (isBuy) {
+        verdictBoxClass = 'bg-sky-950/50 border-sky-500/70 text-sky-200';
+        verdictTitle = '💎 可加碼・多頭趨勢與支撐確認';
+        verdictDesc = '均線架構健康且籌碼偏多，只要守穩防守底線之上，可分批布局或順勢加碼。';
+      } else if (isFire) {
+        verdictBoxClass = 'bg-amber-950/50 border-amber-500/70 text-amber-200';
+        verdictTitle = '🔥 點火轉強・帶量表態上攻';
+        verdictDesc = /乖離/.test(tagsStr)
+          ? '短線動能強勁但乖離偏高，手中持股可沿防守底線續抱，空手者勿過度追高。'
+          : '成交量明顯放大帶動轉強，留意能否站穩前高並守住短線支撐。';
+      }
+
+      const customCommentary = raw.analysis || raw.comment || raw.summary || raw.reason || raw.advice || raw.note || raw.detail || '';
+
+      // 2. Moving Averages & Bias Calculation
+      const calcDiff = (maVal) => {
+        if (!maVal || maVal <= 0 || !stock.price || stock.price <= 0) return null;
+        return ((stock.price - maVal) / maVal) * 100;
+      };
+
+      const maItems = [
+        { label: '短線 5日線 (MA5)', val: stock.ma5, light: stock.lights[0], arrow: stock.arrows[0] },
+        { label: '中線 20日月線 (MA20)', val: stock.ma20 || stock.defense, light: stock.lights[1], arrow: stock.arrows[1] },
+        { label: '長線 60日季線 (MA60)', val: stock.ma60, light: stock.lights[2], arrow: stock.arrows[2] }
+      ];
+
+      const maRowsHTML = maItems.map(item => {
+        const diff = calcDiff(item.val);
+        const valText = item.val && item.val > 0 ? `${item.val.toFixed(2)} 元` : (isFetchingMA ? '計算中...' : '--');
+        const diffText = diff !== null
+          ? `<span class="${diff >= 0 ? 'text-rose-400' : 'text-emerald-400'} font-mono font-semibold">${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%</span>`
+          : '';
+        const statusBadge = item.light
+          ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-700/50">🔴 站上 ${item.arrow === 'up' ? '↗' : '↘'}</span>`
+          : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-700/50">🟢 跌破 ${item.arrow === 'up' ? '↗' : '↘'}</span>`;
+        return `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-800/70 last:border-b-0">
+            <div>
+              <div class="text-slate-300 font-medium">${item.label}</div>
+              <div class="text-[11px] text-slate-400 font-mono mt-0.5">${valText} ${diffText ? `（乖離 ${diffText}）` : ''}</div>
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Defense Buffer Calculation
+      const defDiff = calcDiff(stock.defense);
+      let defenseStatusHTML = '<span class="text-slate-400">尚無防守底線數據</span>';
+      if (stock.defense > 0 && stock.price > 0) {
+        if (defDiff >= 0) {
+          defenseStatusHTML = `<span class="text-emerald-300 font-semibold">✅ 位於底線之上，安全緩衝 +${defDiff.toFixed(2)}%（+${(stock.price - stock.defense).toFixed(2)} 元）</span>`;
+        } else {
+          defenseStatusHTML = `<span class="text-rose-400 font-semibold">⚠️ 已跌破底線 ${Math.abs(defDiff).toFixed(2)}%（${(stock.price - stock.defense).toFixed(2)} 元）</span>`;
+        }
+      }
+
+      // 4. Institutional Chips & Technical Indicators (extracted from tags & raw JSON)
+      const trustMatch = tagsStr.match(/投信連\d+買|投信連\d+賣|投信買超|投信賣超/);
+      const foreignMatch = tagsStr.match(/外資連\d+買|外資連\d+賣|外資買超|外資賣超/);
+      const trustInfo = raw.trust_summary || raw.trust || (trustMatch ? trustMatch[0] : (raw.trust_net !== undefined ? `投信 ${raw.trust_net} 張` : '無連續買賣超訊號'));
+      const foreignInfo = raw.foreign_summary || raw.foreign || (foreignMatch ? foreignMatch[0] : (raw.foreign_net !== undefined ? `外資 ${raw.foreign_net} 張` : '無連續買賣超訊號'));
+      const dealerInfo = raw.dealer_summary || raw.dealer || (raw.dealer_net !== undefined ? `自營商 ${raw.dealer_net} 張` : null);
+
+      // Extra backend analysis fields if present in data.json
+      const extraMetrics = [];
+      const metricCandidates = [
+        { keys: ['dif', 'DIF'], label: 'DIF 快線' },
+        { keys: ['macd', 'MACD'], label: 'MACD 慢線' },
+        { keys: ['osc', 'OSC', 'macd_hist'], label: 'MACD 柱狀' },
+        { keys: ['rsi', 'RSI'], label: 'RSI 強弱' },
+        { keys: ['k', 'K'], label: '日 K 值' },
+        { keys: ['d', 'D'], label: '日 D 值' },
+        { keys: ['bias20', 'bias_20', 'bias'], label: '20日乖離率' },
+        { keys: ['pe', 'PE', 'per'], label: '本益比' },
+        { keys: ['yield', 'dividend_yield'], label: '殖利率' },
+        { keys: ['revenue_yoy', 'yoy'], label: '營收年增' },
+        { keys: ['score', 'total_score'], label: '雷達評分' }
+      ];
+      metricCandidates.forEach(mc => {
+        for (const k of mc.keys) {
+          if (raw[k] !== undefined && raw[k] !== null && raw[k] !== '') {
+            extraMetrics.push({ label: mc.label, value: String(raw[k]) });
+            break;
+          }
+        }
+      });
+
+      const extraGridHTML = extraMetrics.length > 0 ? `
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="font-bold text-white mb-2">📐 盤後技術與基本面指標</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${extraMetrics.map(m => `
+              <div class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-400">${m.label}</span>
+                <span class="font-mono font-bold text-slate-200">${m.value}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      // Check if raw has an array of check items / reasons
+      const rawChecks = raw.checks || raw.reasons || raw.points || raw.details || raw.items;
+      const checksListHTML = Array.isArray(rawChecks) && rawChecks.length > 0 ? `
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="font-bold text-white mb-1.5">📋 盤後模型檢核明細</div>
+          <ul class="space-y-1 text-slate-300 list-disc pl-4">
+            ${rawChecks.map(c => `<li>${typeof c === 'string' ? c : JSON.stringify(c)}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
+
+      return `
+        <!-- 1. Overall Verdict -->
+        <div class="p-3 rounded-xl border ${verdictBoxClass}">
+          <div class="font-bold text-sm mb-1">${verdictTitle}</div>
+          <p class="leading-relaxed opacity-95">${verdictDesc}</p>
+          ${customCommentary ? `<p class="mt-1.5 pt-1.5 border-t border-white/10 text-slate-200">💡 盤後備註：${customCommentary}</p>` : ''}
+        </div>
+
+        <!-- 2. Defense Line & Risk Control -->
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-white">🛡️ 防守底線與風險評估</span>
+            <span class="font-mono font-bold text-amber-300">${stock.defense > 0 ? stock.defense.toFixed(2) + ' 元' : '--'}</span>
+          </div>
+          <div class="mt-1">${defenseStatusHTML}</div>
+        </div>
+
+        <!-- 3. Short / Mid / Long Moving Averages -->
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-bold text-white">📈 短・中・長均線位階體檢</span>
+            <span class="text-[11px] text-slate-400">紅燈代表站上均線</span>
+          </div>
+          <div>${maRowsHTML}</div>
+        </div>
+
+        <!-- 4. Institutional Flow & Volume -->
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="font-bold text-white mb-2">🏦 法人籌碼與量能動向</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">投信動向</div>
+              <div class="font-bold text-teal-300 mt-0.5">${trustInfo}</div>
+            </div>
+            <div class="px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">外資動向</div>
+              <div class="font-bold text-sky-300 mt-0.5">${foreignInfo}</div>
+            </div>
+            <div class="px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">成交量能比</div>
+              <div class="font-bold ${stock.volRatio >= 1.5 ? 'text-amber-300' : 'text-slate-200'} mt-0.5">
+                ${stock.volRatio.toFixed(2)}x ${stock.volRatio >= 1.5 ? '（明顯放量）' : (stock.volRatio < 0.8 ? '（量縮整理）' : '（溫和量能）')}
+              </div>
+            </div>
+            <div class="px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800">
+              <div class="text-[11px] text-slate-400">大戶／警訊狀態</div>
+              <div class="font-bold ${/大戶跑|避開|規則A|便宜陷阱/.test(tagsStr) ? 'text-rose-400' : 'text-emerald-300'} mt-0.5">
+                ${/大戶跑/.test(tagsStr) ? '⚠️ 大戶籌碼鬆動' : (/避開|規則A|便宜陷阱/.test(tagsStr) ? '⚠️ 觸發避開條件' : '✅ 無大戶撤退警訊')}
+              </div>
+            </div>
+          </div>
+          ${dealerInfo ? `<div class="text-[11px] text-slate-400 mt-1.5">自營商紀錄：${dealerInfo}</div>` : ''}
+        </div>
+
+        ${extraGridHTML}
+        ${checksListHTML}
+
+        <!-- 5. All Active Tags -->
+        <div class="p-3 rounded-xl bg-slate-800/60 border border-slate-700/70">
+          <div class="font-bold text-white mb-2">🏷️ 完整訊號標籤總覽</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${(stock.tags || []).map(renderBadgeHTML).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function openStockDetail(code, silentRefresh = false) {
+      const stock = findActiveStockByCode(code);
+      if (!stock) return;
+
+      appState.activeDetailCode = code;
+      const isUp = stock.changePct > 0.001;
+      const isDown = stock.changePct < -0.001;
+      const priceColor = isUp ? 'text-rose-400' : (isDown ? 'text-emerald-400' : 'text-amber-300');
+      const sign = isUp ? '+' : '';
+
+      document.getElementById('detailTitle').textContent = stock.name;
+      document.getElementById('detailCode').textContent = stock.code;
+      document.getElementById('detailCategory').textContent = stock.category || '未分類';
+
+      const priceEl = document.getElementById('detailPrice');
+      priceEl.textContent = stock.price > 0 ? stock.price.toFixed(2) : '--';
+      priceEl.className = `text-2xl font-extrabold font-mono ${priceColor}`;
+
+      const chgEl = document.getElementById('detailChange');
+      chgEl.textContent = `${sign}${stock.changePct.toFixed(2)}%`;
+      chgEl.className = `text-sm font-bold font-mono ${priceColor}`;
+
+      document.getElementById('detailVolRatio').textContent = `量比 ${stock.volRatio.toFixed(2)}x`;
+      updateDetailObserveButton(code);
+
+      const needsMA = !stock.ma5 || !stock.ma60;
+      document.getElementById('detailBody').innerHTML = buildDetailHTML(stock, needsMA);
+      if (!silentRefresh) {
+        openModal('stockDetailModal');
+      }
+
+      // If MA5 / MA20 / MA60 were not embedded in data.json, calculate them automatically from 110-day history
+      if (needsMA) {
+        const hist = await fetchFinMindQuote(code, 110);
+        if (hist && Array.isArray(hist.closes) && hist.closes.length >= 5) {
+          const closes = hist.closes;
+          const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
+          stock.ma5 = Number(avg(closes.slice(-5)).toFixed(2));
+          if (!stock.ma20) stock.ma20 = Number(avg(closes.slice(-20)).toFixed(2));
+          stock.ma60 = Number(avg(closes.slice(-60)).toFixed(2));
+          if (!stock.defense || stock.defense <= 0) stock.defense = stock.ma20;
+          if (stock.price > 0) {
+            stock.lights = [stock.price >= stock.ma5, stock.price >= stock.ma20, stock.price >= stock.ma60];
+          }
+          if (appState.activeDetailCode === code && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
+            document.getElementById('detailBody').innerHTML = buildDetailHTML(stock, false);
+          }
+          renderAll();
+        }
+      }
+    }
+
+    // ==========================================
+    // 6. Personal Watchlist, Vault Import & Observe Actions
     // ==========================================
     function togglePrivateMode() {
       appState.privateOnly = document.getElementById('privateOnlyToggle').checked;
@@ -1133,7 +1457,7 @@
     }
 
     // ==========================================
-    // 6. UI Rendering
+    // 7. UI Rendering
     // ==========================================
     function setBanner(msg, type = 'info') {
       const banner = document.getElementById('statusBanner');
@@ -1308,13 +1632,13 @@
         }
 
         return `
-          <article class="${cardClass} rounded-2xl p-3.5 transition">
+          <article onclick="openStockDetail('${stock.code}')" class="${cardClass} rounded-2xl p-3.5 transition cursor-pointer active:scale-[0.99]">
             <div class="grid grid-cols-12 items-center gap-1">
               <div class="col-span-6 pr-1">
                 <div class="flex items-baseline gap-1.5 flex-wrap">
                   <span class="text-base font-bold text-white tracking-tight">${stock.name}</span>
                   <span class="text-xs text-slate-400 font-mono">${stock.code}</span>
-                  <button onclick="toggleObserve('${stock.code}')" title="${isObserved ? '移出待觀察' : '加入待觀察'}" class="ml-0.5 text-xs px-1.5 py-0.5 rounded ${isObserved ? 'bg-sky-900/80 text-sky-300' : 'text-slate-500 hover:text-slate-300'}">
+                  <button onclick="event.stopPropagation(); toggleObserve('${stock.code}')" title="${isObserved ? '移出待觀察' : '加入待觀察'}" class="ml-0.5 text-xs px-1.5 py-0.5 rounded ${isObserved ? 'bg-sky-900/80 text-sky-300' : 'text-slate-500 hover:text-slate-300'}">
                     ${isObserved ? '👀已鎖' : '👀'}
                   </button>
                 </div>
@@ -1336,7 +1660,7 @@
               <div class="col-span-3 text-right">
                 <div class="text-lg font-extrabold font-mono ${priceColor} leading-tight">${priceStr}</div>
                 <div class="text-xs font-bold font-mono ${priceColor} mt-0.5">${pctStr}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">量比 ${stock.volRatio.toFixed(2)}x</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">量比 ${stock.volRatio.toFixed(2)}x ›</div>
               </div>
             </div>
           </article>
@@ -1396,6 +1720,9 @@
     }
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+      if (id === 'stockDetailModal') {
+        appState.activeDetailCode = null;
+      }
     }
 
     // Boot
