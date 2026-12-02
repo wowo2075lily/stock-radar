@@ -1,35 +1,35 @@
 {
   "tradeDate": "2026-12-02",
-  "updatedAt": "2026-12-02 18:57",
+  "updatedAt": "2026-12-02 23:38",
   "usMarket": {
-    "level": "bull",
-    "badge": "☀️ 美股偏多・順風偏強",
-    "advice": "昨晚科技股與台積電 ADR 表現強勢，早盤容易跳空開高，切記不追高、等拉回或看盤後挖寶名單。",
-    "updatedAt": "12/02 18:57",
+    "level": "bear",
+    "badge": "⛈️ 美股偏弱・早盤先看戲",
+    "advice": "昨晚費半或輝達跌勢較重，今天 9 點開盤先別急著買進，觀察手中持股是否守穩防守底線價。",
+    "updatedAt": "12/02 23:38",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費半",
-        "close": 9883.19,
-        "changePct": 4.71
+        "close": 9600.77,
+        "changePct": -2.86
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 156.67,
-        "changePct": 2.7
+        "close": 150.75,
+        "changePct": -3.78
       },
       {
         "symbol": "TSM",
         "name": "台積ADR",
-        "close": 378.32,
-        "changePct": 3.54
+        "close": 368.96,
+        "changePct": -2.47
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 24800.05,
-        "changePct": 1.31
+        "close": 24603.49,
+        "changePct": -0.79
       }
     ]
   },
@@ -72,7 +72,7 @@
         "↘"
       ],
       "foreignToday": 6172,
-      "trustToday": -339,
+      "trustToday": -348,
       "foreignStreak": 1,
       "trustStreak": -2,
       "ignition": false,
@@ -128,7 +128,7 @@
         "↘"
       ],
       "foreignToday": -1120,
-      "trustToday": 20,
+      "trustToday": 19,
       "foreignStreak": -1,
       "trustStreak": 6,
       "ignition": false,
@@ -240,7 +240,7 @@
         "↘"
       ],
       "foreignToday": -32952,
-      "trustToday": 15998,
+      "trustToday": 16068,
       "foreignStreak": -2,
       "trustStreak": 6,
       "ignition": false,
@@ -353,8 +353,8 @@
       ],
       "foreignToday": 5,
       "trustToday": 5,
-      "foreignStreak": 6,
-      "trustStreak": 6,
+      "foreignStreak": 5,
+      "trustStreak": 5,
       "ignition": false,
       "ruleA": false,
       "valueTrap": false,
@@ -408,7 +408,7 @@
         "↘"
       ],
       "foreignToday": -87,
-      "trustToday": -46,
+      "trustToday": -56,
       "foreignStreak": -2,
       "trustStreak": -2,
       "ignition": false,
@@ -464,7 +464,7 @@
         "↘"
       ],
       "foreignToday": 1068,
-      "trustToday": -2220,
+      "trustToday": -2233,
       "foreignStreak": 1,
       "trustStreak": -2,
       "ignition": false,
@@ -576,7 +576,7 @@
         "↘"
       ],
       "foreignToday": -4107,
-      "trustToday": 5045,
+      "trustToday": 5057,
       "foreignStreak": -2,
       "trustStreak": 6,
       "ignition": false,
@@ -744,9 +744,9 @@
         "↘"
       ],
       "foreignToday": -9391,
-      "trustToday": -78,
+      "trustToday": 2,
       "foreignStreak": -2,
-      "trustStreak": -2,
+      "trustStreak": 1,
       "ignition": false,
       "ruleA": false,
       "valueTrap": false,
