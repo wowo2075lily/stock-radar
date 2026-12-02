@@ -277,7 +277,7 @@
       <div class="space-y-3">
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
           <div class="font-bold text-white mb-1">1. 點進個股看「白話行動指令」與 ✅／❌ 列表</div>
-          <p>點進任意股票卡片，最上方會直接告訴妳當下該<b>續抱、分批先賣、還是別攤平</b>；下方把所有風控、均線、法人籌碼整合成 <b>✅ 正面條件</b> 與 <b>❌ 負面警戒</b> 列表，並可寫下妳的買進成本與預定下車目標價。</p>
+          <p>點進任意股票卡片，最上方會用 <b>🔥 強勢安全、⚠️ 整理觀望、⛔ 轉弱別攤平</b> 直接告訴妳該怎麼做；下方整合成 <b>✅ 過關條件</b> 與 <b>❌ 警戒紅字</b> 列表，並可寫下買進成本與下車目標價。</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
           <div class="font-bold text-white mb-1">2. 聽到新明牌先按「🩺 明牌健檢」</div>
@@ -285,7 +285,7 @@
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
           <div class="font-bold text-white mb-1">3. 中間三顆點（短・中・長均線）與 🛡️ 防守底線</div>
-          <p>紅點越多越強，口訣：<b>「至少兩顆紅燈（🔴🔴🟢 或 🔴🔴🔴）且沒有紅框」</b>才安全。下午 1:30 收盤只要還在 <b>🛡️ 防守底線</b> 之上就安心續抱；跌破才考慮減碼保護資金。</p>
+          <p>照台股習慣：<b>🔴 紅燈＝站上均線（好）</b>、<b>🟢 綠燈＝跌破均線（弱）</b>。口訣：<b>「至少兩顆紅燈（🔴🔴🟢 或 🔴🔴🔴）且沒有紅框」</b>才安全；下午 1:30 收盤守在 <b>🛡️ 防守底線</b> 之上就安心續抱。</p>
         </div>
         <div class="p-2.5 rounded-xl bg-slate-800/70 border border-slate-700/70">
           <div class="font-bold text-rose-300 mb-1">4. 紅框與避開標籤（🚨 預警避開）</div>
@@ -1291,7 +1291,7 @@
       // 1. 一句話「白話行動指令」(Plain-Language Action Directive)
       // ---------------------------------------------------------
       let actionBoxClass = 'bg-slate-800/90 border-slate-600 text-slate-100';
-      let actionHeadline = '🟡 整理觀察階段，先看能否站穩均線';
+      let actionHeadline = '⚠️ 整理觀察階段，先看能否站穩均線';
       let actionExplain = '目前多空力道還在拉鋸，不急著加碼，先觀察收盤能不能穩穩站在防守底線之上。';
 
       if (hitTarget) {
@@ -1300,7 +1300,7 @@
         actionExplain = '股價已經來到妳事先設定的目標區，建議分批賣出把獲利放進口袋，不要因為貪心又抱回原點。';
       } else if (isWarn) {
         actionBoxClass = 'bg-rose-950/65 border-rose-500 text-rose-100';
-        actionHeadline = '🔴 已經轉弱或觸發警訊，千萬別再加碼攤平！';
+        actionHeadline = '⛔ 已經轉弱或觸發警訊，千萬別再加碼攤平！';
         if (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense) {
           actionExplain = `股價已經跌破防守底線（${stock.defense.toFixed(2)} 元），代表短線保護傘破了，手上若有持股宜考慮先減碼一半保本。`;
         } else {
@@ -1308,15 +1308,15 @@
         }
       } else if (/乖離/.test(tagsStr) || (bias20 !== null && bias20 >= 12)) {
         actionBoxClass = 'bg-amber-950/55 border-amber-500/80 text-amber-100';
-        actionHeadline = '🟡 短線漲多乖離偏大，有賺可分批先賣、空手勿追高';
+        actionHeadline = '⚠️ 短線漲多乖離偏大，有賺可分批先賣、空手勿追高';
         actionExplain = '股價短時間衝太快、離月線太遠了，手上已經有賺錢的話可先落袋一部分；還沒買的人不要在這裡追高。';
       } else if (isBuy || isFire) {
         actionBoxClass = 'bg-sky-950/60 border-sky-400 text-sky-100';
-        actionHeadline = '🟢 多頭趨勢轉強且守穩底線，安心續抱或順勢觀察';
+        actionHeadline = '🔥 多頭趨勢轉強且守穩底線，安心續抱或順勢觀察';
         actionExplain = '均線與買盤力道都站在多方，只要收盤沒有跌破防守底線，就跟著趨勢安心抱著。';
       } else if (stock.defense > 0 && stock.price >= stock.defense) {
         actionBoxClass = 'bg-sky-950/45 border-sky-600/70 text-sky-100';
-        actionHeadline = '🟢 趨勢尚屬安全、守在防守底線之上，續抱觀察就好';
+        actionHeadline = '🔥 趨勢尚屬安全、守在防守底線之上，續抱觀察就好';
         actionExplain = `雖然還沒出現大漲噴出訊號，但股價穩穩守在防守底線（${stock.defense.toFixed(2)} 元）之上，不用自己嚇自己。`;
       }
 
@@ -1848,7 +1848,7 @@
             </div>
           </div>
           <div class="font-bold text-sm mt-2">
-            ${overallSafe ? '🟢 總評：體檢過關，可列入觀察或沿底線分批試單' : '🔴 總評：有警戒紅字，建議先放進「待觀察」別急著掏錢'}
+            ${overallSafe ? '🔥 總評：體檢過關，可列入觀察或沿底線分批試單' : '⛔ 總評：有警戒紅字，建議先放進「待觀察」別急著掏錢'}
           </div>
         </div>
 
@@ -2250,11 +2250,6 @@
         const priceStr = stock.price > 0 ? stock.price.toFixed(2) : '--';
 
         const dotsHTML = stock.lights.map(isRed => `<span class="${isRed ? 'dot-red' : 'dot-green'}"></span>`).join('');
-        const arrowsHTML = stock.arrows.map(dir =>
-          dir === 'up'
-            ? `<span class="text-rose-400 font-bold text-xs leading-none">↗</span>`
-            : `<span class="text-emerald-400 font-bold text-xs leading-none">↘</span>`
-        ).join('');
 
         const isObserved = appState.observeList.some(o => o.code === stock.code);
         const brokenDefense = stock.defense > 0 && stock.price > 0 && stock.price < stock.defense;
@@ -2303,9 +2298,8 @@
               </div>
 
               <div class="col-span-3 flex flex-col items-center justify-center">
-                <div class="flex items-center gap-1.5">${dotsHTML}</div>
-                <div class="flex items-center gap-2 mt-1">${arrowsHTML}</div>
-                <div class="text-[10px] text-slate-400 tracking-widest mt-1">短 中 長</div>
+                <div class="flex items-center gap-2">${dotsHTML}</div>
+                <div class="text-[10px] text-slate-400 tracking-widest mt-1.5">短 中 長</div>
               </div>
 
               <div class="col-span-3 text-right">
