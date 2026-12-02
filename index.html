@@ -106,7 +106,7 @@
         </button>
         <button id="autoToggleBtn" onclick="toggleAutoRefresh()" class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-xs font-semibold active:scale-95 transition">
           <span id="autoDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-          <span id="autoText">自動2分：關</span>
+          <span id="autoText">自動30秒：關</span>
         </button>
         <button onclick="openTipCheckModal()" class="flex items-center gap-1 px-3 py-2 rounded-full bg-sky-950/90 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-sm active:scale-95 transition">
           <span>🩺</span>
@@ -387,7 +387,7 @@
       isScanning: false,
       lastScanTimestamp: 0,
       autoRefresh: false,
-      countdown: 120,
+      countdown: 30,
       timerId: null
     };
 
@@ -837,8 +837,8 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && !appState.isScanning) {
         const elapsed = Date.now() - (appState.lastScanTimestamp || 0);
-        if (elapsed > 90 * 1000) {
-          if (appState.autoRefresh) appState.countdown = 120;
+        if (elapsed > 25 * 1000) {
+          if (appState.autoRefresh) appState.countdown = 30;
           runLiveScan(false);
         }
       }
@@ -1059,7 +1059,7 @@
         appState.updatedAt = timeStr;
         appState.modeLabel = isTaiwanTradingHours() ? '盤中即時' : '最新報價';
         updateHeaderDisplay();
-        const autoTag = appState.autoRefresh ? '（每 2 分鐘自動刷新中）' : '（開啟網頁已自動同步）';
+        const autoTag = appState.autoRefresh ? '（每 30 秒自動刷新中）' : '（開啟網頁已自動同步）';
         setBanner(`✅ 已更新 ${successCount}/${uniqueCodes.length} 檔最新報價${autoTag}`, 'success');
       } else {
         setBanner('⚠️ 報價伺服器暫時無回應，請確認手機行動網路或 Wi-Fi 後再試一次。', 'warn');
@@ -1068,7 +1068,7 @@
       appState.isScanning = false;
       scanBtn.classList.remove('opacity-75');
       scanBtnText.textContent = '盤中掃描';
-      if (appState.autoRefresh) appState.countdown = 120;
+      if (appState.autoRefresh) appState.countdown = 30;
       renderAll();
 
       if (appState.activeDetailCode && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
@@ -1084,22 +1084,22 @@
 
       if (appState.autoRefresh) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-        text.textContent = '自動2分：開';
+        text.textContent = '自動30秒：開';
         text.className = 'text-emerald-300';
-        appState.countdown = 120;
-        cd.textContent = '120秒後更新';
+        appState.countdown = 30;
+        cd.textContent = '30秒後更新';
         runLiveScan(false);
         appState.timerId = setInterval(() => {
           appState.countdown--;
           if (appState.countdown <= 0) {
-            appState.countdown = 120;
+            appState.countdown = 30;
             runLiveScan(false);
           }
           cd.textContent = `${appState.countdown}秒後更新`;
         }, 1000);
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-        text.textContent = '自動2分：關';
+        text.textContent = '自動30秒：關';
         text.className = 'text-slate-300';
         cd.textContent = '';
         if (appState.timerId) clearInterval(appState.timerId);
