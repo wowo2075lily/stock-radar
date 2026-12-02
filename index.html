@@ -122,9 +122,16 @@
     </div>
 
     <!-- US Market Wind Indicator -->
-    <div id="usMarketBar" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs flex items-center justify-between gap-2">
-      <span class="text-slate-400 font-medium">🇺🇸 美股夜盤風向</span>
-      <span id="usMarketContent" class="font-semibold text-slate-300 text-right">連線中...</span>
+    <div id="usMarketBar" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/85 border border-slate-800 text-xs">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span class="text-slate-400 font-medium shrink-0">🇺🇸 美股風向一鍵看</span>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <a href="https://www.google.com/finance/quote/SOX:INDEXNASDAQ" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold transition active:scale-95">費半 ↗</a>
+          <a href="https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold transition active:scale-95">那斯達克 ↗</a>
+          <a href="https://www.google.com/finance/quote/TSM:NYSE" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-semibold transition active:scale-95">台積電ADR ↗</a>
+        </div>
+      </div>
+      <div id="usMarketContent" class="hidden mt-1.5 pt-1.5 border-t border-slate-800/80 text-[11px] font-semibold text-slate-200"></div>
     </div>
 
     <!-- Main 3 Tabs -->
@@ -842,8 +849,11 @@
             : (json.us_summary || (typeof json.us_market === 'object' && json.us_market ? JSON.stringify(json.us_market) : ''));
           if (usText) {
             appState.usMarket = usText;
-            document.getElementById('usMarketBar').classList.remove('hidden');
-            document.getElementById('usMarketContent').textContent = usText;
+            const usContent = document.getElementById('usMarketContent');
+            if (usContent) {
+              usContent.textContent = usText;
+              usContent.classList.remove('hidden');
+            }
           }
         }
 
@@ -1051,62 +1061,6 @@
       }
     }
 
-    async function fetchUsMarketLive() {
-      const targets = [
-        { syms: ['USI:IXIC:INDEX', 'US:IXIC:INDEX', 'NAS:IXIC:INDEX'], label: '那斯達克' },
-        { syms: ['USI:SOX:INDEX', 'US:SOX:INDEX', 'PHL:SOX:INDEX'], label: '費半' },
-        { syms: ['USI:DJI:INDEX', 'US:DJI:INDEX', 'NYS:DJI:INDEX'], label: '道瓊' }
-      ];
-      const parts = [];
-      await Promise.all(targets.map(async (item) => {
-        for (const sym of item.syms) {
-          try {
-            const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=${encodeURIComponent(sym)}&quote=1&_t=${Date.now()}`;
-            const json = await fetchJsonWithTimeout(url, 4000);
-            const q = json?.data?.quote || {};
-            const closes = Array.isArray(json?.data?.c) ? json.data.c.filter(v => Number(v) > 0) : [];
-            let price = Number(q['6'] || 0);
-            if (price <= 0 && closes.length > 0) price = Number(closes[closes.length - 1]);
-            if (price <= 0) continue;
-
-            let pct = 0;
-            if (q['56'] !== undefined && q['56'] !== null && q['56'] !== '') {
-              pct = Number(q['56']);
-            } else {
-              const prev = Number(q['21'] || (closes.length >= 2 ? closes[closes.length - 2] : price));
-              pct = prev > 0 ? ((price - prev) / prev) * 100 : 0;
-            }
-            const sign = pct > 0 ? '+' : '';
-            const colorCls = pct > 0.001 ? 'text-rose-400' : (pct < -0.001 ? 'text-emerald-400' : 'text-amber-300');
-            parts.push(`<span class="${colorCls}">${item.label} ${sign}${pct.toFixed(2)}%</span>`);
-            break;
-          } catch (_) {}
-        }
-      }));
-      return parts.join(' <span class="text-slate-600">|</span> ');
-    }
-
-    async function refreshUsMarketBar() {
-      const bar = document.getElementById('usMarketBar');
-      const content = document.getElementById('usMarketContent');
-      if (!bar || !content) return;
-      if (appState.usMarket) {
-        bar.classList.remove('hidden');
-      }
-      const liveHtml = await fetchUsMarketLive();
-      if (liveHtml) {
-        bar.classList.remove('hidden');
-        content.innerHTML = appState.usMarket
-          ? `<span class="text-slate-200 mr-1.5">${escapeHTML(appState.usMarket)}</span>${liveHtml}`
-          : liveHtml;
-      } else if (appState.usMarket) {
-        bar.classList.remove('hidden');
-        content.textContent = appState.usMarket;
-      } else {
-        content.textContent = '目前休市或暫無即時美股報價';
-      }
-    }
-
     async function runLiveScan(isManual = false) {
       if (appState.isScanning) return;
       appState.isScanning = true;
@@ -1116,8 +1070,6 @@
       scanBtn.classList.add('opacity-75');
       scanBtnText.textContent = '更新中...';
       setBanner('🔄 正在自動連線鉅亨網＋FinMind 抓取最新報價...', 'info');
-
-      refreshUsMarketBar();
 
       const allStocks = [
         ...appState.baseWatchlist,
