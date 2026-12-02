@@ -1052,33 +1052,36 @@
     }
 
     async function fetchUsMarketLive() {
-      const symbols = [
-        { sym: 'NAS:IXIC:INDEX', label: '那斯達克' },
-        { sym: 'PHL:SOX:INDEX', label: '費半' },
-        { sym: 'NYS:DJI:INDEX', label: '道瓊' }
+      const targets = [
+        { syms: ['USI:IXIC:INDEX', 'US:IXIC:INDEX', 'NAS:IXIC:INDEX'], label: '那斯達克' },
+        { syms: ['USI:SOX:INDEX', 'US:SOX:INDEX', 'PHL:SOX:INDEX'], label: '費半' },
+        { syms: ['USI:DJI:INDEX', 'US:DJI:INDEX', 'NYS:DJI:INDEX'], label: '道瓊' }
       ];
       const parts = [];
-      await Promise.all(symbols.map(async (item) => {
-        try {
-          const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=${encodeURIComponent(item.sym)}&quote=1&_t=${Date.now()}`;
-          const json = await fetchJsonWithTimeout(url, 4500);
-          const q = json?.data?.quote || {};
-          const closes = Array.isArray(json?.data?.c) ? json.data.c.filter(v => Number(v) > 0) : [];
-          let price = Number(q['6'] || 0);
-          if (price <= 0 && closes.length > 0) price = Number(closes[closes.length - 1]);
-          if (price <= 0) return;
+      await Promise.all(targets.map(async (item) => {
+        for (const sym of item.syms) {
+          try {
+            const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=${encodeURIComponent(sym)}&quote=1&_t=${Date.now()}`;
+            const json = await fetchJsonWithTimeout(url, 4000);
+            const q = json?.data?.quote || {};
+            const closes = Array.isArray(json?.data?.c) ? json.data.c.filter(v => Number(v) > 0) : [];
+            let price = Number(q['6'] || 0);
+            if (price <= 0 && closes.length > 0) price = Number(closes[closes.length - 1]);
+            if (price <= 0) continue;
 
-          let pct = 0;
-          if (q['56'] !== undefined && q['56'] !== null && q['56'] !== '') {
-            pct = Number(q['56']);
-          } else {
-            const prev = Number(q['21'] || (closes.length >= 2 ? closes[closes.length - 2] : price));
-            pct = prev > 0 ? ((price - prev) / prev) * 100 : 0;
-          }
-          const sign = pct > 0 ? '+' : '';
-          const colorCls = pct > 0.001 ? 'text-rose-400' : (pct < -0.001 ? 'text-emerald-400' : 'text-amber-300');
-          parts.push(`<span class="${colorCls}">${item.label} ${sign}${pct.toFixed(2)}%</span>`);
-        } catch (_) {}
+            let pct = 0;
+            if (q['56'] !== undefined && q['56'] !== null && q['56'] !== '') {
+              pct = Number(q['56']);
+            } else {
+              const prev = Number(q['21'] || (closes.length >= 2 ? closes[closes.length - 2] : price));
+              pct = prev > 0 ? ((price - prev) / prev) * 100 : 0;
+            }
+            const sign = pct > 0 ? '+' : '';
+            const colorCls = pct > 0.001 ? 'text-rose-400' : (pct < -0.001 ? 'text-emerald-400' : 'text-amber-300');
+            parts.push(`<span class="${colorCls}">${item.label} ${sign}${pct.toFixed(2)}%</span>`);
+            break;
+          } catch (_) {}
+        }
       }));
       return parts.join(' <span class="text-slate-600">|</span> ');
     }
@@ -1099,6 +1102,8 @@
       } else if (appState.usMarket) {
         bar.classList.remove('hidden');
         content.textContent = appState.usMarket;
+      } else {
+        content.textContent = '目前休市或暫無即時美股報價';
       }
     }
 
@@ -1412,7 +1417,7 @@
           ok: false,
           priority: 0,
           badge: '危險警訊',
-          title: '觸發【規則A】高檔回落與動能轉弱警戒',
+          title: '高檔回落超過 10% 且動能轉弱',
           sub: '資金轉弱撤出，嚴禁新買進或往下攤平'
         });
       }
@@ -2178,8 +2183,9 @@
       if (/避開/.test(tag)) {
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/90 text-rose-300 border border-dashed border-rose-500/80">${tag}</span>`;
       }
-      if (/點火|大戶跑|規則A|便宜陷阱|預警|疑似出貨|跌破|乖離|短線班/.test(tag)) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black text-amber-300 border border-amber-400/85">${tag}</span>`;
+      if (/點火|大戶跑|規則A|高檔回落|便宜陷阱|預警|疑似出貨|跌破|乖離|短線班/.test(tag)) {
+        const displayLabel = /規則A/.test(tag) ? '⚠️高檔回落轉弱' : tag;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black text-amber-300 border border-amber-400/85">${displayLabel}</span>`;
       }
       if (/可加碼/.test(tag)) {
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-950/90 text-sky-300 border border-sky-600/60">${tag}</span>`;
