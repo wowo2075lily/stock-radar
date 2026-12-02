@@ -64,13 +64,6 @@
       box-shadow: 0 0 6px rgba(16, 185, 129, 0.45);
       display: inline-block;
     }
-    @keyframes pulse-soft {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.45; }
-    }
-    .animate-pulse-soft {
-      animation: pulse-soft 1.4s infinite ease-in-out;
-    }
   </style>
 </head>
 <body class="min-h-screen pb-16">
@@ -116,10 +109,10 @@
 
     <!-- Live Status Banner -->
     <div id="statusBanner" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 flex items-center justify-between">
-      <span id="statusBannerMsg">點擊「⚡ 盤中掃描」可抓取 Yahoo 財經多線路最新報價。</span>
+      <span id="statusBannerMsg">點擊「⚡ 盤中掃描」可透過鉅亨網＋FinMind 雙線路抓取最新報價。</span>
     </div>
 
-    <!-- US Market Wind Indicator (Optional from data.json) -->
+    <!-- US Market Wind Indicator -->
     <div id="usMarketBar" class="hidden mb-3 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs flex items-center justify-between">
       <span class="text-slate-400 font-medium">🇺🇸 美股夜盤風向</span>
       <span id="usMarketContent" class="font-semibold text-slate-200"></span>
@@ -265,10 +258,9 @@
     // ==========================================
     // 1. State & Storage Keys
     // ==========================================
-    const STORAGE_OBSERVE = 'stock_radar_observe_v2';
-    const STORAGE_PERSONAL = 'stock_radar_personal_v2';
-    const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v2';
-    const STORAGE_SUFFIX_CACHE = 'stock_radar_suffix_v2';
+    const STORAGE_OBSERVE = 'stock_radar_observe_v3';
+    const STORAGE_PERSONAL = 'stock_radar_personal_v3';
+    const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v3';
 
     let appState = {
       dataDate: '2026-12-01',
@@ -280,7 +272,6 @@
       personalStocks: JSON.parse(localStorage.getItem(STORAGE_PERSONAL) || '[]'),
       observeList: JSON.parse(localStorage.getItem(STORAGE_OBSERVE) || '[]'),
       privateOnly: localStorage.getItem(STORAGE_PRIVATE_ONLY) === 'true',
-      suffixCache: JSON.parse(localStorage.getItem(STORAGE_SUFFIX_CACHE) || '{}'),
       mainTab: 'watchlist',     // 'watchlist' | 'gems' | 'observe'
       signalFilter: 'all',      // 'all' | 'buy' | 'fire' | 'warn'
       categoryFilter: '全部',
@@ -308,15 +299,11 @@
         { code: '2022', name: '聚亨', category: '傳產與車用', price: 5.78, prev_close: 5.86, change_pct: -1.37, vol_ratio: 1.14, defense: 5.40, lights: [false, false, false], arrows: ['down', 'down', 'down'], tags: ['⚠️便宜陷阱', '避開×1'] },
         { code: '2201', name: '裕隆', category: '傳產與車用', price: 24.45, prev_close: 24.25, change_pct: 0.82, vol_ratio: 0.65, defense: 23.05, lights: [true, false, false], arrows: ['down', 'down', 'down'], tags: ['⚠️便宜陷阱', '避開×1'] }
       ],
-      gems: [
-        { code: '2308', name: '台達電', category: '電子與零組件', price: 985.00, prev_close: 960.00, change_pct: 2.60, vol_ratio: 1.42, defense: 940.00, lights: [true, true, true], arrows: ['up', 'up', 'up'], tags: ['💎 可加碼', '投信連3買'] },
-        { code: '3037', name: '欣興', category: '電子與零組件', price: 168.50, prev_close: 163.00, change_pct: 3.37, vol_ratio: 1.55, defense: 158.00, lights: [true, true, false], arrows: ['up', 'up', 'down'], tags: ['🔥點火', '外資連3買'] },
-        { code: '3665', name: '貿聯-KY', category: '電子與零組件', price: 615.00, prev_close: 598.00, change_pct: 2.84, vol_ratio: 1.25, defense: 580.00, lights: [true, true, true], arrows: ['up', 'up', 'up'], tags: ['💎 可加碼'] }
-      ]
+      gems: []
     };
 
     // ==========================================
-    // 2. Normalization Helpers (Compatible with any data.json format)
+    // 2. Normalization Helpers
     // ==========================================
     function normalizeStock(raw, defaultCat = '未分類') {
       const code = String(raw.code || raw.symbol || raw.ticker || raw.id || '').trim();
@@ -416,7 +403,6 @@
         appState.baseWatchlist = rawWatch.map(item => normalizeStock(item));
         appState.gemsList = rawGems.map(item => normalizeStock(item, '盤後挖寶'));
       } catch (err) {
-        // Fallback so previewing locally still works smoothly
         appState.baseWatchlist = FALLBACK_DATA.watchlist.map(item => normalizeStock(item));
         appState.gemsList = FALLBACK_DATA.gems.map(item => normalizeStock(item, '盤後挖寶'));
       }
@@ -433,19 +419,13 @@
     }
 
     // ==========================================
-    // 4. Multi-Proxy Yahoo Finance Real-Time Quote Engine
+    // 4. Direct-CORS Dual Quote Engine (Anue 鉅亨網 + FinMind)
     // ==========================================
-    const CORS_PROXIES = [
-      (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-      (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-      (url) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
-    ];
-
-    async function fetchWithTimeout(url, timeoutMs = 4500) {
+    async function fetchJsonWithTimeout(url, timeoutMs = 6500) {
       const controller = new AbortController();
       const id = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, { signal: controller.signal, mode: 'cors' });
         clearTimeout(id);
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return await res.json();
@@ -455,62 +435,126 @@
       }
     }
 
-    async function fetchYahooChart(code, suffix, range = '5d') {
-      const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${code}${suffix}?interval=1d&range=${range}&_t=${Date.now()}`;
-      for (const buildProxy of CORS_PROXIES) {
-        try {
-          const data = await fetchWithTimeout(buildProxy(targetUrl), 4500);
-          const result = data?.chart?.result?.[0];
-          if (result && result.meta && result.meta.regularMarketPrice) {
-            return result;
-          }
-        } catch (_) {
-          // Try next proxy
+    function getDateDaysAgo(days) {
+      const d = new Date(Date.now() - days * 86400000);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    // Engine A: Anue 鉅亨網 Real-Time Intraday & Post-Market API (Direct CORS, supports both TWSE & TPEx)
+    async function fetchAnueQuote(code) {
+      const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=TWS:${code}:STOCK&quote=1&_t=${Date.now()}`;
+      try {
+        const json = await fetchJsonWithTimeout(url, 6000);
+        const data = json?.data;
+        if (!data) return null;
+
+        const q = data.quote || {};
+        const times = Array.isArray(data.t) ? data.t : [];
+        const closes = Array.isArray(data.c) ? data.c : [];
+        const vols = Array.isArray(data.v) ? data.v : [];
+
+        const bars = times.map((t, i) => ({
+          t: Number(t),
+          c: Number(closes[i] || 0),
+          v: Number(vols[i] || 0)
+        })).filter(b => b.c > 0).sort((a, b) => a.t - b.t);
+
+        let price = Number(q['6'] || 0);
+        if (price <= 0 && bars.length > 0) {
+          price = bars[bars.length - 1].c;
         }
+        if (price <= 0) return null;
+
+        let prevClose = Number(q['21'] || 0);
+        if (prevClose <= 0 && bars.length >= 2) {
+          const lastBar = bars[bars.length - 1];
+          const prevBar = bars[bars.length - 2];
+          prevClose = Math.abs(lastBar.c - price) < 0.001 ? prevBar.c : lastBar.c;
+        }
+
+        let changePct = 0;
+        if (q['56'] !== undefined && q['56'] !== null && q['56'] !== '') {
+          changePct = Number(q['56']);
+        } else if (prevClose > 0) {
+          changePct = ((price - prevClose) / prevClose) * 100;
+        }
+
+        let volRatio = null;
+        if (bars.length >= 3) {
+          const todayVol = Number(q['800001'] || bars[bars.length - 1].v || 0);
+          const pastBars = bars.slice(-6, -1);
+          const avgVol = pastBars.reduce((acc, b) => acc + b.v, 0) / pastBars.length;
+          if (avgVol > 0 && todayVol > 0) {
+            volRatio = Number((todayVol / avgVol).toFixed(2));
+          }
+        }
+
+        return {
+          price,
+          prevClose: prevClose > 0 ? prevClose : price,
+          changePct,
+          volRatio,
+          name: q['200009'] || code,
+          closes: bars.map(b => b.c),
+          source: 'Anue'
+        };
+      } catch (_) {
+        return null;
       }
-      return null;
+    }
+
+    // Engine B: FinMind Open Data API (Direct CORS, supports both TWSE & TPEx)
+    async function fetchFinMindQuote(code, daysBack = 15) {
+      const startDate = getDateDaysAgo(daysBack);
+      const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=${code}&start_date=${startDate}`;
+      try {
+        const json = await fetchJsonWithTimeout(url, 6500);
+        if (json?.msg !== 'success' || !Array.isArray(json.data) || json.data.length === 0) {
+          return null;
+        }
+        const rows = [...json.data].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+        const last = rows[rows.length - 1];
+        const prev = rows.length >= 2 ? rows[rows.length - 2] : null;
+
+        const price = Number(last.close || 0);
+        if (price <= 0) return null;
+
+        const prevClose = prev ? Number(prev.close) : Number((price - Number(last.spread || 0)).toFixed(2));
+        const changePct = prevClose > 0 ? ((price - prevClose) / prevClose) * 100 : 0;
+
+        let volRatio = null;
+        if (rows.length >= 3) {
+          const todayVol = Number(last.Trading_Volume || 0);
+          const pastRows = rows.slice(-6, -1);
+          const avgVol = pastRows.reduce((acc, r) => acc + Number(r.Trading_Volume || 0), 0) / pastRows.length;
+          if (avgVol > 0 && todayVol > 0) {
+            volRatio = Number((todayVol / avgVol).toFixed(2));
+          }
+        }
+
+        return {
+          price,
+          prevClose: prevClose > 0 ? prevClose : price,
+          changePct,
+          volRatio,
+          name: code,
+          closes: rows.map(r => Number(r.close)).filter(v => v > 0),
+          source: 'FinMind'
+        };
+      } catch (_) {
+        return null;
+      }
     }
 
     async function fetchSingleTickerLive(code) {
-      const cachedSuffix = appState.suffixCache[code];
-      const suffixes = cachedSuffix ? [cachedSuffix, cachedSuffix === '.TW' ? '.TWO' : '.TW'] : ['.TW', '.TWO'];
+      // Try Anue first (best for real-time intraday + immediate post-close), then FinMind as fallback
+      const anue = await fetchAnueQuote(code);
+      if (anue && anue.price > 0) return anue;
 
-      for (const suffix of suffixes) {
-        const result = await fetchYahooChart(code, suffix, '5d');
-        if (result) {
-          if (appState.suffixCache[code] !== suffix) {
-            appState.suffixCache[code] = suffix;
-            localStorage.setItem(STORAGE_SUFFIX_CACHE, JSON.stringify(appState.suffixCache));
-          }
-          const meta = result.meta;
-          const price = Number(meta.regularMarketPrice);
-          const closes = result.indicators?.quote?.[0]?.close?.filter(v => v !== null && v !== undefined) || [];
-          const vols = result.indicators?.quote?.[0]?.volume?.filter(v => v !== null && v !== undefined) || [];
+      const finmind = await fetchFinMindQuote(code, 15);
+      if (finmind && finmind.price > 0) return finmind;
 
-          let prevClose = Number(meta.previousClose || meta.chartPreviousClose || 0);
-          if (closes.length >= 2) {
-            const lastBar = Number(closes[closes.length - 1]);
-            const prevBar = Number(closes[closes.length - 2]);
-            if (Math.abs(lastBar - price) < 0.001 && prevBar > 0) {
-              prevClose = prevBar;
-            } else if (lastBar > 0 && Math.abs(lastBar - price) >= 0.001) {
-              prevClose = lastBar;
-            }
-          }
-
-          let volRatio = null;
-          if (vols.length >= 2) {
-            const todayVol = Number(meta.regularMarketVolume || vols[vols.length - 1] || 0);
-            const pastVols = vols.slice(0, -1);
-            const avgVol = pastVols.reduce((a, b) => a + b, 0) / pastVols.length;
-            if (avgVol > 0 && todayVol > 0) {
-              volRatio = Number((todayVol / avgVol).toFixed(2));
-            }
-          }
-
-          return { price, prevClose, volRatio, name: meta.shortName || meta.symbol };
-        }
-      }
       return null;
     }
 
@@ -519,8 +563,8 @@
       stock.price = quote.price;
       if (quote.prevClose > 0) {
         stock.prevClose = quote.prevClose;
-        stock.changePct = ((stock.price - stock.prevClose) / stock.prevClose) * 100;
       }
+      stock.changePct = quote.changePct;
       if (quote.volRatio !== null) {
         stock.volRatio = quote.volRatio;
       }
@@ -529,7 +573,7 @@
       if (stock.ma20 !== null) stock.lights[1] = stock.price >= stock.ma20;
       if (stock.ma60 !== null) stock.lights[2] = stock.price >= stock.ma60;
 
-      // Check dynamic defense breakdown
+      // Dynamic defense breakdown tag
       if (stock.defense > 0 && stock.price < stock.defense) {
         if (!stock.tags.some(t => t.includes('跌破防守'))) {
           stock.tags.push('⚠️跌破防守線');
@@ -547,9 +591,8 @@
       const scanBtnText = document.getElementById('scanBtnText');
       scanBtn.classList.add('opacity-75');
       scanBtnText.textContent = '掃描中...';
-      setBanner('🔄 正在透過 Yahoo 財經多線路抓取最新報價，請稍候...', 'info');
+      setBanner('🔄 正在直連鉅亨網＋FinMind 抓取最新報價，請稍候...', 'info');
 
-      // Collect all unique tickers across active lists
       const allStocks = [
         ...appState.baseWatchlist,
         ...appState.personalStocks,
@@ -558,7 +601,7 @@
       const uniqueCodes = [...new Set(allStocks.map(s => s.code).filter(Boolean))];
 
       let successCount = 0;
-      const batchSize = 4;
+      const batchSize = 5;
       for (let i = 0; i < uniqueCodes.length; i += batchSize) {
         const batch = uniqueCodes.slice(i, i + batchSize);
         const results = await Promise.all(batch.map(code => fetchSingleTickerLive(code)));
@@ -568,13 +611,13 @@
             successCount++;
             allStocks.filter(s => s.code === code).forEach(s => applyQuoteToStock(s, quote));
             appState.observeList.filter(o => o.code === code).forEach(o => {
-              o.currentPrice = quote.price;
+              o.price = quote.price;
+              o.changePct = quote.changePct;
             });
           }
         });
       }
 
-      // Save updated personal & observe lists
       localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
       localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
 
@@ -588,9 +631,9 @@
         appState.updatedAt = timeStr;
         appState.modeLabel = '即時報價';
         updateHeaderDisplay();
-        setBanner(`✅ 已成功更新 ${successCount}/${uniqueCodes.length} 檔最新報價（Yahoo 財經多線路）。`, 'success');
+        setBanner(`✅ 已成功更新 ${successCount}/${uniqueCodes.length} 檔最新報價（鉅亨網＋FinMind 直連）。`, 'success');
       } else {
-        setBanner('⚠️ 網路或報價線路暫時無回應，請確認手機網路連線後再試一次。', 'warn');
+        setBanner('⚠️ 報價伺服器暫時無回應，請確認手機行動網路或 Wi-Fi 後再試一次。', 'warn');
       }
 
       appState.isScanning = false;
@@ -656,22 +699,22 @@
       btn.disabled = true;
       btn.textContent = '抓取中';
 
-      let result = await fetchYahooChart(code, '.TW', '3mo');
-      let suffix = '.TW';
-      if (!result) {
-        result = await fetchYahooChart(code, '.TWO', '3mo');
-        suffix = '.TWO';
-      }
+      // Fetch 110 days history from FinMind for MA5/MA20/MA60 + Anue for latest price/name
+      const [hist, live] = await Promise.all([
+        fetchFinMindQuote(code, 110),
+        fetchAnueQuote(code)
+      ]);
 
+      const activeQuote = live || hist;
       let newStock;
-      if (result) {
-        appState.suffixCache[code] = suffix;
-        localStorage.setItem(STORAGE_SUFFIX_CACHE, JSON.stringify(appState.suffixCache));
-        const meta = result.meta;
-        const price = Number(meta.regularMarketPrice);
-        const closes = (result.indicators?.quote?.[0]?.close || []).filter(v => v !== null && v !== undefined).map(Number);
-        const prevClose = closes.length >= 2 ? closes[closes.length - 2] : Number(meta.previousClose || price);
-        const changePct = prevClose > 0 ? ((price - prevClose) / prevClose) * 100 : 0;
+
+      if (activeQuote) {
+        const price = activeQuote.price;
+        const prevClose = activeQuote.prevClose;
+        const changePct = activeQuote.changePct;
+        const closes = (hist && hist.closes && hist.closes.length >= 5)
+          ? hist.closes
+          : (activeQuote.closes || [price]);
 
         const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : price;
         const ma5 = Number(avg(closes.slice(-5)).toFixed(2));
@@ -680,12 +723,12 @@
 
         newStock = normalizeStock({
           code,
-          name: nameInput.value.trim() || meta.shortName || code,
+          name: nameInput.value.trim() || (live && live.name !== code ? live.name : code),
           category: '我的自選',
           price,
           prevClose,
           changePct,
-          volRatio: 1.0,
+          volRatio: activeQuote.volRatio || 1.0,
           defense: ma20,
           ma5,
           ma20,
@@ -773,7 +816,6 @@
     function getActiveDataset() {
       if (appState.mainTab === 'gems') return appState.gemsList;
       if (appState.mainTab === 'observe') return appState.observeList;
-      // watchlist tab: combine personalStocks + baseWatchlist (unless privateOnly is enabled)
       if (appState.privateOnly) return appState.personalStocks;
       const personalCodes = new Set(appState.personalStocks.map(s => s.code));
       const filteredBase = appState.baseWatchlist.filter(s => !personalCodes.has(s.code));
@@ -817,7 +859,6 @@
     }
 
     function renderAll() {
-      // Update tab counts
       const watchCount = appState.privateOnly
         ? appState.personalStocks.length
         : new Set([...appState.personalStocks.map(s => s.code), ...appState.baseWatchlist.map(s => s.code)]).size;
@@ -825,7 +866,6 @@
       document.getElementById('count-gems').textContent = `(${appState.gemsList.length})`;
       document.getElementById('count-observe').textContent = `(${appState.observeList.length})`;
 
-      // Update active main tab styles
       ['watchlist', 'gems', 'observe'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
         if (t === appState.mainTab) {
@@ -837,7 +877,6 @@
 
       const currentList = getActiveDataset();
 
-      // Calculate signal counts for current tab
       let buyCnt = 0, fireCnt = 0, warnCnt = 0;
       currentList.forEach(s => {
         const { isWarn, isBuy, isFire } = classifySignals(s);
@@ -851,7 +890,6 @@
       document.getElementById('num-fire').textContent = fireCnt;
       document.getElementById('num-warn').textContent = warnCnt;
 
-      // Highlight active signal card
       const sigStyles = {
         all: 'border-sky-500/80 bg-slate-800/80',
         buy: 'border-sky-400 bg-sky-950/30',
@@ -865,7 +903,6 @@
         }`;
       });
 
-      // Render Category Pills
       const categories = ['全部', ...new Set(currentList.map(s => s.category).filter(Boolean))];
       if (!categories.includes(appState.categoryFilter)) appState.categoryFilter = '全部';
       const catBar = document.getElementById('categoryBar');
@@ -878,7 +915,6 @@
         }">${cat}</button>`;
       }).join('');
 
-      // Filter list
       const filtered = currentList.filter(s => {
         if (appState.categoryFilter !== '全部' && s.category !== appState.categoryFilter) return false;
         const { isWarn, isBuy, isFire } = classifySignals(s);
@@ -888,7 +924,6 @@
         return true;
       });
 
-      // Render Stock Cards
       const listEl = document.getElementById('stockList');
       if (filtered.length === 0) {
         let emptyHint = '目前此分類下沒有符合條件的股票。';
@@ -933,7 +968,6 @@
         return `
           <article class="${cardClass} rounded-2xl p-3.5 transition">
             <div class="grid grid-cols-12 items-center gap-1">
-              <!-- Left Info -->
               <div class="col-span-6 pr-1">
                 <div class="flex items-baseline gap-1.5 flex-wrap">
                   <span class="text-base font-bold text-white tracking-tight">${stock.name}</span>
@@ -951,14 +985,12 @@
                 </div>
               </div>
 
-              <!-- Center Lights -->
               <div class="col-span-3 flex flex-col items-center justify-center">
                 <div class="flex items-center gap-1.5">${dotsHTML}</div>
                 <div class="flex items-center gap-2 mt-1">${arrowsHTML}</div>
                 <div class="text-[10px] text-slate-400 tracking-widest mt-1">短 中 長</div>
               </div>
 
-              <!-- Right Price -->
               <div class="col-span-3 text-right">
                 <div class="text-lg font-extrabold font-mono ${priceColor} leading-tight">${priceStr}</div>
                 <div class="text-xs font-bold font-mono ${priceColor} mt-0.5">${pctStr}</div>
