@@ -122,9 +122,9 @@
     </div>
 
     <!-- US Market Wind Indicator -->
-    <div id="usMarketBar" class="hidden mb-3 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs flex items-center justify-between">
+    <div id="usMarketBar" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-800 text-xs flex items-center justify-between gap-2">
       <span class="text-slate-400 font-medium">🇺🇸 美股夜盤風向</span>
-      <span id="usMarketContent" class="font-semibold text-slate-200"></span>
+      <span id="usMarketContent" class="font-semibold text-slate-300 text-right">連線中...</span>
     </div>
 
     <!-- Main 3 Tabs -->
@@ -837,8 +837,11 @@
         appState.modeLabel = json.status || '盤後定案';
 
         if (json.us_market || json.us_summary) {
-          const usText = typeof json.us_market === 'string' ? json.us_market : (json.us_summary || '');
+          const usText = typeof json.us_market === 'string'
+            ? json.us_market
+            : (json.us_summary || (typeof json.us_market === 'object' && json.us_market ? JSON.stringify(json.us_market) : ''));
           if (usText) {
+            appState.usMarket = usText;
             document.getElementById('usMarketBar').classList.remove('hidden');
             document.getElementById('usMarketContent').textContent = usText;
           }
@@ -1048,6 +1051,57 @@
       }
     }
 
+    async function fetchUsMarketLive() {
+      const symbols = [
+        { sym: 'NAS:IXIC:INDEX', label: '那斯達克' },
+        { sym: 'PHL:SOX:INDEX', label: '費半' },
+        { sym: 'NYS:DJI:INDEX', label: '道瓊' }
+      ];
+      const parts = [];
+      await Promise.all(symbols.map(async (item) => {
+        try {
+          const url = `https://ws.api.cnyes.com/ws/api/v1/charting/history?resolution=D&symbol=${encodeURIComponent(item.sym)}&quote=1&_t=${Date.now()}`;
+          const json = await fetchJsonWithTimeout(url, 4500);
+          const q = json?.data?.quote || {};
+          const closes = Array.isArray(json?.data?.c) ? json.data.c.filter(v => Number(v) > 0) : [];
+          let price = Number(q['6'] || 0);
+          if (price <= 0 && closes.length > 0) price = Number(closes[closes.length - 1]);
+          if (price <= 0) return;
+
+          let pct = 0;
+          if (q['56'] !== undefined && q['56'] !== null && q['56'] !== '') {
+            pct = Number(q['56']);
+          } else {
+            const prev = Number(q['21'] || (closes.length >= 2 ? closes[closes.length - 2] : price));
+            pct = prev > 0 ? ((price - prev) / prev) * 100 : 0;
+          }
+          const sign = pct > 0 ? '+' : '';
+          const colorCls = pct > 0.001 ? 'text-rose-400' : (pct < -0.001 ? 'text-emerald-400' : 'text-amber-300');
+          parts.push(`<span class="${colorCls}">${item.label} ${sign}${pct.toFixed(2)}%</span>`);
+        } catch (_) {}
+      }));
+      return parts.join(' <span class="text-slate-600">|</span> ');
+    }
+
+    async function refreshUsMarketBar() {
+      const bar = document.getElementById('usMarketBar');
+      const content = document.getElementById('usMarketContent');
+      if (!bar || !content) return;
+      if (appState.usMarket) {
+        bar.classList.remove('hidden');
+      }
+      const liveHtml = await fetchUsMarketLive();
+      if (liveHtml) {
+        bar.classList.remove('hidden');
+        content.innerHTML = appState.usMarket
+          ? `<span class="text-slate-200 mr-1.5">${escapeHTML(appState.usMarket)}</span>${liveHtml}`
+          : liveHtml;
+      } else if (appState.usMarket) {
+        bar.classList.remove('hidden');
+        content.textContent = appState.usMarket;
+      }
+    }
+
     async function runLiveScan(isManual = false) {
       if (appState.isScanning) return;
       appState.isScanning = true;
@@ -1057,6 +1111,8 @@
       scanBtn.classList.add('opacity-75');
       scanBtnText.textContent = '更新中...';
       setBanner('🔄 正在自動連線鉅亨網＋FinMind 抓取最新報價...', 'info');
+
+      refreshUsMarketBar();
 
       const allStocks = [
         ...appState.baseWatchlist,
@@ -2117,19 +2173,16 @@
 
     function renderBadgeHTML(tag) {
       if (/到達預定下車區/.test(tag)) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-950/95 text-amber-200 border border-amber-400">${tag}</span>`;
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black text-amber-300 border border-amber-400 shadow-xs">${tag}</span>`;
       }
-      if (/避開|規則A|便宜陷阱|大戶跑|跌破/.test(tag)) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-950/80 text-rose-300 border border-rose-700/60">${tag}</span>`;
+      if (/避開/.test(tag)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/90 text-rose-300 border border-dashed border-rose-500/80">${tag}</span>`;
+      }
+      if (/點火|大戶跑|規則A|便宜陷阱|預警|疑似出貨|跌破|乖離|短線班/.test(tag)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black text-amber-300 border border-amber-400/85">${tag}</span>`;
       }
       if (/可加碼/.test(tag)) {
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-950/90 text-sky-300 border border-sky-600/60">${tag}</span>`;
-      }
-      if (/點火/.test(tag)) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-950/90 text-amber-300 border border-amber-600/60">${tag}</span>`;
-      }
-      if (/乖離/.test(tag)) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-950/80 text-purple-300 border border-purple-700/60">${tag}</span>`;
       }
       if (/連\d+買|個人自選/.test(tag)) {
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-950/80 text-teal-300 border border-teal-700/60">${tag}</span>`;
@@ -2271,9 +2324,18 @@
           noteSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">💰 成本 ${note.costPrice.toFixed(2)} (<span class="${pnlColor}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</span>)</div>`;
         }
 
+        const cardAlerts = [...(stock.tags || [])];
+        const ma20Ref = stock.ma20 || stock.defense || 0;
+        const bias20Card = (ma20Ref > 0 && stock.price > 0) ? ((stock.price - ma20Ref) / ma20Ref) * 100 : 0;
+        if (bias20Card >= 12 && !cardAlerts.some(t => /乖離/.test(t))) {
+          cardAlerts.unshift('⚠️短線乖離偏高');
+        }
+        if (brokenDefense && !cardAlerts.some(t => /跌破防守/.test(t))) {
+          cardAlerts.unshift('⚠️跌破防守線');
+        }
         const displayTags = hitTarget
-          ? [`🎯 到達預定下車區 (${note.targetPrice.toFixed(2)})`, ...stock.tags]
-          : stock.tags;
+          ? [`🎯 到達預定下車區 (${note.targetPrice.toFixed(2)})`, ...cardAlerts]
+          : cardAlerts;
 
         return `
           <article onclick="openStockDetail('${stock.code}')" class="${cardClass} rounded-2xl p-3.5 transition cursor-pointer active:scale-[0.99]">
