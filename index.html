@@ -163,6 +163,19 @@
       </button>
     </div>
 
+    <!-- Gems Scope Filter Bar (Shown on 盤後挖寶 tab) -->
+    <div id="gemsFilterBar" class="hidden mb-2 px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+      <span class="text-slate-400 font-medium shrink-0">挖寶範圍：</span>
+      <div class="flex items-center gap-1.5">
+        <button id="gemsMode-top50_or_ai" onclick="setGemsFilterMode('top50_or_ai')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">
+          🇹🇼 前50大 / 🤖 AI
+        </button>
+        <button id="gemsMode-all" onclick="setGemsFilterMode('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">
+          全部挖寶
+        </button>
+      </div>
+    </div>
+
     <!-- Category Pills -->
     <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-2">
       <!-- Populated dynamically -->
@@ -383,11 +396,12 @@
         || localStorage.getItem('stock_radar_private_only_v4') === 'true',
       mainTab: 'watchlist',     // 'watchlist' | 'gems' | 'observe'
       signalFilter: 'all',      // 'all' | 'buy' | 'fire' | 'warn'
+      gemsFilterMode: localStorage.getItem('stock_radar_gems_filter_v1') || 'top50_or_ai',
       categoryFilter: '全部',
       isScanning: false,
       lastScanTimestamp: 0,
       autoRefresh: false,
-      countdown: 30,
+      countdown: 120,
       timerId: null
     };
 
@@ -411,7 +425,8 @@
       '2308': { desc: '全球電源管理與散熱、AI 伺服器電力解決方案龍頭（台達電）。', trait: '大型績優權值股，法人長線青睞，回測月線有守時穩定度高。' },
       '3037': { desc: '全球 IC 載板 (ABF) 大廠（欣興）。', trait: '景氣與 AI 伺服器載板需求連動度高，波動幅度較大，需看緊防守底線。' },
       '3665': { desc: '全球高速傳輸線束大廠，切入輝達 AI 伺服器供應鏈（貿聯-KY）。', trait: '高價成長股，法人參與度高，順勢沿均線抱牢、破線則減碼保護。' },
-      '2603': { desc: '全球貨櫃航運指標大廠（長榮），高股息題材股。', trait: '受國際運價波動影響極大，適合看線型與法人籌碼短波段操作。' }
+      '2603': { desc: '全球貨櫃航運指標大廠（長榮），高股息題材股。', trait: '受國際運價波動影響極大，適合看線型與法人籌碼短波段操作。' },
+      '5490': { desc: '同亨（5490），主要從事金融交易終端機（刷卡機／POS 設備）與相關周邊研發製造。', trait: '屬金融科技與刷卡機設備族群，股本中小、成交量有時較集中，放量突破均線時留意短線追高與回檔節奏。' }
     };
 
     const FALLBACK_DATA = {
@@ -747,7 +762,38 @@
       }
     }
 
-    function classifySignals(stock) {
+    // Taiwan Top 50 (0050 major constituents / large-cap leaders) & AI supply chain sets
+    const TW_TOP50_CODES = new Set([
+      '2330', '2454', '2317', '2308', '2881', '2882', '2891', '2886', '3711', '2382',
+      '3231', '3037', '3661', '3665', '2412', '1216', '2002', '1301', '1303', '1326',
+      '2603', '2609', '2615', '2884', '2885', '2892', '2880', '2887', '2890', '5880',
+      '2207', '3008', '3045', '4904', '2357', '2379', '6669', '2345', '3017', '6415',
+      '1590', '2912', '9910', '1101', '1102', '1402', '1605', '2105', '5871', '6505'
+    ]);
+
+    const AI_STOCK_CODES = new Set([
+      '2330', '2454', '2317', '2308', '2382', '3231', '3037', '3661', '3665', '2357',
+      '2379', '6669', '2345', '3017', '6415', '2303', '4967', '6237', '4958', '4977',
+      '2455', '3706', '3324', '8210', '2368', '6139', '3443', '5274', '2449', '8046',
+      '3189', '6770', '2324', '2356', '6282', '3013', '6488', '5425', '3105', '4979'
+    ]);
+
+    function isTop50OrAiStock(stock) {
+      if (!stock) return false;
+      const code = String(stock.code || '').trim().toUpperCase();
+      if (TW_TOP50_CODES.has(code) || AI_STOCK_CODES.has(code)) return true;
+      const text = `${stock.name || ''} ${stock.category || ''} ${(stock.tags || []).join(' ')}`;
+      return /AI|人工智慧|矽光子|光通訊|伺服器|散熱|ABF|載板|晶圓|IC|晶片|半導體|記憶體|CoWoS|邊緣運算|機器人|台積|聯發|廣達|緯創|鴻海|世芯|貿聯|欣興/i.test(text);
+    }
+
+    function setGemsFilterMode(mode) {
+      appState.gemsFilterMode = mode;
+      localStorage.setItem('stock_radar_gems_filter_v1', mode);
+      appState.categoryFilter = '全部';
+      renderAll();
+    }
+
+
       const tagStr = (stock.tags || []).join(' ');
       const isWarn = /避開|規則A|便宜陷阱|大戶跑|跌破/.test(tagStr) || (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense);
       const isBuy = !isWarn && /可加碼|回測|買點/.test(tagStr);
@@ -1112,6 +1158,26 @@
     //    (白話行動指令 + 公司小檔案 + 整合版 ✅/❌ 檢核 + 明牌筆記)
     // ==========================================
     function findActiveStockByCode(code) {
+      const gemsBar = document.getElementById('gemsFilterBar');
+      if (gemsBar) {
+        if (appState.mainTab === 'gems') {
+          gemsBar.classList.remove('hidden');
+          const bTop = document.getElementById('gemsMode-top50_or_ai');
+          const bAll = document.getElementById('gemsMode-all');
+          if (bTop && bAll) {
+            if (appState.gemsFilterMode === 'top50_or_ai') {
+              bTop.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-950/90 border-sky-400 text-sky-200';
+              bAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-slate-900 border-slate-700 text-slate-400';
+            } else {
+              bTop.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-slate-900 border-slate-700 text-slate-400';
+              bAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-950/90 border-sky-400 text-sky-200';
+            }
+          }
+        } else {
+          gemsBar.classList.add('hidden');
+        }
+      }
+
       const currentList = getActiveDataset();
       return currentList.find(s => s.code === code)
         || [...appState.baseWatchlist, ...appState.gemsList, ...appState.personalStocks, ...appState.observeList].find(s => s.code === code)
@@ -1163,27 +1229,67 @@
       }
     }
 
+    function inferIndustryFromNameAndCategory(name, category) {
+      const text = `${name || ''} ${category || ''}`;
+      if (/晶圓|半導體|IC|砷化鎵|矽光子|光通訊|封測|記憶體|載板|晶片|音效|電源|散熱|伺服器|網通|PCB|光電|面板/.test(text)) {
+        return {
+          sector: '電子／半導體與科技供應鏈',
+          business: `${name}（${category && !['盤後挖寶', '未分類', '明牌健檢', '待觀察'].includes(category) ? category : '科技族群'}），屬於電子零組件或半導體／科技相關產業。`
+        };
+      }
+      if (/刷卡|POS|金融|銀行|證券|保險|金控/.test(text)) {
+        return {
+          sector: '金融／支付設備',
+          business: `${name}，與金融交易、支付設備或金融服務相關。`
+        };
+      }
+      if (/鋼|航運|車|電|塑|化|紡|營建|水泥|生技|藥|食品/.test(text)) {
+        const catClean = (!category || ['盤後挖寶', '未分類', '明牌健檢', '待觀察'].includes(category)) ? '傳產／景氣族群' : category;
+        return {
+          sector: catClean,
+          business: `${name}，屬於 ${catClean} 領域個股。`
+        };
+      }
+      const catClean = (!category || ['盤後挖寶', '未分類', '明牌健檢', '待觀察'].includes(category)) ? '台股' : category;
+      return {
+        sector: catClean,
+        business: `${name}（代號 ${arguments[0]?.code || ''}），歸屬 ${catClean}。`
+      };
+    }
+
     function getCompanyProfileInfo(stock) {
       const raw = stock._raw || {};
       if (raw.company_desc || raw.profile || raw.intro) {
         return {
           desc: raw.company_desc || raw.profile || raw.intro,
-          trait: raw.stock_trait || `所屬族群：${stock.category || '台股標的'}，操作時請配合防守底線控管風險。`
+          trait: raw.stock_trait || `依目前價位（${stock.price > 0 ? stock.price.toFixed(2) + ' 元' : '報價中'}）與量能自動判讀，操作時請嚴守防守底線。`
         };
       }
       if (COMPANY_PROFILES[stock.code]) {
         return COMPANY_PROFILES[stock.code];
       }
-      const cat = stock.category || '台股';
-      let trait = '股價受市場資金輪動影響，進場前務必確認站穩防守底線、不隨意攤平。';
+
+      const inferred = inferIndustryFromNameAndCategory(stock.name, stock.category);
+      const priceStr = stock.price > 0 ? `${stock.price.toFixed(2)} 元` : '最新市價';
+      const volStr = `${stock.volRatio.toFixed(2)}x`;
+
+      let sizeHint = '中小型股';
+      let riskHint = '股性波動較直接，進場前務必確認站穩防守底線，不隨意往下攤平。';
       if (stock.price >= 500) {
-        trait = '高價股單張金額大，建議用「零股」分批操作，並嚴格遵守 20 日防守底線。';
+        sizeHint = '高價股';
+        riskHint = '單價較高，適合用零股分批操作，並緊盯防守底線是否守穩。';
       } else if (stock.price > 0 && stock.price < 25) {
-        trait = '低價中小型股容易急漲急跌，切勿因為股價便宜就無上限往下攤平。';
+        sizeHint = '低價股';
+        riskHint = '股價門檻低但容易出現冷門或急漲急跌，切勿只看價格低就進場接刀。';
       }
+
+      const volNote = stock.volRatio >= 1.5
+        ? `今日量比 ${volStr}（明顯放量），短線資金關注度高。`
+        : (stock.volRatio < 0.8 ? `今日量比 ${volStr}（量縮整理），追價力道較溫和。` : `今日量比 ${volStr}，量能維持正常換手。`);
+
       return {
-        desc: `【${cat}】族群個股（代號 ${stock.code}）。`,
-        trait
+        desc: `【自動辨識・${sizeHint}】${inferred.business}（現價 ${priceStr}）`,
+        trait: `${riskHint} ${volNote}`
       };
     }
 
@@ -2001,7 +2107,12 @@
     }
 
     function getActiveDataset() {
-      if (appState.mainTab === 'gems') return appState.gemsList;
+      if (appState.mainTab === 'gems') {
+        if (appState.gemsFilterMode === 'top50_or_ai') {
+          return appState.gemsList.filter(isTop50OrAiStock);
+        }
+        return appState.gemsList;
+      }
       if (appState.mainTab === 'observe') return appState.observeList;
       if (appState.privateOnly) return appState.personalStocks;
       const personalCodes = new Set(appState.personalStocks.map(s => s.code));
@@ -2053,7 +2164,10 @@
         ? appState.personalStocks.length
         : new Set([...appState.personalStocks.map(s => s.code), ...appState.baseWatchlist.map(s => s.code)]).size;
       document.getElementById('count-watchlist').textContent = `(${watchCount})`;
-      document.getElementById('count-gems').textContent = `(${appState.gemsList.length})`;
+      const gemsShownCount = appState.gemsFilterMode === 'top50_or_ai'
+        ? appState.gemsList.filter(isTop50OrAiStock).length
+        : appState.gemsList.length;
+      document.getElementById('count-gems').textContent = `(${gemsShownCount})`;
       document.getElementById('count-observe').textContent = `(${appState.observeList.length})`;
 
       ['watchlist', 'gems', 'observe'].forEach(t => {
