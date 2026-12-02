@@ -163,7 +163,6 @@
       </button>
     </div>
 
-    <!-- Gems Scope Filter Bar (Shown on 盤後挖寶 tab) -->
     <div id="gemsFilterBar" class="hidden mb-2 px-2.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2 text-xs">
       <span class="text-slate-400 font-medium shrink-0">挖寶範圍：</span>
       <div class="flex items-center gap-1.5">
@@ -401,7 +400,7 @@
       isScanning: false,
       lastScanTimestamp: 0,
       autoRefresh: false,
-      countdown: 120,
+      countdown: 30,
       timerId: null
     };
 
@@ -762,7 +761,6 @@
       }
     }
 
-    // Taiwan Top 50 (0050 major constituents / large-cap leaders) & AI supply chain sets
     const TW_TOP50_CODES = new Set([
       '2330', '2454', '2317', '2308', '2881', '2882', '2891', '2886', '3711', '2382',
       '3231', '3037', '3661', '3665', '2412', '1216', '2002', '1301', '1303', '1326',
@@ -793,7 +791,7 @@
       renderAll();
     }
 
-
+    function classifySignals(stock) {
       const tagStr = (stock.tags || []).join(' ');
       const isWarn = /避開|規則A|便宜陷阱|大戶跑|跌破/.test(tagStr) || (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense);
       const isBuy = !isWarn && /可加碼|回測|買點/.test(tagStr);
@@ -1158,26 +1156,6 @@
     //    (白話行動指令 + 公司小檔案 + 整合版 ✅/❌ 檢核 + 明牌筆記)
     // ==========================================
     function findActiveStockByCode(code) {
-      const gemsBar = document.getElementById('gemsFilterBar');
-      if (gemsBar) {
-        if (appState.mainTab === 'gems') {
-          gemsBar.classList.remove('hidden');
-          const bTop = document.getElementById('gemsMode-top50_or_ai');
-          const bAll = document.getElementById('gemsMode-all');
-          if (bTop && bAll) {
-            if (appState.gemsFilterMode === 'top50_or_ai') {
-              bTop.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-950/90 border-sky-400 text-sky-200';
-              bAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-slate-900 border-slate-700 text-slate-400';
-            } else {
-              bTop.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-slate-900 border-slate-700 text-slate-400';
-              bAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-950/90 border-sky-400 text-sky-200';
-            }
-          }
-        } else {
-          gemsBar.classList.add('hidden');
-        }
-      }
-
       const currentList = getActiveDataset();
       return currentList.find(s => s.code === code)
         || [...appState.baseWatchlist, ...appState.gemsList, ...appState.personalStocks, ...appState.observeList].find(s => s.code === code)
@@ -1229,7 +1207,7 @@
       }
     }
 
-    function inferIndustryFromNameAndCategory(name, category) {
+    function inferIndustryFromNameAndCategory(name, category, code = '') {
       const text = `${name || ''} ${category || ''}`;
       if (/晶圓|半導體|IC|砷化鎵|矽光子|光通訊|封測|記憶體|載板|晶片|音效|電源|散熱|伺服器|網通|PCB|光電|面板/.test(text)) {
         return {
@@ -1253,7 +1231,7 @@
       const catClean = (!category || ['盤後挖寶', '未分類', '明牌健檢', '待觀察'].includes(category)) ? '台股' : category;
       return {
         sector: catClean,
-        business: `${name}（代號 ${arguments[0]?.code || ''}），歸屬 ${catClean}。`
+        business: `${name}${code ? '（代號 ' + code + '）' : ''}，歸屬 ${catClean}。`
       };
     }
 
@@ -1269,7 +1247,7 @@
         return COMPANY_PROFILES[stock.code];
       }
 
-      const inferred = inferIndustryFromNameAndCategory(stock.name, stock.category);
+      const inferred = inferIndustryFromNameAndCategory(stock.name, stock.category, stock.code);
       const priceStr = stock.price > 0 ? `${stock.price.toFixed(2)} 元` : '最新市價';
       const volStr = `${stock.volRatio.toFixed(2)}x`;
 
@@ -2178,6 +2156,26 @@
           btn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1 bg-slate-900/70 border-slate-800 text-slate-400';
         }
       });
+
+      const gemsBar = document.getElementById('gemsFilterBar');
+      if (gemsBar) {
+        if (appState.mainTab === 'gems') {
+          gemsBar.classList.remove('hidden');
+          const bTop = document.getElementById('gemsMode-top50_or_ai');
+          const bAll = document.getElementById('gemsMode-all');
+          if (bTop && bAll) {
+            if (appState.gemsFilterMode === 'top50_or_ai') {
+              bTop.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-950/90 border-sky-400 text-sky-200';
+              bAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-slate-900 border-slate-700 text-slate-400';
+            } else {
+              bTop.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-slate-900 border-slate-700 text-slate-400';
+              bAll.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold border transition bg-sky-950/90 border-sky-400 text-sky-200';
+            }
+          }
+        } else {
+          gemsBar.classList.add('hidden');
+        }
+      }
 
       const currentList = getActiveDataset();
 
