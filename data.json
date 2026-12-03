@@ -1,12 +1,12 @@
 {
   "tradeDate": "2026-12-03",
-  "updatedAt": "2026-12-03 19:05",
+  "updatedAt": "2026-12-03 19:39",
   "usMarket": {
     "level": "bear",
     "isGood": false,
     "badge": "昨晚美國科技股跌比較多・早上先看別急著買",
     "advice": "昨晚美國科技股表現不好，今天早上 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。",
-    "updatedAt": "12/03 19:05",
+    "updatedAt": "12/03 19:39",
     "indices": [
       {
         "symbol": "^SOX",
@@ -1839,225 +1839,102 @@
   ],
   "treasurePicks": [
     {
-      "code": "3529",
-      "name": "力旺",
-      "market": "otc",
-      "group": "強勢挖寶",
+      "code": "2548",
+      "name": "華固",
+      "market": "tse",
+      "group": "🤫 法人偷買",
       "date": "2026-12-03",
-      "open": 2180.0,
-      "high": 2380.0,
-      "low": 2155.0,
-      "close": 2360.0,
-      "prevClose": 2170.0,
-      "change": 190.0,
-      "changePct": 8.76,
-      "volToday": 1349,
-      "volMa5": 662,
-      "volRatio": 2.04,
-      "turnoverTodayWan": 318265.4,
-      "avgTurnover5dWan": 136808.1,
+      "open": 95.1,
+      "high": 96.2,
+      "low": 94.5,
+      "close": 96.1,
+      "prevClose": 95.1,
+      "change": 1.0,
+      "changePct": 1.05,
+      "volToday": 1140,
+      "volMa5": 1056,
+      "volRatio": 1.08,
+      "turnoverTodayWan": 10952.1,
+      "avgTurnover5dWan": 9949.3,
       "lowLiquidity": false,
-      "ma5": 2140.0,
-      "ma10": 2023.0,
-      "ma20": 2084.75,
-      "ma60": 2538.0,
+      "ma5": 94.84,
+      "ma10": 92.67,
+      "ma20": 93.24,
+      "ma60": 92.71,
       "maAligned": false,
       "ma60Cap": false,
-      "defensePrice": 2084.75,
-      "defenseText": "安全保護線 2084.75 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 2359.27,
+      "defensePrice": 93.24,
+      "defenseText": "安全保護線 93.24 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 96.07,
       "isRedK": true,
-      "closePos": 0.91,
+      "closePos": 0.94,
       "kbarGood": true,
-      "highDropPct": 0.84,
+      "highDropPct": 0.1,
       "drawdownPct": 0.0,
-      "range20Pct": 31.1,
-      "bias20d": 13.2,
-      "rs20": 15.47,
-      "beatMarket": true,
-      "oscGreenDays": 0,
-      "lights": [
-        true,
-        true,
-        false
-      ],
-      "arrows": [
-        "up",
-        "up",
-        "down"
-      ],
-      "foreignToday": -33,
-      "trustToday": 287,
-      "dealerToday": 39,
-      "foreignAmtWan": -7788.0,
-      "trustAmtWan": 67732.0,
-      "foreignStreak": -2,
-      "trustStreak": 2,
-      "chipDays": [
-        {
-          "date": "2026-12-03",
-          "foreign": -33,
-          "trust": 287,
-          "dealer": 39
-        },
-        {
-          "date": "2026-12-02",
-          "foreign": -53,
-          "trust": 36,
-          "dealer": -45
-        },
-        {
-          "date": "2026-12-01",
-          "foreign": 146,
-          "trust": 3,
-          "dealer": 28
-        },
-        {
-          "date": "2026-11-30",
-          "foreign": 218,
-          "trust": 0,
-          "dealer": 32
-        },
-        {
-          "date": "2026-11-27",
-          "foreign": -84,
-          "trust": 0,
-          "dealer": -8
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 121,
-          "trust": 15,
-          "dealer": -49
-        },
-        {
-          "date": "2026-11-25",
-          "foreign": 412,
-          "trust": -154,
-          "dealer": -23
-        }
-      ],
-      "ignition": true,
-      "ruleA": false,
-      "valueTrap": false,
-      "bigPlayerExit": false,
-      "climaxVolWarn": false,
-      "avoidCount": 0,
-      "buyMode": null,
-      "overheated": true,
-      "tags": [
-        "帶量紅K往上衝",
-        "跑贏大盤+15%",
-        "投信認真連2買",
-        "漲太快先別追"
-      ],
-      "gates": {
-        "trend": true,
-        "chip": true,
-        "position": false,
-        "trigger": true,
-        "safe": true
-      },
-      "finalScore": 66.2,
-      "reason": "投信認真連2買・人潮2.0倍・跑贏大盤+15%"
-    },
-    {
-      "code": "6290",
-      "name": "良維",
-      "market": "otc",
-      "group": "強勢挖寶",
-      "date": "2026-12-03",
-      "open": 182.0,
-      "high": 192.0,
-      "low": 180.0,
-      "close": 190.0,
-      "prevClose": 179.5,
-      "change": 10.5,
-      "changePct": 5.85,
-      "volToday": 3372,
-      "volMa5": 3361,
-      "volRatio": 1.0,
-      "turnoverTodayWan": 64066.4,
-      "avgTurnover5dWan": 57870.1,
-      "lowLiquidity": false,
-      "ma5": 174.9,
-      "ma10": 159.05,
-      "ma20": 168.12,
-      "ma60": 229.64,
-      "maAligned": false,
-      "ma60Cap": false,
-      "defensePrice": 168.12,
-      "defenseText": "安全保護線 168.12 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 190.0,
-      "isRedK": true,
-      "closePos": 0.83,
-      "kbarGood": true,
-      "highDropPct": 1.04,
-      "drawdownPct": 4.5,
-      "range20Pct": 49.1,
-      "bias20d": 13.0,
-      "rs20": 2.19,
+      "range20Pct": 9.2,
+      "bias20d": 3.1,
+      "rs20": 1.76,
       "beatMarket": false,
       "oscGreenDays": 0,
       "lights": [
         true,
         true,
-        false
+        true
       ],
       "arrows": [
         "up",
         "up",
-        "down"
+        "up"
       ],
-      "foreignToday": 271,
-      "trustToday": 0,
-      "dealerToday": 38,
-      "foreignAmtWan": 5149.0,
-      "trustAmtWan": 0.0,
-      "foreignStreak": 1,
-      "trustStreak": 0,
+      "foreignToday": 554,
+      "trustToday": 54,
+      "dealerToday": 7,
+      "foreignAmtWan": 5323.9,
+      "trustAmtWan": 518.9,
+      "foreignStreak": 7,
+      "trustStreak": 3,
       "chipDays": [
         {
           "date": "2026-12-03",
-          "foreign": 271,
-          "trust": 0,
-          "dealer": 38
+          "foreign": 554,
+          "trust": 54,
+          "dealer": 7
         },
         {
           "date": "2026-12-02",
-          "foreign": -1224,
-          "trust": 1,
-          "dealer": -40
+          "foreign": 335,
+          "trust": 56,
+          "dealer": -5
         },
         {
           "date": "2026-12-01",
-          "foreign": -1218,
-          "trust": 63,
-          "dealer": 158
+          "foreign": 198,
+          "trust": 52,
+          "dealer": -2
         },
         {
           "date": "2026-11-30",
-          "foreign": -400,
-          "trust": 71,
-          "dealer": 36
+          "foreign": 409,
+          "trust": 0,
+          "dealer": -38
         },
         {
           "date": "2026-11-27",
-          "foreign": -317,
-          "trust": 0,
-          "dealer": 58
+          "foreign": 110,
+          "trust": 1,
+          "dealer": 33
         },
         {
           "date": "2026-11-26",
-          "foreign": 519,
-          "trust": 0,
-          "dealer": 48
+          "foreign": 415,
+          "trust": 2,
+          "dealer": -32
         },
         {
           "date": "2026-11-25",
-          "foreign": -426,
+          "foreign": 81,
           "trust": 0,
-          "dealer": -28
+          "dealer": 42
         }
       ],
       "ignition": false,
@@ -2067,19 +1944,389 @@
       "climaxVolWarn": false,
       "avoidCount": 0,
       "buyMode": null,
-      "overheated": true,
+      "overheated": false,
       "tags": [
-        "漲太快先別追"
+        "外資投信默默偷買",
+        "外資投信一起買"
       ],
       "gates": {
         "trend": true,
-        "chip": false,
-        "position": false,
+        "chip": true,
+        "position": true,
         "trigger": false,
         "safe": true
       },
-      "finalScore": 22.7,
-      "reason": "外資今天大買・人潮1.0倍"
+      "finalScore": 135.7,
+      "reason": "外資投信同步偷買(近5日+1.7億)・離月線+3.1%・人潮1.1倍"
+    },
+    {
+      "code": "6670",
+      "name": "復盛應用",
+      "market": "tse",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-03",
+      "open": 279.5,
+      "high": 282.5,
+      "low": 276.0,
+      "close": 280.5,
+      "prevClose": 278.0,
+      "change": 2.5,
+      "changePct": 0.9,
+      "volToday": 526,
+      "volMa5": 306,
+      "volRatio": 1.72,
+      "turnoverTodayWan": 14761.5,
+      "avgTurnover5dWan": 8391.4,
+      "lowLiquidity": false,
+      "ma5": 273.8,
+      "ma10": 266.7,
+      "ma20": 265.35,
+      "ma60": 268.03,
+      "maAligned": true,
+      "ma60Cap": false,
+      "defensePrice": 265.35,
+      "defenseText": "安全保護線 265.35 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 280.64,
+      "isRedK": true,
+      "closePos": 0.69,
+      "kbarGood": true,
+      "highDropPct": 0.71,
+      "drawdownPct": 0.0,
+      "range20Pct": 12.4,
+      "bias20d": 5.7,
+      "rs20": 8.23,
+      "beatMarket": true,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        true
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "up"
+      ],
+      "foreignToday": 17,
+      "trustToday": 154,
+      "dealerToday": 8,
+      "foreignAmtWan": 476.9,
+      "trustAmtWan": 4319.7,
+      "foreignStreak": 0,
+      "trustStreak": 4,
+      "chipDays": [
+        {
+          "date": "2026-12-03",
+          "foreign": 17,
+          "trust": 154,
+          "dealer": 8
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": -211,
+          "trust": 272,
+          "dealer": 0
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": -64,
+          "trust": 250,
+          "dealer": 2
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": -9,
+          "trust": 20,
+          "dealer": -1
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": 40,
+          "trust": 0,
+          "dealer": 1
+        },
+        {
+          "date": "2026-11-26",
+          "foreign": 22,
+          "trust": 0,
+          "dealer": 8
+        },
+        {
+          "date": "2026-11-25",
+          "foreign": -1,
+          "trust": 0,
+          "dealer": -3
+        }
+      ],
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "投信默默偷買",
+        "跑贏大盤+8%",
+        "短中平均線排隊往上",
+        "投信認真連4買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 110.3,
+      "reason": "投信連4買(近5日+1.9億)・離月線+5.7%・人潮1.7倍"
+    },
+    {
+      "code": "6199",
+      "name": "天品",
+      "market": "otc",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-03",
+      "open": 175.0,
+      "high": 176.0,
+      "low": 175.0,
+      "close": 175.5,
+      "prevClose": 175.0,
+      "change": 0.5,
+      "changePct": 0.29,
+      "volToday": 9709,
+      "volMa5": 10245,
+      "volRatio": 0.95,
+      "turnoverTodayWan": 170395.9,
+      "avgTurnover5dWan": 178159.5,
+      "lowLiquidity": false,
+      "ma5": 174.4,
+      "ma10": 173.25,
+      "ma20": 170.85,
+      "ma60": 145.18,
+      "maAligned": true,
+      "ma60Cap": false,
+      "defensePrice": 170.85,
+      "defenseText": "安全保護線 170.85 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 175.5,
+      "isRedK": true,
+      "closePos": 0.5,
+      "kbarGood": false,
+      "highDropPct": 0.28,
+      "drawdownPct": 0.0,
+      "range20Pct": 7.3,
+      "bias20d": 2.7,
+      "rs20": 4.02,
+      "beatMarket": true,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        true
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "up"
+      ],
+      "foreignToday": 475,
+      "trustToday": 0,
+      "dealerToday": -6,
+      "foreignAmtWan": 8336.2,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 4,
+      "trustStreak": 0,
+      "chipDays": [
+        {
+          "date": "2026-12-03",
+          "foreign": 475,
+          "trust": 0,
+          "dealer": -6
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": 461,
+          "trust": 0,
+          "dealer": 0
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": 454,
+          "trust": 0,
+          "dealer": -2
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": 395,
+          "trust": 0,
+          "dealer": -5
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": -165,
+          "trust": 0,
+          "dealer": 0
+        },
+        {
+          "date": "2026-11-26",
+          "foreign": 630,
+          "trust": 0,
+          "dealer": 5
+        },
+        {
+          "date": "2026-11-25",
+          "foreign": -937,
+          "trust": 0,
+          "dealer": -10
+        }
+      ],
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "外資默默偷買",
+        "跑贏大盤+4%",
+        "短中平均線排隊往上",
+        "外資認真連4買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 103.4,
+      "reason": "外資連4買(近5日+2.8億)・離月線+2.7%・人潮0.9倍"
+    },
+    {
+      "code": "3227",
+      "name": "原相",
+      "market": "otc",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-03",
+      "open": 188.5,
+      "high": 192.5,
+      "low": 187.5,
+      "close": 192.0,
+      "prevClose": 188.0,
+      "change": 4.0,
+      "changePct": 2.13,
+      "volToday": 729,
+      "volMa5": 1189,
+      "volRatio": 0.61,
+      "turnoverTodayWan": 13988.0,
+      "avgTurnover5dWan": 22357.4,
+      "lowLiquidity": false,
+      "ma5": 188.8,
+      "ma10": 184.45,
+      "ma20": 181.1,
+      "ma60": 183.14,
+      "maAligned": true,
+      "ma60Cap": false,
+      "defensePrice": 181.1,
+      "defenseText": "安全保護線 181.1 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 191.88,
+      "isRedK": true,
+      "closePos": 0.9,
+      "kbarGood": true,
+      "highDropPct": 0.26,
+      "drawdownPct": 0.0,
+      "range20Pct": 13.3,
+      "bias20d": 6.0,
+      "rs20": 9.27,
+      "beatMarket": true,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        true
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "down"
+      ],
+      "foreignToday": 226,
+      "trustToday": -20,
+      "dealerToday": 3,
+      "foreignAmtWan": 4339.2,
+      "trustAmtWan": -384.0,
+      "foreignStreak": 4,
+      "trustStreak": 0,
+      "chipDays": [
+        {
+          "date": "2026-12-03",
+          "foreign": 226,
+          "trust": -20,
+          "dealer": 3
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": 275,
+          "trust": 17,
+          "dealer": -37
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": 212,
+          "trust": -70,
+          "dealer": 38
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": 173,
+          "trust": -96,
+          "dealer": -19
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": -71,
+          "trust": 59,
+          "dealer": 10
+        },
+        {
+          "date": "2026-11-26",
+          "foreign": 160,
+          "trust": 110,
+          "dealer": 26
+        },
+        {
+          "date": "2026-11-25",
+          "foreign": 185,
+          "trust": -4,
+          "dealer": 4
+        }
+      ],
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "外資默默偷買",
+        "跑贏大盤+9%",
+        "短中平均線排隊往上",
+        "外資認真連4買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 94.4,
+      "reason": "外資連4買(近5日+1.6億)・離月線+6.0%・人潮0.6倍"
     }
   ]
 }

@@ -205,7 +205,7 @@
       <span class="text-slate-400 font-medium shrink-0">想看哪種挖寶：</span>
       <div class="flex items-center gap-1.5">
         <button id="gemsMode-all" onclick="setGemsFilterMode('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">
-          🌟 全部強勢好股
+          🌟 全部挖寶好股
         </button>
         <button id="gemsMode-top50_or_ai" onclick="setGemsFilterMode('top50_or_ai')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition">
           🇹🇼 只看大公司 / AI
@@ -2952,7 +2952,7 @@
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-950/85 text-emerald-200 border border-emerald-500/75">${renderSignalArrow(false, 'xs')}<span>${escapeHTML(cleanTag)}</span></span>`;
       }
       // 好消息標籤 → 紅色往上箭頭 + 玫瑰紅底框
-      if (/可以考慮買|可加碼|帶量紅K往上衝|買氣變熱|跑贏大盤|排隊往上|一起買|連\d+買|點火/.test(tag)) {
+      if (/可以考慮買|可加碼|帶量紅K往上衝|買氣變熱|跑贏大盤|排隊往上|一起買|連\d+買|點火|默默偷買|默默吃貨/.test(tag)) {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-950/85 text-rose-200 border border-rose-500/75">${renderSignalArrow(true, 'xs')}<span>${escapeHTML(cleanTag)}</span></span>`;
       }
       // 中性標籤
@@ -3097,8 +3097,8 @@
           emptyHint = '你還沒登記買過哪幾檔股票；點進任一張卡片，在「📝 我的持股筆記」填買進價或股數就會出現囉！';
         } else if (appState.mainTab === 'gems') {
           emptyHint = appState.gemsFilterMode === 'top50_or_ai' && appState.gemsList.length > 0
-            ? `今天沒有符合「大公司 / AI」的挖寶股，可以點上方「🌟 全部強勢好股」看全部 ${appState.gemsList.length} 檔喔！`
-            : '今天收盤沒有挑出符合嚴格條件的強勢好股（代表今天好機會不多，先管好現金也很棒）。';
+            ? `今天沒有符合「大公司 / AI」的挖寶股，可以點上方「🌟 全部挖寶好股」看全部 ${appState.gemsList.length} 檔喔！`
+            : '今天收盤沒有挑出符合嚴格條件的挖寶好股（代表今天好機會不多，先管好現金也很棒）。';
         } else if (appState.mainTab === 'watchlist' && appState.privateOnly && appState.personalStocks.length === 0) {
           emptyHint = '你開啟了「只看我自己加的股票」，請點右上角 ⚙️ 加入股票！';
         } else if (appState.mainTab === 'observe') {

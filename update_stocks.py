@@ -766,18 +766,26 @@ def fetch_all_market_quotes():
 
 def scan_treasure_picks(chip_summary, exclude_codes, tw_market=None):
     """
-    全市場短線波段強勢股挖寶（Top 8）：
-    1. 用「成交金額 >= 8,000 萬」取代絕對張數（不漏掉高價強勢股，擋掉冷門股）
-    2. 強制「收紅 K 且收在今天上半部」（斬殺爆量留上影線出貨股）
-    3. 有效法人籌碼「累加制 + 淨額把關」（外資投信一起買給最高加分，外資狂倒扣分）
-    4. 量比改「甜蜜區間 1.5x~3.5x 最高分」，爆天量 >5x 不再霸榜
-    5. 加入「跑贏大盤 (RS)」加權，自動抓出最新強勢主流族群
+    全市場雙策略盤後挖寶（最多各取 6 檔，無重複）：
+    1. 🤫 法人偷買（潛伏起漲前夕）：
+       - 股價還沒飆（當日 -1.5% ~ +3.8%）、人潮溫和不爆量（量比 0.5x ~ 2.2x）
+       - 離月線很近（月線乖離 0% ~ 7%），絕不出現「漲太快先別追」
+       - 外資或投信真的連續偷買（連買 >= 3 天，或近 5 日買超 >= 4 天且累計 >= 1 億，或土洋同連買），並過濾 ETF 換股土洋大對作
+       - 站上翻揚月線、無季線蓋頭、無壞消息、日均成交額 >= 3,000 萬
+    2. 🔥 強勢挖寶（收緊版主流起漲股）：
+       - 成交額 >= 8,000 萬、上漲 2% ~ 8.8%、收好紅 K、量比 >= 1.2x
+       - 乖離嚴格壓回 <= 12%（不再出現「進挖寶卻叫你別追」）
+       - 必須有真實法人連續買盤或土洋同買、近 5 日累計淨買超為正，且總分 >= 35 分
     """
     raw_quotes = fetch_all_market_quotes()
-    stage1 = []
+    stealth_stage2 = []
+    strong_stage2 = []
 
     for q in raw_quotes:
-        if q["code"] in exclude_codes:
+        code = q["code"]
+        if code in exclude_codes:
+            continue
+        if str(q.get("name", "")).endswith("-創"):
             continue
         close = q["close"]
         if close < 15:
@@ -787,104 +795,225 @@ def scan_treasure_picks(chip_summary, exclude_codes, tw_market=None):
             continue
         chg_pct = (q["chg"] / prev_c) * 100.0
         turnover_wan = q["turnover"] / 10000.0
-
-        # 成交金額至少 8,000 萬元、上漲 2% ~ 8.8%、且必須收紅並收在區間上半部
-        if turnover_wan < 8000.0 or not (2.0 <= chg_pct <= 8.8):
-            continue
-        if q["open"] > 0 and close <= q["open"]:
-            continue
         day_range = q["high"] - q["low"]
-        if day_range > 0:
-            close_pos = (close - q["low"]) / day_range
-            if close_pos < 0.55:
-                continue
+        close_pos = (close - q["low"]) / day_range if day_range > 0 else (1.0 if chg_pct >= 0 else 0.0)
 
-        q["chgPct"] = round(chg_pct, 2)
-        q["turnoverWan"] = round(turnover_wan, 1)
-        stage1.append(q)
-
-    # 第二關：有效法人籌碼累加評分
-    chip_filtered = []
-    for c in stage1:
-        ch = chip_summary.get(c["code"])
+        ch = chip_summary.get(code)
         if not ch:
             continue
         f_t = ch.get("foreignToday", 0)
         t_t = ch.get("trustToday", 0)
-        # 防止外資大倒貨跟投信對作：合計至少要是買超
+        # 合計今天至少要是買超
         if (f_t + t_t) <= 0:
             continue
 
-        close = c["close"]
-        vol_lots = max(1, c["volLots"])
+        days = ch.get("days", [])
+        days5 = days[:5]
+        vol_lots = max(1, q["volLots"])
         f_amt_wan = (f_t * 1000.0 * close) / 10000.0
         t_amt_wan = (t_t * 1000.0 * close) / 10000.0
-        f_s = calc_effective_chip_streak(ch.get("days", []), "foreign", close, vol_lots, min_amt_wan=2000.0)
-        t_s = calc_effective_chip_streak(ch.get("days", []), "trust", close, vol_lots, min_amt_wan=1500.0)
 
-        score = 0.0
-        reasons = []
+        f_5d_lots = sum(d.get("foreign", 0) for d in days5)
+        t_5d_lots = sum(d.get("trust", 0) for d in days5)
+        f_5d_wan = (f_5d_lots * 1000.0 * close) / 10000.0
+        t_5d_wan = (t_5d_lots * 1000.0 * close) / 10000.0
+        net_5d_wan = f_5d_wan + t_5d_wan
 
-        # 投信評分（2~5 天初認養最加分，避免連買過久尾聲無限加權）
-        if t_s >= 2 and t_amt_wan >= 1500.0:
-            sweet_days = min(t_s, 5)
-            score += sweet_days * 12 + min(25.0, t_amt_wan / 500.0)
-            reasons.append(f"投信認真連{t_s}買")
-        elif t_amt_wan >= 2500.0:
-            score += 16 + min(15.0, t_amt_wan / 800.0)
-            reasons.append(f"投信今天大買")
+        # 過濾 ETF 換股或土洋嚴重對作（例如外資大買但投信同步狂倒）
+        counter_dump_5d = (
+            (f_5d_wan > 0 and t_5d_wan <= -2500.0 and abs(t_5d_wan) >= 0.35 * f_5d_wan)
+            or (t_5d_wan > 0 and f_5d_wan <= -2500.0 and abs(f_5d_wan) >= 0.35 * t_5d_wan)
+        )
 
-        # 外資評分（累加，不再與投信互斥！）
-        if f_s >= 2 and f_amt_wan >= 3000.0:
-            sweet_days = min(f_s, 5)
-            score += sweet_days * 9 + min(25.0, f_amt_wan / 1000.0)
-            reasons.append(f"外資認真連{f_s}買")
-        elif f_amt_wan >= 5000.0:
-            score += 14 + min(15.0, f_amt_wan / 1500.0)
-            reasons.append("外資今天大買")
+        # ---------- 策略 A：🤫 法人偷買 ----------
+        if (
+            turnover_wan >= 3000.0
+            and (-1.5 <= chg_pct <= 3.8)
+            and close_pos >= 0.35
+            and f_amt_wan > -2000.0
+            and t_amt_wan > -1500.0
+            and net_5d_wan >= 5000.0
+            and not counter_dump_5d
+        ):
+            f_s_stealth = calc_effective_chip_streak(days, "foreign", close, vol_lots, min_amt_wan=1500.0)
+            t_s_stealth = calc_effective_chip_streak(days, "trust", close, vol_lots, min_amt_wan=1000.0)
+            f_buy_days = sum(1 for d in days5 if d.get("foreign", 0) > 0)
+            t_buy_days = sum(1 for d in days5 if d.get("trust", 0) > 0)
 
-        # 土洋同時認真買進 → 額外加分！
-        if t_amt_wan >= 1500.0 and f_amt_wan >= 2500.0:
-            score += 20
-            reasons = ["外資投信一起買"]
+            qual_foreign = (f_s_stealth >= 3 and f_5d_wan >= 6000.0) or (
+                f_t > 0 and f_buy_days >= 4 and f_5d_wan >= 10000.0
+            )
+            qual_trust = t_s_stealth >= 3 and t_5d_wan >= 4000.0
+            qual_dual = f_s_stealth >= 2 and t_s_stealth >= 2 and net_5d_wan >= 8000.0
 
-        # 若其中一方大幅倒貨則扣分
-        if f_amt_wan <= -3000.0 or t_amt_wan <= -2000.0:
-            score -= 20
+            if qual_foreign or qual_trust or qual_dual:
+                s_score = 0.0
+                s_reasons = []
+                if qual_dual or (qual_foreign and qual_trust):
+                    s_score += 28.0 + min(f_s_stealth, 6) * 6.0 + min(t_s_stealth, 6) * 7.0
+                    s_reasons.append(f"外資投信同步偷買(近5日+{net_5d_wan / 10000.0:.1f}億)")
+                    stealth_tag = "外資投信默默偷買"
+                elif qual_foreign:
+                    days_txt = f"外資連{f_s_stealth}買" if f_s_stealth >= 3 else f"外資5日買{f_buy_days}天"
+                    s_score += min(max(f_s_stealth, f_buy_days), 6) * 9.0 + min(30.0, f_5d_wan / 1500.0)
+                    s_reasons.append(f"{days_txt}(近5日+{f_5d_wan / 10000.0:.1f}億)")
+                    stealth_tag = "外資默默偷買"
+                else:
+                    s_score += min(t_s_stealth, 6) * 11.0 + min(30.0, t_5d_wan / 1000.0)
+                    s_reasons.append(f"投信連{t_s_stealth}買(近5日+{t_5d_wan / 10000.0:.1f}億)")
+                    stealth_tag = "投信默默偷買"
 
-        if score >= 15:
-            c["chipScore"] = round(score, 1)
-            c["chipReason"] = "・".join(reasons[:2]) if reasons else "大老闆在買"
-            chip_filtered.append(c)
+                # 額外獎勵：5 日買超佔今日成交額比例高（代表默默吸走不少籌碼）
+                if turnover_wan > 0:
+                    absorb_ratio = net_5d_wan / (turnover_wan * 5.0)
+                    s_score += min(15.0, max(0.0, absorb_ratio * 60.0))
 
-    chip_filtered.sort(key=lambda x: x["chipScore"], reverse=True)
-    top_to_check = chip_filtered[:25]
+                c_s = dict(q)
+                c_s["chgPct"] = round(chg_pct, 2)
+                c_s["turnoverWan"] = round(turnover_wan, 1)
+                c_s["chipScore"] = round(s_score, 1)
+                c_s["chipReason"] = s_reasons[0]
+                c_s["stealthTag"] = stealth_tag
+                stealth_stage2.append(c_s)
 
-    picks = []
-    for c in top_to_check:
-        rows = fetch_yahoo_history(c["code"], c["market"], range_str="4mo")
+        # ---------- 策略 B：🔥 強勢挖寶（收緊版） ----------
+        if (
+            turnover_wan >= 8000.0
+            and (2.0 <= chg_pct <= 8.8)
+            and (q["open"] <= 0 or close > q["open"])
+            and close_pos >= 0.55
+            and f_amt_wan > -3000.0
+            and t_amt_wan > -2000.0
+            and net_5d_wan > 0
+            and not counter_dump_5d
+        ):
+            f_s = calc_effective_chip_streak(days, "foreign", close, vol_lots, min_amt_wan=2000.0)
+            t_s = calc_effective_chip_streak(days, "trust", close, vol_lots, min_amt_wan=1500.0)
+
+            has_real_conviction = (
+                t_s >= 2
+                or f_s >= 2
+                or (t_amt_wan >= 1500.0 and f_amt_wan >= 2500.0)
+                or f_amt_wan >= 15000.0
+                or t_amt_wan >= 8000.0
+            )
+            if not has_real_conviction:
+                continue
+
+            score = 0.0
+            reasons = []
+            if t_s >= 2 and t_amt_wan >= 1500.0:
+                sweet_days = min(t_s, 5)
+                score += sweet_days * 12 + min(25.0, t_amt_wan / 500.0)
+                reasons.append(f"投信認真連{t_s}買")
+            elif t_amt_wan >= 8000.0:
+                score += 18 + min(15.0, t_amt_wan / 800.0)
+                reasons.append("投信今天大買")
+
+            if f_s >= 2 and f_amt_wan >= 3000.0:
+                sweet_days = min(f_s, 5)
+                score += sweet_days * 9 + min(25.0, f_amt_wan / 1000.0)
+                reasons.append(f"外資認真連{f_s}買")
+            elif f_amt_wan >= 15000.0:
+                score += 16 + min(15.0, f_amt_wan / 1500.0)
+                reasons.append("外資今天大買")
+
+            if t_amt_wan >= 1500.0 and f_amt_wan >= 2500.0:
+                score += 20
+                reasons = ["外資投信一起買"]
+
+            if score >= 20:
+                c_b = dict(q)
+                c_b["chgPct"] = round(chg_pct, 2)
+                c_b["turnoverWan"] = round(turnover_wan, 1)
+                c_b["chipScore"] = round(score, 1)
+                c_b["chipReason"] = "・".join(reasons[:2]) if reasons else "大老闆在買"
+                strong_stage2.append(c_b)
+
+    stealth_stage2.sort(key=lambda x: x["chipScore"], reverse=True)
+    strong_stage2.sort(key=lambda x: x["chipScore"], reverse=True)
+
+    history_cache = {}
+
+    def get_hist(code, market):
+        if code not in history_cache:
+            history_cache[code] = fetch_yahoo_history(code, market, range_str="4mo")
+            time.sleep(0.22)
+        return history_cache[code]
+
+    # 第三關 A：驗證 🤫 法人偷買
+    stealth_picks = []
+    picked_codes = set()
+    for c in stealth_stage2[:25]:
+        rows = get_hist(c["code"], c["market"])
         if len(rows) < 25:
             continue
         analyzed = analyze_stock(
-            {"code": c["code"], "name": c["name"], "market": c["market"], "group": "強勢挖寶"},
+            {"code": c["code"], "name": c["name"], "market": c["market"], "group": "🤫 法人偷買"},
             rows,
             chip_summary.get(c["code"], {}),
             tw_market=tw_market,
         )
-        # 第三關：站上翻揚月線、近5日均成交額 >= 5,000萬、收好紅K、無壞消息、無季線蓋頭、不能輸大盤
-        # 乖離放寬至 16%（單日大漲 7% 的剛突破股常落在 12%~15%），但在評分上優先獎勵 <= 10% 的低位階起漲股
+        if (
+            analyzed["close"] >= analyzed["ma20"]
+            and analyzed["arrows"][1] == "up"
+            and analyzed["avgTurnover5dWan"] >= 3000.0
+            and 0.0 <= analyzed["bias20d"] <= 7.0
+            and 0.5 <= analyzed["volRatio"] <= 2.2
+            and analyzed["avoidCount"] == 0
+            and not analyzed["ma60Cap"]
+            and not analyzed["lowLiquidity"]
+            and not analyzed["overheated"]
+            and analyzed["rs20"] >= -3.0
+        ):
+            vr = analyzed["volRatio"]
+            # 離月線越近（0%~4%）＋人潮溫和（0.7x~1.5x）越高分
+            pos_bonus = 18.0 if analyzed["bias20d"] <= 4.0 else 10.0
+            calm_bonus = 12.0 if 0.7 <= vr <= 1.5 else 6.0
+            align_bonus = 8.0 if analyzed["maAligned"] else 0.0
+            rs_bonus = min(12.0, max(0.0, (analyzed["rs20"] + 3.0) * 1.2))
+            analyzed["finalScore"] = round(c["chipScore"] + pos_bonus + calm_bonus + align_bonus + rs_bonus, 1)
+
+            # 加上白話「默默偷買」標籤，移掉無意義的預設整理標籤
+            tags = [t for t in analyzed["tags"] if t != "還在整理先觀察"]
+            if c["stealthTag"] not in tags:
+                tags.insert(0, c["stealthTag"])
+            analyzed["tags"] = tags
+
+            analyzed["reason"] = f"{c['chipReason']}・離月線+{analyzed['bias20d']:.1f}%・人潮{vr:.1f}倍"
+            stealth_picks.append(analyzed)
+            picked_codes.add(c["code"])
+
+    stealth_picks.sort(key=lambda x: x.get("finalScore", 0), reverse=True)
+    stealth_picks = stealth_picks[:6]
+    stealth_codes = {p["code"] for p in stealth_picks}
+
+    # 第三關 B：驗證 🔥 強勢挖寶（乖離嚴格 <= 12%、總分 >= 35、不與法人偷買重複）
+    strong_picks = []
+    for c in strong_stage2[:25]:
+        if c["code"] in stealth_codes:
+            continue
+        rows = get_hist(c["code"], c["market"])
+        if len(rows) < 25:
+            continue
+        analyzed = analyze_stock(
+            {"code": c["code"], "name": c["name"], "market": c["market"], "group": "🔥 強勢挖寶"},
+            rows,
+            chip_summary.get(c["code"], {}),
+            tw_market=tw_market,
+        )
         if (
             analyzed["close"] > analyzed["ma20"]
             and analyzed["arrows"][1] == "up"
             and analyzed["avgTurnover5dWan"] >= 5000.0
-            and 0 <= analyzed["bias20d"] <= 16.0
-            and analyzed["volRatio"] >= 1.0
+            and 0.0 <= analyzed["bias20d"] <= 12.0
+            and analyzed["volRatio"] >= 1.2
             and analyzed["kbarGood"]
             and analyzed["avoidCount"] == 0
             and not analyzed["ma60Cap"]
+            and not analyzed["overheated"]
             and analyzed["rs20"] >= 0
         ):
-            # 量比甜蜜區間給分：1.5x~3.5x 最健康，超過 5x 反而降分防隔日沖
             vr = analyzed["volRatio"]
             if 1.5 <= vr <= 3.5:
                 vol_bonus = 20.0
@@ -895,19 +1024,22 @@ def scan_treasure_picks(chip_summary, exclude_codes, tw_market=None):
             else:
                 vol_bonus = 8.0
 
-            # 位階加分：離一個月平均價越近（<=10%）越安全、分數越高
-            pos_bonus = 12.0 if analyzed["bias20d"] <= 10.0 else (4.0 if analyzed["bias20d"] <= 12.0 else -6.0)
+            pos_bonus = 12.0 if analyzed["bias20d"] <= 8.0 else 5.0
             rs_bonus = min(25.0, max(0.0, analyzed["rs20"] * 1.5))
             align_bonus = 10.0 if analyzed["maAligned"] else 0.0
-            analyzed["finalScore"] = round(c["chipScore"] + vol_bonus + pos_bonus + rs_bonus + align_bonus, 1)
+            final_score = round(c["chipScore"] + vol_bonus + pos_bonus + rs_bonus + align_bonus, 1)
+            if final_score < 35.0:
+                continue
 
+            analyzed["finalScore"] = final_score
             rs_txt = f"・跑贏大盤+{int(round(analyzed['rs20']))}%" if analyzed["rs20"] >= 3 else ""
             analyzed["reason"] = f"{c['chipReason']}・人潮{vr:.1f}倍{rs_txt}"
-            picks.append(analyzed)
-        time.sleep(0.22)
+            strong_picks.append(analyzed)
 
-    picks.sort(key=lambda x: x.get("finalScore", 0), reverse=True)
-    return picks[:8]
+    strong_picks.sort(key=lambda x: x.get("finalScore", 0), reverse=True)
+    strong_picks = strong_picks[:6]
+
+    return stealth_picks + strong_picks
 
 
 def main():
