@@ -1,12 +1,12 @@
 {
   "tradeDate": "2026-12-03",
-  "updatedAt": "2026-12-03 17:48",
+  "updatedAt": "2026-12-03 19:05",
   "usMarket": {
     "level": "bear",
     "isGood": false,
     "badge": "昨晚美國科技股跌比較多・早上先看別急著買",
     "advice": "昨晚美國科技股表現不好，今天早上 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。",
-    "updatedAt": "12/03 17:48",
+    "updatedAt": "12/03 19:05",
     "indices": [
       {
         "symbol": "^SOX",
