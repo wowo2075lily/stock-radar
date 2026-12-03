@@ -2,24 +2,37 @@ name: Daily Stock Update
 
 on:
   schedule:
+    # 台灣時間 08:30 (週二至週六 = UTC 00:30 週二至週六) 更新剛收盤的美股風向
+    - cron: '30 0 * * 2-6'
+    # 台灣時間 16:35 (週一至週五 = UTC 08:35 週一至週五) 盤後大盤＋法人＋強勢挖寶更新
     - cron: '35 8 * * 1-5'
+    # 台灣時間 21:30 (週一至週五 = UTC 13:30 週一至週五) 盤後資料最終定案
     - cron: '30 13 * * 1-5'
   workflow_dispatch:
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run stock analyzer
+
+      - name: Run stock radar update
+        env:
+          UPDATE_MODE: ${{ github.event.schedule == '30 0 * * 2-6' && 'us_only' || 'full' }}
         run: python update_stocks.py
+
       - name: Commit updated data
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git add data.json
-          git diff --staged --quiet || git commit -m "chore: update stock data"
+          git diff --staged --quiet || git commit -m "chore: update stock data and treasure picks"
           git push
