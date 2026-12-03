@@ -53,6 +53,16 @@
       border: 1px solid rgba(251, 191, 36, 0.85);
       box-shadow: 0 0 14px rgba(251, 191, 36, 0.14);
     }
+    .card-limit-up {
+      background: linear-gradient(90deg, rgba(185, 28, 28, 0.88) 0%, rgba(153, 27, 27, 0.82) 100%);
+      border: 1.5px solid #fda4af;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.42);
+    }
+    .card-limit-down {
+      background: linear-gradient(90deg, rgba(4, 120, 87, 0.88) 0%, rgba(6, 95, 70, 0.82) 100%);
+      border: 1.5px solid #6ee7b7;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.38);
+    }
     .dot-red {
       width: 11px;
       height: 11px;
@@ -872,14 +882,88 @@
       renderAll();
     }
 
+    function getLimitStatus(stock) {
+      if (!stock || !(stock.price > 0)) return { isLimitUp: false, isLimitDown: false };
+      const prev = Number(stock.prevClose || 0);
+      if (prev > 0) {
+        // Taiwan Stock Exchange tick-size aware limit calculation (10% cap, floored/ceiled to valid tick)
+        const getTick = (p) => {
+          if (p < 10) return 0.01;
+          if (p < 50) return 0.05;
+          if (p < 100) return 0.1;
+          if (p < 500) return 0.5;
+          if (p < 1000) return 1.0;
+          return 5.0;
+        };
+        const rawUp = prev * 1.10;
+        const tickUp = getTick(rawUp);
+        const limitUpPrice = Math.floor((rawUp + 1e-9) / tickUp) * tickUp;
+
+        const rawDown = prev * 0.90;
+        const tickDown = getTick(rawDown);
+        const limitDownPrice = Math.ceil((rawDown - 1e-9) / tickDown) * tickDown;
+
+        if (stock.price >= limitUpPrice - 1e-4 && stock.changePct >= 9.5) {
+          return { isLimitUp: true, isLimitDown: false };
+        }
+        if (stock.price <= limitDownPrice + 1e-4 && stock.changePct <= -9.5) {
+          return { isLimitUp: false, isLimitDown: true };
+        }
+      }
+      if (stock.changePct >= 9.85) return { isLimitUp: true, isLimitDown: false };
+      if (stock.changePct <= -9.85) return { isLimitUp: false, isLimitDown: true };
+      return { isLimitUp: false, isLimitDown: false };
+    }
+
+    function getVolumeSpikeStatus(stock) {
+      const v = Number(stock.volRatio || 0);
+      const chg = Number(stock.changePct || 0);
+      const ma20 = Number(stock.ma20 || stock.defense || 0);
+      const bias20 = (ma20 > 0 && stock.price > 0) ? ((stock.price - ma20) / ma20) * 100 : 0;
+      const brokenDef = stock.defense > 0 && stock.price > 0 && stock.price < stock.defense;
+
+      if (v >= 1.5) {
+        if (chg <= -1.0 || brokenDef) {
+          return {
+            type: 'dump',
+            tag: '🚨疑爆量倒貨',
+            title: `🚨 爆量下殺疑倒貨（量比 ${v.toFixed(2)}x、跌 ${chg.toFixed(2)}%）`,
+            sub: '成交量放大超過 1.5 倍卻往下殺或跌破底線，有人趁有量在丟貨，嚴禁攤平'
+          };
+        }
+        if (bias20 >= 12 && chg > 0) {
+          return {
+            type: 'overheat',
+            tag: '⚠️爆量過熱勿追',
+            title: `⚠️ 爆量衝高過熱（量比 ${v.toFixed(2)}x、比月線貴 +${bias20.toFixed(1)}%）`,
+            sub: '短線漲幅過大又爆大量，容易高檔換手震盪，有持股可分批先賣、空手勿追'
+          };
+        }
+        if (chg >= 1.0) {
+          return {
+            type: 'surge_buy',
+            tag: '🔥買量高上攻',
+            title: `🔥 買量高資金搶進（量比 ${v.toFixed(2)}x、漲 +${chg.toFixed(2)}%）`,
+            sub: '成交量放大超過 1.5 倍且股價同步走高，市場買盤力道強勁'
+          };
+        }
+      }
+      return { type: 'normal', tag: '', title: '', sub: '' };
+    }
+
     function classifySignals(stock) {
       const tagStr = (stock.tags || []).join(' ');
-      const isWarn = /避開|規則A|便宜陷阱|大戶跑|跌破/.test(tagStr) || (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense);
+      const { isLimitUp, isLimitDown } = getLimitStatus(stock);
+      const volSpike = getVolumeSpikeStatus(stock);
+      const isWarn = isLimitDown
+        || volSpike.type === 'dump'
+        || /避開|規則A|便宜陷阱|大戶跑|跌破|爆量倒貨/.test(tagStr)
+        || (stock.defense > 0 && stock.price > 0 && stock.price < stock.defense);
       const isBuy = !isWarn && /可加碼|回測|買點/.test(tagStr);
-      const isFire = !isWarn && /點火|轉強|突破/.test(tagStr);
+      const isFire = !isWarn && (isLimitUp || volSpike.type === 'surge_buy' || /點火|轉強|突破|買量高/.test(tagStr));
       const note = appState.stockNotes[stock.code];
       const hitTarget = Boolean(note && note.targetPrice > 0 && stock.price >= note.targetPrice);
-      return { isWarn, isBuy, isFire, hitTarget };
+      return { isWarn, isBuy, isFire, hitTarget, isLimitUp, isLimitDown, volSpike };
     }
 
     // ==========================================
@@ -1211,6 +1295,8 @@
       return null;
     }
 
+    const prevScanSnapshot = new Map(); // code -> { price, changePct, volRatio }
+
     function applyQuoteToStock(stock, quote) {
       if (!quote || !quote.price) return;
       stock.price = quote.price;
@@ -1225,12 +1311,30 @@
       if (stock.ma20 !== null) stock.lights[1] = stock.price >= stock.ma20;
       if (stock.ma60 !== null) stock.lights[2] = stock.price >= stock.ma60;
 
+      // Clear dynamic intraday tags before recomputing
+      stock.tags = (stock.tags || []).filter(t =>
+        !t.includes('跌破防守') &&
+        !t.includes('疑爆量倒貨') &&
+        !t.includes('買量高上攻') &&
+        !t.includes('爆量過熱勿追') &&
+        !t.includes('鎖漲停') &&
+        !t.includes('鎖跌停')
+      );
+
       if (stock.defense > 0 && stock.price < stock.defense) {
-        if (!stock.tags.some(t => t.includes('跌破防守'))) {
-          stock.tags.push('⚠️跌破防守線');
-        }
-      } else {
-        stock.tags = stock.tags.filter(t => !t.includes('跌破防守'));
+        stock.tags.push('⚠️跌破防守線');
+      }
+
+      const { isLimitUp, isLimitDown } = getLimitStatus(stock);
+      if (isLimitUp) {
+        stock.tags.unshift('🔴鎖漲停');
+      } else if (isLimitDown) {
+        stock.tags.unshift('🟢鎖跌停');
+      }
+
+      const volSpike = getVolumeSpikeStatus(stock);
+      if (volSpike.tag) {
+        stock.tags.unshift(volSpike.tag);
       }
     }
 
@@ -1289,8 +1393,41 @@
         appState.updatedAt = timeStr;
         appState.modeLabel = isTaiwanTradingHours() ? '盤中即時' : '最新報價';
         updateHeaderDisplay();
+
+        // Detect sudden intraday moves since previous scan
+        const alertNotes = [];
+        const seenAlert = new Set();
+        allStocks.forEach(st => {
+          if (!st.code || seenAlert.has(st.code) || !(st.price > 0)) return;
+          seenAlert.add(st.code);
+          const prev = prevScanSnapshot.get(st.code);
+          const { isLimitUp, isLimitDown } = getLimitStatus(st);
+          const vs = getVolumeSpikeStatus(st);
+          if (isLimitUp) {
+            alertNotes.push(`🔴${st.name}漲停`);
+          } else if (isLimitDown) {
+            alertNotes.push(`🟢${st.name}跌停`);
+          } else if (prev && prev.price > 0) {
+            const stepDiff = st.changePct - prev.changePct;
+            if (stepDiff <= -1.2) {
+              alertNotes.push(`🚨${st.name}急殺 ${stepDiff.toFixed(1)}%`);
+            } else if (stepDiff >= 1.2) {
+              alertNotes.push(`🔥${st.name}急拉 +${stepDiff.toFixed(1)}%`);
+            } else if (vs.type === 'dump' && (!prev.volRatio || prev.volRatio < 1.5)) {
+              alertNotes.push(`🚨${st.name}疑爆量倒貨`);
+            } else if (vs.type === 'surge_buy' && (!prev.volRatio || prev.volRatio < 1.5)) {
+              alertNotes.push(`🔥${st.name}買量衝高`);
+            }
+          }
+          prevScanSnapshot.set(st.code, { price: st.price, changePct: st.changePct, volRatio: st.volRatio });
+        });
+
         const autoTag = appState.autoRefresh ? '（每 30 秒自動刷新中）' : '（開啟網頁已自動同步）';
-        setBanner(`✅ 已更新 ${successCount}/${uniqueCodes.length} 檔最新報價${autoTag}`, 'success');
+        if (alertNotes.length > 0) {
+          setBanner(`⚡ 盤中異動快報：${alertNotes.slice(0, 3).join('、')}${autoTag}`, 'warn');
+        } else {
+          setBanner(`✅ 已更新 ${successCount}/${uniqueCodes.length} 檔最新報價${autoTag}`, 'success');
+        }
       } else {
         setBanner('⚠️ 報價伺服器暫時無回應，請確認手機行動網路或 Wi-Fi 後再試一次。', 'warn');
       }
@@ -1786,8 +1923,33 @@
         }
       }
 
-      // (D) Volume Ratio
-      if (stock.volRatio >= 0.8) {
+      // (D) Volume Ratio & Intraday Spike (疑爆量倒貨 / 買量高上攻)
+      const volSpikeDetail = getVolumeSpikeStatus(stock);
+      if (volSpikeDetail.type === 'dump') {
+        rawItems.push({
+          ok: false,
+          priority: 0,
+          badge: '爆量倒貨',
+          title: volSpikeDetail.title,
+          sub: volSpikeDetail.sub
+        });
+      } else if (volSpikeDetail.type === 'overheat') {
+        rawItems.push({
+          ok: false,
+          priority: 1,
+          badge: '爆量過熱',
+          title: volSpikeDetail.title,
+          sub: volSpikeDetail.sub
+        });
+      } else if (volSpikeDetail.type === 'surge_buy') {
+        rawItems.push({
+          ok: true,
+          priority: 1,
+          badge: '買量衝高',
+          title: volSpikeDetail.title,
+          sub: volSpikeDetail.sub
+        });
+      } else if (stock.volRatio >= 0.8) {
         rawItems.push({
           ok: true,
           priority: 3,
@@ -2500,13 +2662,19 @@
     }
 
     function renderBadgeHTML(tag) {
+      if (/鎖漲停/.test(tag)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-white text-rose-700 shadow-xs">${tag}</span>`;
+      }
+      if (/鎖跌停/.test(tag)) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-white text-emerald-800 shadow-xs">${tag}</span>`;
+      }
       if (/到達預定下車區/.test(tag)) {
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black text-amber-300 border border-amber-400 shadow-xs">${tag}</span>`;
       }
       if (/避開/.test(tag)) {
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/90 text-rose-300 border border-dashed border-rose-500/80">${tag}</span>`;
       }
-      if (/點火|大戶跑|規則A|高檔回落|便宜陷阱|預警|疑似出貨|跌破|乖離|漲太快|短線班/.test(tag)) {
+      if (/點火|買量高|爆量倒貨|爆量過熱|大戶跑|規則A|高檔回落|便宜陷阱|預警|疑似出貨|跌破|乖離|漲太快|短線班/.test(tag)) {
         const displayLabel = /規則A/.test(tag) ? '⚠️高檔回落轉弱' : tag;
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-black text-amber-300 border border-amber-400/85">${displayLabel}</span>`;
       }
@@ -2684,14 +2852,22 @@
       }
 
       listEl.innerHTML = filtered.map(stock => {
-        const { isWarn, isBuy, hitTarget } = classifySignals(stock);
-        const cardClass = hitTarget ? 'card-target' : (isWarn ? 'card-warning' : (isBuy ? 'card-buy' : 'card-default'));
+        const { isWarn, isBuy, hitTarget, isLimitUp, isLimitDown } = classifySignals(stock);
+        const cardClass = isLimitUp
+          ? 'card-limit-up'
+          : (isLimitDown
+            ? 'card-limit-down'
+            : (hitTarget ? 'card-target' : (isWarn ? 'card-warning' : (isBuy ? 'card-buy' : 'card-default'))));
 
         const isUp = stock.changePct > 0.001;
         const isDown = stock.changePct < -0.001;
-        const priceColor = isUp ? 'text-rose-400' : (isDown ? 'text-emerald-400' : 'text-amber-300');
+        const priceColor = (isLimitUp || isLimitDown)
+          ? 'text-white'
+          : (isUp ? 'text-rose-400' : (isDown ? 'text-emerald-400' : 'text-amber-300'));
         const sign = isUp ? '+' : '';
-        const pctStr = `${sign}${stock.changePct.toFixed(2)}%`;
+        const pctStr = isLimitUp
+          ? `漲停 ${sign}${stock.changePct.toFixed(2)}%`
+          : (isLimitDown ? `跌停 ${stock.changePct.toFixed(2)}%` : `${sign}${stock.changePct.toFixed(2)}%`);
         const priceStr = stock.price > 0 ? stock.price.toFixed(2) : '--';
 
         const arrowsIndicatorHTML = stock.lights.map(isGood => renderSignalArrow(isGood, 'md')).join('');
