@@ -58,6 +58,11 @@ def fetch_us_market():
     ]
     indices = []
     map_chg = {}
+    us_trade_date = ""
+    is_live = False
+    now_ts = int(time.time())
+    tw_weekdays = ["一", "二", "三", "四", "五", "六", "日"]
+
     for sym, label in symbols:
         encoded = urllib.parse.quote(sym)
         data = None
@@ -73,6 +78,18 @@ def fetch_us_market():
             continue
         try:
             res = data["chart"]["result"][0]
+            meta = res.get("meta") or {}
+            reg_time = meta.get("regularMarketTime")
+            reg_period = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+            if reg_time and not us_trade_date:
+                gmt_off = int(reg_period.get("gmtoffset", -18000))
+                us_tz = timezone(timedelta(seconds=gmt_off))
+                dt_us = datetime.fromtimestamp(int(reg_time), tz=us_tz)
+                us_trade_date = f"{dt_us.strftime('%m/%d')}({tw_weekdays[dt_us.weekday()]})"
+            if reg_period.get("start") and reg_period.get("end"):
+                if int(reg_period["start"]) <= now_ts < int(reg_period["end"]):
+                    is_live = True
+
             closes = [c for c in res["indicators"]["quote"][0]["close"] if c is not None]
             if len(closes) >= 2:
                 prev_c, last_c = closes[-2], closes[-1]
@@ -85,30 +102,40 @@ def fetch_us_market():
     sox = map_chg.get("^SOX", 0.0)
     nvda = map_chg.get("NVDA", 0.0)
     tsm = map_chg.get("TSM", 0.0)
+    prefix = "目前" if is_live else "昨晚"
+    live_tail = "（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）" if is_live else ""
 
     if sox <= -2.0 or nvda <= -3.0 or tsm <= -2.5:
         level = "bear"
         is_good = False
-        badge = "昨晚美國科技股跌比較多・早上先看別急著買"
-        advice = "昨晚美國科技股表現不好，今天早上 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。"
+        badge = f"{prefix}美國科技股跌比較多・開盤先看別急著買"
+        advice = f"{prefix}美國科技股表現不好，下一個台股早盤 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。{live_tail}"
     elif sox >= 1.5 and (nvda >= 1.0 or tsm >= 1.0):
         level = "bull"
         is_good = True
-        badge = "昨晚美國科技股大漲・早盤順風但別硬追"
-        advice = "昨晚美國科技股與台積電美股都很強，今天早上容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。"
+        badge = f"{prefix}美國科技股大漲・早盤順風但別硬追"
+        advice = f"{prefix}美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。{live_tail}"
     else:
         level = "neutral"
         is_good = True
-        badge = "昨晚美股平平的・今天看台灣股票各自表現"
-        advice = "昨晚美股漲跌不大，今天台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。"
+        badge = f"{prefix}美股平平的・看台灣股票各自表現"
+        advice = f"{prefix}美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。{live_tail}"
 
     now_str = datetime.now(TW_TZ).strftime("%m/%d %H:%M")
+    state_label = (
+        f"美股 {us_trade_date} 盤中交易中（尚未收盤）"
+        if is_live
+        else (f"美股 {us_trade_date} 已收盤" if us_trade_date else "美股已收盤")
+    )
     return {
         "level": level,
         "isGood": is_good,
         "badge": badge,
         "advice": advice,
         "updatedAt": now_str,
+        "usTradeDate": us_trade_date,
+        "marketState": "live" if is_live else "closed",
+        "stateLabel": state_label,
         "indices": indices,
     }
 

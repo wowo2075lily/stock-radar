@@ -146,7 +146,7 @@
     <!-- US Market Wind Indicator -->
     <div id="usMarketBar" class="mb-3 px-3 py-2 rounded-xl bg-slate-900/85 border border-slate-800 text-xs">
       <div class="flex items-center justify-between gap-2 flex-wrap">
-        <span class="text-slate-400 font-medium shrink-0">🇺🇸 昨晚美國科技股天氣</span>
+        <span class="text-slate-400 font-medium shrink-0">🇺🇸 美國科技股天氣</span>
         <div class="flex items-center gap-1.5 flex-wrap">
           <a href="https://www.google.com/finance/quote/SOX:INDEXNASDAQ" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold transition active:scale-95">費半 ↗</a>
           <a href="https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-semibold transition active:scale-95">那斯達克 ↗</a>
@@ -1272,7 +1272,17 @@
                 }).join('')}
               </div>`
             : '';
+          const isLive = u.marketState === 'live';
+          const stateText = u.stateLabel || (u.usTradeDate ? `美股 ${u.usTradeDate} ${isLive ? '盤中交易中（尚未收盤）' : '已收盤'}` : '');
+          const updText = u.updatedAt ? `台灣更新 ${u.updatedAt}` : '';
+          const metaPill = (stateText || updText)
+            ? `<div class="flex items-center gap-1.5 flex-wrap mb-1 text-[10px]">
+                ${stateText ? `<span class="px-1.5 py-0.5 rounded font-semibold border ${isLive ? 'bg-amber-950/80 border-amber-500/60 text-amber-200' : 'bg-slate-800/90 border-slate-700 text-slate-300'}">${isLive ? '🟠 ' : '✅ '}${escapeHTML(stateText)}</span>` : ''}
+                ${updText ? `<span class="text-slate-400 font-mono">${escapeHTML(updText)}</span>` : ''}
+              </div>`
+            : '';
           usContent.innerHTML = `
+            ${metaPill}
             <div class="font-bold flex items-center gap-1 ${isGood ? 'text-rose-200' : 'text-emerald-200'}">
               ${renderSignalArrow(isGood, 'sm')}
               <span>${escapeHTML(u.badge || '')}</span>
