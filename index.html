@@ -1680,9 +1680,136 @@
       }
     }
 
+    let lastUsMarketFetchTs = 0;
+
+    function formatUsTradeDateFromUnix(sec) {
+      if (!sec) return '';
+      try {
+        const dt = new Date(sec * 1000);
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York',
+          month: '2-digit',
+          day: '2-digit',
+          weekday: 'short'
+        }).formatToParts(dt);
+        const mm = parts.find(p => p.type === 'month')?.value || '';
+        const dd = parts.find(p => p.type === 'day')?.value || '';
+        const wdRaw = parts.find(p => p.type === 'weekday')?.value || '';
+        const wdMap = { Mon: '一', Tue: '二', Wed: '三', Thu: '四', Fri: '五', Sat: '六', Sun: '日' };
+        const wd = wdMap[wdRaw] || '';
+        return mm && dd ? `${mm}/${dd}${wd ? `(${wd})` : ''}` : '';
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function refreshLiveUsMarket(force = false) {
+      const nowMs = Date.now();
+      if (!force && (nowMs - lastUsMarketFetchTs) < 20 * 1000) return;
+      lastUsMarketFetchTs = nowMs;
+
+      const specs = [
+        { anue: 'GI:SOX:INDEX', symbol: '^SOX', name: '費城半導體' },
+        { anue: 'USS:NVDA:STOCK', symbol: 'NVDA', name: '輝達' },
+        { anue: 'USS:TSM:STOCK', symbol: 'TSM', name: '台積電美股' },
+        { anue: 'GI:IXIC:INDEX', symbol: '^IXIC', name: '那斯達克' }
+      ];
+      const url = `https://ws.api.cnyes.com/ws/api/v1/quote/quotes/${specs.map(s => s.anue).join(',')}?_t=${nowMs}`;
+      try {
+        const json = await fetchJsonWithTimeout(url, 6000);
+        const rows = Array.isArray(json?.data) ? json.data : [];
+        if (rows.length === 0) return;
+
+        const nowSec = Math.floor(nowMs / 1000);
+        const indices = [];
+        const mapChg = {};
+        let isLive = false;
+        let usTradeDate = '';
+
+        specs.forEach((sp, idx) => {
+          const item = rows.find(r => r && (r['0'] === sp.anue || r['800013'] === sp.anue)) || rows[idx];
+          if (!item) return;
+          const price = Number(item['6'] || 0);
+          const prev = Number(item['21'] || 0);
+          let pct = item['56'] !== undefined && item['56'] !== null && item['56'] !== ''
+            ? Number(item['56'])
+            : (prev > 0 ? ((price - prev) / prev) * 100 : 0);
+          if (!(price > 0) || !Number.isFinite(pct)) return;
+
+          const roundedPct = Number(pct.toFixed(2));
+          indices.push({ symbol: sp.symbol, name: sp.name, close: Number(price.toFixed(2)), changePct: roundedPct });
+          mapChg[sp.symbol] = roundedPct;
+
+          const sessions = item['800003'];
+          const reg = Array.isArray(sessions) && Array.isArray(sessions[0]) ? sessions[0] : null;
+          if (reg && reg.length >= 2) {
+            const st = Number(reg[0] || 0);
+            const ed = Number(reg[1] || 0);
+            if (st > 0 && ed > 0 && nowSec >= st && nowSec < ed) {
+              isLive = true;
+            }
+          }
+          const qTs = Number(item['200007'] || (reg ? reg[0] : 0) || 0);
+          if (qTs > 0 && !usTradeDate) {
+            usTradeDate = formatUsTradeDateFromUnix(qTs);
+          }
+        });
+
+        if (indices.length < 2) return;
+
+        const sox = mapChg['^SOX'] ?? 0;
+        const nvda = mapChg['NVDA'] ?? 0;
+        const tsm = mapChg['TSM'] ?? 0;
+        const prefix = isLive ? '目前' : '昨晚';
+        const liveTail = isLive ? '（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）' : '';
+
+        let level = 'neutral';
+        let isGood = true;
+        let badge = `${prefix}美股平平的・看台灣股票各自表現`;
+        let advice = `${prefix}美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。${liveTail}`;
+
+        if (sox <= -2.0 || nvda <= -3.0 || tsm <= -2.5) {
+          level = 'bear';
+          isGood = false;
+          badge = `${prefix}美國科技股跌比較多・開盤先看別急著買`;
+          advice = `${prefix}美國科技股表現不好，下一個台股早盤 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。${liveTail}`;
+        } else if (sox >= 1.5 && (nvda >= 1.0 || tsm >= 1.0)) {
+          level = 'bull';
+          isGood = true;
+          badge = `${prefix}美國科技股大漲・早盤順風但別硬追`;
+          advice = `${prefix}美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。${liveTail}`;
+        }
+
+        const tw = getTaiwanNowParts();
+        const pad = n => String(n).padStart(2, '0');
+        const updatedAt = `${pad(tw.month)}/${pad(tw.day)} ${pad(tw.hours)}:${pad(tw.minutes)}`;
+        const stateLabel = isLive
+          ? `美股 ${usTradeDate} 盤中交易中（尚未收盤）`
+          : (usTradeDate ? `美股 ${usTradeDate} 已收盤` : '美股已收盤');
+
+        appState.usMarket = {
+          level,
+          isGood,
+          badge,
+          advice,
+          updatedAt,
+          usTradeDate,
+          marketState: isLive ? 'live' : 'closed',
+          stateLabel,
+          indices
+        };
+        renderMarketWeatherBars();
+      } catch (_) {
+        // 若即時連線失敗，保留 data.json 原有的美股資料
+      }
+    }
+
     async function runLiveScan(isManual = false) {
       if (appState.isScanning) return;
       appState.isScanning = true;
+
+      // 打開網頁或手動刷新時，同步即時抓最新美股報價（不阻塞台股掃描）
+      refreshLiveUsMarket(isManual);
 
       const scanBtn = document.getElementById('scanBtn');
       const scanBtnText = document.getElementById('scanBtnText');
