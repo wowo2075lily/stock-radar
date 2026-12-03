@@ -1,36 +1,36 @@
 {
   "tradeDate": "2026-12-03",
-  "updatedAt": "2026-12-03 19:39",
+  "updatedAt": "2026-12-03 23:56",
   "usMarket": {
-    "level": "bear",
-    "isGood": false,
-    "badge": "昨晚美國科技股跌比較多・早上先看別急著買",
-    "advice": "昨晚美國科技股表現不好，今天早上 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。",
-    "updatedAt": "12/03 19:39",
+    "level": "bull",
+    "isGood": true,
+    "badge": "昨晚美國科技股大漲・早盤順風但別硬追",
+    "advice": "昨晚美國科技股與台積電美股都很強，今天早上容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。",
+    "updatedAt": "12/03 23:56",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 9626.8,
-        "changePct": -2.59
+        "close": 9945.37,
+        "changePct": 3.31
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 151.72,
-        "changePct": -3.16
+        "close": 150.52,
+        "changePct": -0.79
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 370.61,
-        "changePct": -2.04
+        "close": 378.0,
+        "changePct": 1.99
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 24689.01,
-        "changePct": -0.45
+        "close": 24719.33,
+        "changePct": 0.12
       }
     ]
   },
@@ -110,17 +110,17 @@
         "down"
       ],
       "foreignToday": -656,
-      "trustToday": -518,
+      "trustToday": -444,
       "dealerToday": 59,
       "foreignAmtWan": -151864.0,
-      "trustAmtWan": -119917.0,
+      "trustAmtWan": -102786.0,
       "foreignStreak": -1,
       "trustStreak": -3,
       "chipDays": [
         {
           "date": "2026-12-03",
           "foreign": -656,
-          "trust": -518,
+          "trust": -444,
           "dealer": 59
         },
         {
