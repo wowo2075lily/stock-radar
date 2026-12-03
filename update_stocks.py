@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import re
 import ssl
 import time
 import urllib.parse
@@ -1042,6 +1043,40 @@ def scan_treasure_picks(chip_summary, exclude_codes, tw_market=None):
     return stealth_picks + strong_picks
 
 
+def fetch_company_profile(code, market="tse"):
+    """
+    從 Yahoo 奇摩股市公司基本資料頁抓取官方「產業類別」與「主要經營業務」，
+    讓挖寶區與自選股每一檔都能直接顯示這家公司在做什麼。
+    """
+    suffixes = ["TWO", "TW"] if market == "otc" else ["TW", "TWO"]
+    for sfx in suffixes:
+        url = f"https://tw.stock.yahoo.com/quote/{code}.{sfx}/profile"
+        try:
+            req = urllib.request.Request(url, headers={
+                "User-Agent": HEADERS["User-Agent"],
+                "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+            })
+            with urllib.request.urlopen(req, timeout=10, context=SSL_CTX) as resp:
+                html = resp.read().decode("utf-8", errors="ignore")
+            m_ind = re.search(r'"sectorName":("(?:\\.|[^"\\])*")', html)
+            m_biz = re.search(r'"business":("(?:\\.|[^"\\])*")', html)
+            industry = json.loads(m_ind.group(1)).strip() if m_ind else ""
+            if industry.startswith("櫃") and len(industry) > 1:
+                industry = industry[1:]
+            biz = json.loads(m_biz.group(1)).strip() if m_biz else ""
+            if biz:
+                parts = [p.strip(" 　;；、,，.") for p in re.split(r"[\r\n]+", biz) if p.strip()]
+                biz = "、".join(parts)
+                biz = re.sub(r"\s+", " ", biz).strip()
+                if len(biz) > 95:
+                    biz = biz[:94].rstrip("、,，;；") + "…"
+            if industry or biz:
+                return {"industry": industry, "companyDesc": biz}
+        except Exception:
+            continue
+    return {"industry": "", "companyDesc": ""}
+
+
 def main():
     mode = os.environ.get("UPDATE_MODE", "full")  # "us_only" or "full"
     existing = {}
@@ -1087,6 +1122,29 @@ def main():
     treasure_picks = scan_treasure_picks(chip_summary, exclude_codes, tw_market=tw_market)
     if not treasure_picks and existing.get("tradeDate") == trade_date and existing.get("treasurePicks"):
         treasure_picks = [p for p in existing["treasurePicks"] if "avgTurnover5dWan" in p]
+
+    # 幫每一檔股票補上「產業別 + 公司主要業務」（優先沿用已快取資料以節省抓取時間）
+    cached_profiles = {}
+    for prev_item in (existing.get("stocks") or []) + (existing.get("treasurePicks") or []):
+        c = prev_item.get("code")
+        if c and (prev_item.get("industry") or prev_item.get("companyDesc")):
+            cached_profiles[c] = {
+                "industry": prev_item.get("industry", ""),
+                "companyDesc": prev_item.get("companyDesc", ""),
+            }
+
+    for item in stocks_out + treasure_picks:
+        c = item.get("code")
+        if c in cached_profiles:
+            prof = cached_profiles[c]
+        else:
+            prof = fetch_company_profile(c, item.get("market", "tse"))
+            cached_profiles[c] = prof
+            time.sleep(0.15)
+        if prof.get("industry"):
+            item["industry"] = prof["industry"]
+        if prof.get("companyDesc"):
+            item["companyDesc"] = prof["companyDesc"]
 
     out = {
         "tradeDate": trade_date,

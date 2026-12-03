@@ -177,7 +177,9 @@
         "position": true,
         "trigger": false,
         "safe": false
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "依客戶之訂單與其提供之產品設計說明，以從事製造與銷售積體電路、以及其他晶圓半導體裝置。提供前述產品之封裝與測試服務、積體電、路之電腦輔助設計技術服務。提供製造光罩及其設計服務。"
     },
     {
       "code": "2454",
@@ -295,7 +297,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "多媒體IC 、電腦週邊IC、高階消費性IC、其他特殊應用IC"
     },
     {
       "code": "3661",
@@ -416,7 +420,9 @@
         "position": false,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "專業特殊應用積體電路(Application Specific IC, ASIC)、系統單晶片(System-on-Chip; SoC)設計及製造生產"
     },
     {
       "code": "2303",
@@ -534,7 +540,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "積體電路、各種半導體相關零組件"
     },
     {
       "code": "4967",
@@ -652,7 +660,9 @@
         "position": false,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "電子零組件製造業、電腦及其週邊設備之買賣業務、一般電子材料,電子產品之買賣業務"
     },
     {
       "code": "6237",
@@ -770,7 +780,9 @@
         "position": false,
         "trigger": false,
         "safe": false
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "積體電路設計與製造"
     },
     {
       "code": "7769",
@@ -888,7 +900,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "半導體",
+      "companyDesc": "IC測試分選機及其相關設備整合性解決方案"
     },
     {
       "code": "2308",
@@ -1007,7 +1021,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "電子零組件",
+      "companyDesc": "電源供應系統、無刷直流風扇、散熱系統、微型化關鍵零組件、電動車電源相關系統、工業自動化、視訊顯示、資訊、網路通訊、消費性電子、可再生能源應用、智慧樓宇管理與控制解決方案等"
     },
     {
       "code": "2421",
@@ -1125,7 +1141,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "電子零組件",
+      "companyDesc": "電子零組件製造業,其他電機及電子機械器材製造業,機械設備製造業、發電,輸電,配電機械製造業,電器及視聽電子產品製造業,國際貿易業、除許可業務外，得經營法令非禁止或限制之業務"
     },
     {
       "code": "4958",
@@ -1244,7 +1262,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "電子零組件",
+      "companyDesc": "PCB"
     },
     {
       "code": "4977",
@@ -1362,7 +1382,9 @@
         "position": false,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "通訊網路",
+      "companyDesc": "設計、研發、生產及銷售光收發模組"
     },
     {
       "code": "1504",
@@ -1480,7 +1502,9 @@
         "position": true,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "電機機械",
+      "companyDesc": "各種電氣,運輸,產業,冷凍空調,電子,事務等及其附件之產銷承裝等、各種通信器材,家庭電氣用具等及其附件之產銷承裝等;餐廳業務經營、有關事業之代理,代辦及委託業務;有關進出口貿易及代理業務之…"
     },
     {
       "code": "2002",
@@ -1598,7 +1622,9 @@
         "position": false,
         "trigger": false,
         "safe": true
-      }
+      },
+      "industry": "鋼鐵",
+      "companyDesc": "鋼品設計製造買賣儲運及其他相關業務(含輕金屬,尖端材料)、鋼廠之籌建、鋼鐵及相關工業之工程顧問管理諮詢"
     },
     {
       "code": "2022",
@@ -1716,7 +1742,9 @@
         "position": false,
         "trigger": false,
         "safe": false
-      }
+      },
+      "industry": "鋼鐵",
+      "companyDesc": "螺絲、球化線材、機械零件"
     },
     {
       "code": "2201",
@@ -1834,7 +1862,9 @@
         "position": false,
         "trigger": false,
         "safe": false
-      }
+      },
+      "industry": "汽車",
+      "companyDesc": "汽車、零件、保修及其他"
     }
   ],
   "treasurePicks": [
@@ -1957,7 +1987,9 @@
         "safe": true
       },
       "finalScore": 135.7,
-      "reason": "外資投信同步偷買(近5日+1.7億)・離月線+3.1%・人潮1.1倍"
+      "reason": "外資投信同步偷買(近5日+1.7億)・離月線+3.1%・人潮1.1倍",
+      "industry": "營建",
+      "companyDesc": "委託營造廠商興建商業大樓、國民住宅及廠辦之出租及出售、室內裝潢業務及建材.機械買賣及進出口貿易業務、委託營造廠興建一般工業用地之廠房倉庫出租等業務"
     },
     {
       "code": "6670",
@@ -2080,7 +2112,9 @@
         "safe": true
       },
       "finalScore": 110.3,
-      "reason": "投信連4買(近5日+1.9億)・離月線+5.7%・人潮1.7倍"
+      "reason": "投信連4買(近5日+1.9億)・離月線+5.7%・人潮1.7倍",
+      "industry": "運動休閒",
+      "companyDesc": "高爾夫球桿頭等各項金屬製品之製造加工裝配買賣業務、高爾夫球具(桿、握把、頭)之裝配及買賣業務"
     },
     {
       "code": "6199",
@@ -2203,7 +2237,9 @@
         "safe": true
       },
       "finalScore": 103.4,
-      "reason": "外資連4買(近5日+2.8億)・離月線+2.7%・人潮0.9倍"
+      "reason": "外資連4買(近5日+2.8億)・離月線+2.7%・人潮0.9倍",
+      "industry": "其他",
+      "companyDesc": "租賃及葬儀服務、電腦週邊設備與電子零件、電子產品買賣"
     },
     {
       "code": "3227",
@@ -2326,7 +2362,9 @@
         "safe": true
       },
       "finalScore": 94.4,
-      "reason": "外資連4買(近5日+1.6億)・離月線+6.0%・人潮0.6倍"
+      "reason": "外資連4買(近5日+1.6億)・離月線+6.0%・人潮0.6倍",
+      "industry": "半導體",
+      "companyDesc": "互補金氧半導體影像感測積體電路之研究、開發、設計、生產及銷售"
     }
   ]
 }

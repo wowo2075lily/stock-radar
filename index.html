@@ -804,6 +804,8 @@
         avoidCount: Number(raw.avoidCount || 0),
         overheated: Boolean(raw.overheated),
         reason: raw.reason || '',
+        industry: raw.industry || '',
+        companyDesc: raw.companyDesc || '',
         lights,
         arrows,
         tags,
@@ -1931,7 +1933,15 @@
 
     function getCompanyProfileInfo(stock) {
       if (COMPANY_PROFILES[stock.code]) return COMPANY_PROFILES[stock.code];
-      const business = inferIndustryFromNameAndCategory(stock.name, stock.category, stock.code);
+      let business = '';
+      if (stock.companyDesc) {
+        const indPrefix = stock.industry ? `【${stock.industry}】` : '';
+        business = `${indPrefix}主要業務：${stock.companyDesc}`;
+      } else if (stock.industry) {
+        business = `【${stock.industry}】${inferIndustryFromNameAndCategory(stock.name, stock.category, stock.code)}`;
+      } else {
+        business = inferIndustryFromNameAndCategory(stock.name, stock.category, stock.code);
+      }
       let trait = '記得買之前先看安全保護線在哪裡，跌破不要硬凹！';
       if (stock.lowLiquidity) {
         trait = '這檔平時買賣的人不多，進去以後想賣可能不好賣，要特別小心。';
@@ -3188,10 +3198,17 @@
           ? 'text-emerald-300 font-semibold'
           : (defState.softBreak ? 'text-amber-300 font-semibold' : 'text-slate-300');
 
+        let gemCompanyInfo = '';
+        if (appState.mainTab === 'gems' && (stock.industry || stock.companyDesc)) {
+          const indTxt = stock.industry ? `${stock.industry}` : '';
+          const bizTxt = stock.companyDesc ? (indTxt ? `・${stock.companyDesc}` : stock.companyDesc) : '';
+          gemCompanyInfo = `<div class="text-[11px] text-sky-300/85 mt-0.5 truncate" title="${escapeHTML(indTxt + bizTxt)}">🏢 ${escapeHTML(indTxt + bizTxt)}</div>`;
+        }
+
         return `
           <article onclick="openStockDetail('${stock.code}')" class="${cardClass} rounded-2xl p-3.5 transition cursor-pointer active:scale-[0.99]">
             <div class="grid grid-cols-12 items-center gap-1">
-              <div class="col-span-6 pr-1">
+              <div class="col-span-6 pr-1 min-w-0">
                 <div class="flex items-baseline gap-1.5 flex-wrap">
                   <span class="text-base font-bold text-white tracking-tight">${escapeHTML(stock.name)}</span>
                   <span class="text-xs text-slate-400 font-mono">${stock.code}</span>
@@ -3200,6 +3217,7 @@
                   </button>
                   ${holding ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-950/90 border border-amber-500/60 text-amber-200 font-semibold">💼我有買</span>` : (note ? `<span class="text-[10px] text-amber-300">📝</span>` : '')}
                 </div>
+                ${gemCompanyInfo}
                 <div class="text-xs mt-1 flex items-center gap-1 ${defTextCls}">
                   <span>${defenseLineText}</span>
                 </div>
