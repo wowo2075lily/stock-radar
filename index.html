@@ -449,6 +449,12 @@
     const STORAGE_GEMS_CACHE = 'stock_radar_gems_cache_v6';
     const STORAGE_NOTES = 'stock_radar_notes_v1';
     const STORAGE_TRAILING_DEFENSE = 'stock_radar_trailing_def_v1';
+    const STORAGE_FEE_DISCOUNT = 'stock_radar_fee_discount_v1';
+
+    function loadFeeDiscount() {
+      const v = parseFloat(localStorage.getItem(STORAGE_FEE_DISCOUNT) || '0.6');
+      return (Number.isFinite(v) && v >= 0 && v <= 1) ? v : 0.6;
+    }
 
     function loadJsonObject(key) {
       try {
@@ -483,6 +489,7 @@
       undoToastTimer: null,
       stockNotes: loadJsonObject(STORAGE_NOTES),
       trailingDefenses: loadJsonObject(STORAGE_TRAILING_DEFENSE), // 持股只上不下保護線 { [code]: number }
+      feeDiscount: loadFeeDiscount(), // 券商手續費折扣（預設 6 折 = 0.6）
       vaultHits: [],
       activeDetailCode: null,
       tipCheckedStock: null,
@@ -919,6 +926,7 @@
         STORAGE_GEMS_CACHE,
         STORAGE_NOTES,
         STORAGE_TRAILING_DEFENSE,
+        STORAGE_FEE_DISCOUNT,
         'stock_radar_gems_cache_v5',
         'stock_radar_gems_cache_v4',
         'stock_radar_gems_cache_v3',
@@ -2056,6 +2064,45 @@
       openStockDetail(appState.activeDetailCode, true);
     }
 
+    function calcHoldingPnl(code, costPrice, shares, curPrice) {
+      const discount = appState.feeDiscount ?? 0.6;
+      const isEtf = /^00/.test(String(code || ''));
+      const taxRate = isEtf ? 0.001 : 0.003;
+      const effFeeRate = 0.001425 * discount;
+
+      if (shares > 0) {
+        const buyVal = costPrice * shares;
+        const sellVal = curPrice * shares;
+        const minFee = shares < 1000 ? 1 : 20;
+        const buyFee = discount > 0 ? Math.max(minFee, Math.floor(buyVal * effFeeRate)) : 0;
+        const sellFee = discount > 0 ? Math.max(minFee, Math.floor(sellVal * effFeeRate)) : 0;
+        const sellTax = Math.floor(sellVal * taxRate);
+        const totalFees = buyFee + sellFee + sellTax;
+        const grossPnl = Math.round(sellVal - buyVal);
+        const netPnl = Math.round(sellVal - buyVal - totalFees);
+        const totalCost = buyVal + buyFee;
+        const netPct = totalCost > 0 ? (netPnl / totalCost) * 100 : 0;
+        return { buyFee, sellFee, sellTax, totalFees, grossPnl, netPnl, netPct, taxRate, effFeeRate, discount, isEtf };
+      }
+
+      // 僅填買進價、未填股數時：用每股估算扣稅費後的報酬率
+      const buyCostPer = costPrice * (1 + effFeeRate);
+      const sellNetPer = curPrice * (1 - effFeeRate - taxRate);
+      const netPct = buyCostPer > 0 ? ((sellNetPer - buyCostPer) / buyCostPer) * 100 : 0;
+      return { buyFee: 0, sellFee: 0, sellTax: 0, totalFees: 0, grossPnl: 0, netPnl: 0, netPct, taxRate, effFeeRate, discount, isEtf };
+    }
+
+    function setFeeDiscount(val) {
+      const parsed = parseFloat(val);
+      if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) return;
+      appState.feeDiscount = parsed;
+      localStorage.setItem(STORAGE_FEE_DISCOUNT, String(parsed));
+      renderAll();
+      if (appState.activeDetailCode && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
+        openStockDetail(appState.activeDetailCode, true);
+      }
+    }
+
     function saveStockNote(code) {
       const tipster = (document.getElementById('noteTipsterInput')?.value || '').trim();
       const costRaw = parseFloat(document.getElementById('noteCostInput')?.value || '');
@@ -2494,18 +2541,23 @@
 
       const profile = getCompanyProfileInfo(stock);
 
-      // 持股帳面損益
+      // 持股帳面損益（自動試算買賣手續費＋證交稅，貼近券商 App）
       let pnlSummaryHTML = '';
       if (note.costPrice > 0 && stock.price > 0) {
-        const pnlPct = ((stock.price - note.costPrice) / note.costPrice) * 100;
-        const pnlDiff = stock.price - note.costPrice;
-        const isProfit = pnlPct >= 0;
+        const pnl = calcHoldingPnl(stock.code, note.costPrice, note.shares, stock.price);
+        const isProfit = pnl.netPct >= 0;
         const pnlColor = isProfit ? 'text-rose-300' : 'text-emerald-300';
         const sharesTxt = note.shares > 0 ? `・有 ${note.shares} 股` : '';
-        pnlSummaryHTML += `<div class="text-[11px] mt-1 flex items-center gap-1 flex-wrap">${renderSignalArrow(isProfit, 'xs')} 買進價 <b>${note.costPrice.toFixed(2)}</b> 元${sharesTxt} → <span class="font-bold ${pnlColor}">${isProfit ? '+' : ''}${pnlPct.toFixed(2)}%</span></div>`;
+        const taxLabel = pnl.isEtf ? '0.1% ETF稅' : '0.3%';
+        const discLabel = pnl.discount >= 1 ? '原價' : `${Number((pnl.discount * 10).toFixed(1))}折`;
+        pnlSummaryHTML += `<div class="text-[11px] mt-1 flex items-center gap-1 flex-wrap">${renderSignalArrow(isProfit, 'xs')} 買進價 <b>${note.costPrice.toFixed(2)}</b> 元${sharesTxt} → 預估實領 <span class="font-bold ${pnlColor}">${isProfit ? '+' : ''}${pnl.netPct.toFixed(2)}%</span></div>`;
         if (note.shares > 0) {
-          const totalPnl = Math.round(pnlDiff * note.shares);
-          pnlSummaryHTML += `<div class="text-xs mt-1 font-bold ${pnlColor}">目前大約${totalPnl >= 0 ? '賺' : '虧'} ${totalPnl >= 0 ? '+' : ''}${totalPnl.toLocaleString()} 元（未扣手續費）</div>`;
+          const netIsPos = pnl.netPnl >= 0;
+          const netColor = netIsPos ? 'text-rose-300' : 'text-emerald-300';
+          pnlSummaryHTML += `<div class="text-xs mt-1 font-bold ${netColor}">預估實領${netIsPos ? '淨賺' : '淨虧'} ${netIsPos ? '+' : ''}${pnl.netPnl.toLocaleString()} 元（已扣稅費 ${pnl.totalFees.toLocaleString()} 元）</div>`;
+          pnlSummaryHTML += `<div class="text-[10px] mt-1 text-slate-400 leading-relaxed">🧾 純價差 ${pnl.grossPnl >= 0 ? '+' : ''}${pnl.grossPnl.toLocaleString()} 元｜買手續費(${discLabel}) -${pnl.buyFee}｜賣手續費 -${pnl.sellFee}｜證交稅(${taxLabel}) -${pnl.sellTax}</div>`;
+        } else {
+          pnlSummaryHTML += `<div class="text-[10px] mt-0.5 text-slate-400">🧾 已預估扣除買賣手續費(${discLabel} ${(pnl.effFeeRate * 100).toFixed(4)}%)＋賣出證交稅(${taxLabel})</div>`;
         }
       } else if (note.shares > 0) {
         pnlSummaryHTML += `<div class="text-[11px] mt-1 text-slate-300">💼 目前有 ${note.shares} 股（補填買進價就會幫你算賺多少錢）</div>`;
@@ -2637,9 +2689,24 @@
             <input id="noteTipsterInput" type="text" value="${escapeHTML(note.tipster)}" placeholder="備忘（例如：朋友介紹，目標先看 150 元）" class="w-full px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
             <div class="grid grid-cols-12 gap-1.5">
               <input id="noteCostInput" type="number" step="0.01" inputmode="decimal" value="${note.costPrice > 0 ? note.costPrice : ''}" placeholder="買進價" class="col-span-4 px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-              <input id="noteSharesInput" type="number" step="1" inputmode="numeric" value="${note.shares > 0 ? note.shares : ''}" placeholder="股數" class="col-span-3 px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <input id="noteSharesInput" type="number" step="1" inputmode="numeric" value="${note.shares > 0 ? note.shares : ''}" placeholder="股數(零股)" class="col-span-3 px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
               <input id="noteTargetInput" type="number" step="0.01" inputmode="decimal" value="${note.targetPrice > 0 ? note.targetPrice : ''}" placeholder="目標價" class="col-span-3 px-2 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
               <button onclick="saveStockNote('${stock.code}')" class="col-span-2 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold active:scale-95">存</button>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1 text-[10px] text-slate-400">
+              <span>券商手續費折扣（公定 0.1425%・證交稅 0.3%）：</span>
+              <select onchange="setFeeDiscount(this.value)" class="px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 text-[10px] focus:outline-none focus:border-amber-400">
+                ${[
+                  [1.0, '原價無折 (0.1425%)'],
+                  [0.65, '6.5折 (0.0926%)'],
+                  [0.6, '6折 (0.0855%・常見)'],
+                  [0.5, '5折 (0.0713%)'],
+                  [0.38, '3.8折 (0.0542%)'],
+                  [0.3, '3折 (0.0428%)'],
+                  [0.28, '2.8折 (0.0399%)'],
+                  [0.2, '2折 (0.0285%)']
+                ].map(([v, label]) => `<option value="${v}" ${Math.abs((appState.feeDiscount ?? 0.6) - v) < 0.005 ? 'selected' : ''}>${label}</option>`).join('')}
+              </select>
             </div>
           </div>
         </div>
@@ -3485,14 +3552,15 @@
 
         let noteSubInfo = '';
         if (note && note.costPrice > 0 && stock.price > 0) {
-          const pnlPct = ((stock.price - note.costPrice) / note.costPrice) * 100;
-          const isProfit = pnlPct >= 0;
+          const pnl = calcHoldingPnl(stock.code, note.costPrice, note.shares, stock.price);
+          const isProfit = pnl.netPct >= 0;
           const pnlColor = isProfit ? 'text-rose-300' : 'text-emerald-300';
           if (note.shares > 0) {
-            const totalPnl = Math.round((stock.price - note.costPrice) * note.shares);
-            noteSubInfo = `<div class="text-[11px] text-slate-300 mt-0.5">💼 ${note.shares}股・買 ${note.costPrice.toFixed(2)} (<span class="${pnlColor} font-semibold">${totalPnl >= 0 ? '+' : ''}${totalPnl.toLocaleString()}元 / ${isProfit ? '+' : ''}${pnlPct.toFixed(1)}%</span>)</div>`;
+            const netIsPos = pnl.netPnl >= 0;
+            const netColor = netIsPos ? 'text-rose-300' : 'text-emerald-300';
+            noteSubInfo = `<div class="text-[11px] text-slate-300 mt-0.5">💼 ${note.shares}股・買 ${note.costPrice.toFixed(2)} (實領 <span class="${netColor} font-semibold">${netIsPos ? '+' : ''}${pnl.netPnl.toLocaleString()}元 / ${isProfit ? '+' : ''}${pnl.netPct.toFixed(1)}%</span>)</div>`;
           } else {
-            noteSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">💰 買進價 ${note.costPrice.toFixed(2)} (<span class="${pnlColor}">${isProfit ? '+' : ''}${pnlPct.toFixed(1)}%</span>)</div>`;
+            noteSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">💰 買進價 ${note.costPrice.toFixed(2)} (實領 <span class="${pnlColor}">${isProfit ? '+' : ''}${pnl.netPct.toFixed(1)}%</span>)</div>`;
           }
         } else if (note && note.shares > 0) {
           noteSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">💼 有買 ${note.shares} 股</div>`;
