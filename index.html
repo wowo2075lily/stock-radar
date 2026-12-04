@@ -250,6 +250,24 @@
     <main id="stockList" class="space-y-2.5">
       <!-- Cards rendered here -->
     </main>
+
+    <!-- Recently Removed Observe Recovery Drawer (Shown only in Observe tab when trash has items) -->
+    <section id="observeTrashSection" class="hidden mt-4 rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-xs">
+      <button onclick="toggleObserveTrashDrawer()" class="w-full flex items-center justify-between text-slate-300 font-semibold">
+        <span id="observeTrashTitle">↩️ 最近移出紀錄（可復原）</span>
+        <span id="observeTrashArrow" class="text-slate-400">▾</span>
+      </button>
+      <div id="observeTrashList" class="hidden mt-2.5 space-y-1.5"></div>
+    </section>
+  </div>
+
+  <!-- Floating Undo Toast -->
+  <div id="undoToast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden w-[calc(100%-1.5rem)] max-w-md px-3.5 py-2.5 rounded-xl bg-slate-800/95 border border-sky-500/70 shadow-2xl flex items-center justify-between gap-2 text-xs text-slate-100">
+    <span id="undoToastText" class="truncate">已移出觀察</span>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="undoToastBtn" onclick="undoLastObserveRemove()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold active:scale-95">↩️ 立刻復原</button>
+      <button onclick="hideUndoToast()" class="text-slate-400 hover:text-white px-1">✕</button>
+    </div>
   </div>
 
   <!-- Individual Stock Deep Analysis Modal -->
@@ -425,6 +443,7 @@
     // 1. State & Storage Keys (Existing Keys Preserved 100%)
     // ==========================================
     const STORAGE_OBSERVE = 'stock_radar_observe_v6';
+    const STORAGE_OBSERVE_TRASH = 'stock_radar_observe_trash_v1';
     const STORAGE_PERSONAL = 'stock_radar_personal_v6';
     const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v6';
     const STORAGE_GEMS_CACHE = 'stock_radar_gems_cache_v6';
@@ -440,6 +459,15 @@
       }
     }
 
+    function loadJsonArray(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
     let appState = {
       dataDate: '--',
       updatedAt: '--',
@@ -450,6 +478,9 @@
       gemsList: [],
       personalStocks: [],
       observeList: [],
+      observeTrash: loadJsonArray(STORAGE_OBSERVE_TRASH),
+      observeTrashOpen: false,
+      undoToastTimer: null,
       stockNotes: loadJsonObject(STORAGE_NOTES),
       trailingDefenses: loadJsonObject(STORAGE_TRAILING_DEFENSE), // 持股只上不下保護線 { [code]: number }
       vaultHits: [],
@@ -884,6 +915,7 @@
 
     function deepScanLocalStorage() {
       const ignoredTopKeys = new Set([
+        STORAGE_OBSERVE_TRASH,
         STORAGE_GEMS_CACHE,
         STORAGE_NOTES,
         STORAGE_TRAILING_DEFENSE,
@@ -2021,6 +2053,7 @@
       if (!appState.activeDetailCode) return;
       toggleObserve(appState.activeDetailCode);
       updateDetailObserveButton(appState.activeDetailCode);
+      openStockDetail(appState.activeDetailCode, true);
     }
 
     function saveStockNote(code) {
@@ -2484,7 +2517,31 @@
           : `<div class="text-[11px] mt-1 text-slate-300">🎯 目標下車價 <b>${note.targetPrice.toFixed(2)}</b> 元（還差 <span class="text-amber-300 font-semibold">+${toTargetPct.toFixed(1)}%</span>）</div>`;
       }
 
+      const obsEntry = appState.observeList.find(o => o.code === stock.code) || (stock.lockedPrice > 0 ? stock : null);
+      let observeLockedHTML = '';
+      if (obsEntry && obsEntry.lockedPrice > 0) {
+        const refPrice = Number(obsEntry.lockedPrice);
+        const curPrice = stock.price > 0 ? stock.price : refPrice;
+        const diffVal = curPrice - refPrice;
+        const diffPct = refPrice > 0 ? (diffVal / refPrice) * 100 : 0;
+        const diffGood = diffPct >= 0;
+        const diffColor = diffGood ? 'text-rose-300' : 'text-emerald-300';
+        const dateLabel = obsEntry.lockedDate ? `${obsEntry.lockedDate.slice(5)} ` : '';
+        observeLockedHTML = `
+          <div class="px-3 py-2 rounded-xl bg-sky-950/60 border border-sky-500/50 flex items-center justify-between gap-2 text-xs">
+            <div class="text-sky-100">
+              🔒 <span class="font-semibold">${dateLabel}加入觀察當時</span> <span class="font-mono font-bold text-white">${refPrice.toFixed(2)} 元</span>
+            </div>
+            <div class="inline-flex items-center gap-0.5 font-mono font-bold ${diffColor} shrink-0">
+              ${renderSignalArrow(diffGood, 'xs')}
+              <span>${diffGood ? '+' : ''}${diffPct.toFixed(1)}% (${diffGood ? '+' : ''}${diffVal.toFixed(2)})</span>
+            </div>
+          </div>
+        `;
+      }
+
       return `
+        ${observeLockedHTML}
         <!-- 1. 一句話白話結論 -->
         <div class="p-3.5 rounded-xl border ${actionBoxClass}">
           <div class="text-[11px] font-semibold opacity-80 mb-0.5">💡 一句話告訴你現在怎麼做</div>
@@ -2978,10 +3035,128 @@
       renderAll();
     }
 
+    function saveObserveTrash() {
+      localStorage.setItem(STORAGE_OBSERVE_TRASH, JSON.stringify(appState.observeTrash.slice(0, 15)));
+    }
+
+    function showUndoToast(item) {
+      const toast = document.getElementById('undoToast');
+      const txt = document.getElementById('undoToastText');
+      if (!toast || !txt) return;
+      const dateStr = item.lockedDate ? `${item.lockedDate.slice(5)} ` : '';
+      const priceStr = item.lockedPrice > 0 ? `（${dateStr}當時 ${Number(item.lockedPrice).toFixed(2)}）` : '';
+      txt.textContent = `已移出 ${item.name} (${item.code})${priceStr}`;
+      toast.classList.remove('hidden');
+      if (appState.undoToastTimer) clearTimeout(appState.undoToastTimer);
+      appState.undoToastTimer = setTimeout(() => {
+        hideUndoToast();
+      }, 8000);
+    }
+
+    function hideUndoToast() {
+      const toast = document.getElementById('undoToast');
+      if (toast) toast.classList.add('hidden');
+      if (appState.undoToastTimer) {
+        clearTimeout(appState.undoToastTimer);
+        appState.undoToastTimer = null;
+      }
+    }
+
+    function restoreFromObserveTrash(code) {
+      const idx = appState.observeTrash.findIndex(t => t.code === code);
+      if (idx < 0) return;
+      const [restored] = appState.observeTrash.splice(idx, 1);
+      saveObserveTrash();
+      if (!appState.observeList.some(o => o.code === restored.code)) {
+        const poolMatch = findStockByCodeInPool(restored.code);
+        const merged = poolMatch
+          ? { ...JSON.parse(JSON.stringify(poolMatch)), lockedPrice: restored.lockedPrice || poolMatch.price, lockedDate: restored.lockedDate || '' }
+          : restored;
+        appState.observeList.unshift(merged);
+        localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+      }
+      hideUndoToast();
+      renderVaultRecoveredList();
+      renderAll();
+      if (appState.activeDetailCode === code && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
+        updateDetailObserveButton(code);
+        openStockDetail(code, true);
+      }
+    }
+
+    function undoLastObserveRemove() {
+      if (appState.observeTrash.length === 0) return;
+      restoreFromObserveTrash(appState.observeTrash[0].code);
+    }
+
+    function clearObserveTrash() {
+      if (!confirm('確定要清空「最近移出紀錄」嗎？清空後將無法從這裡一鍵復原喔。')) return;
+      appState.observeTrash = [];
+      appState.observeTrashOpen = false;
+      saveObserveTrash();
+      renderObserveTrashSection();
+    }
+
+    function toggleObserveTrashDrawer() {
+      appState.observeTrashOpen = !appState.observeTrashOpen;
+      renderObserveTrashSection();
+    }
+
+    function renderObserveTrashSection() {
+      const sec = document.getElementById('observeTrashSection');
+      const title = document.getElementById('observeTrashTitle');
+      const arrow = document.getElementById('observeTrashArrow');
+      const list = document.getElementById('observeTrashList');
+      if (!sec || !title || !arrow || !list) return;
+
+      const availableTrash = appState.observeTrash.filter(t => !appState.observeList.some(o => o.code === t.code));
+      if (appState.mainTab !== 'observe' || availableTrash.length === 0) {
+        sec.classList.add('hidden');
+        return;
+      }
+
+      sec.classList.remove('hidden');
+      title.textContent = `↩️ 最近移出紀錄（${availableTrash.length} 檔可一鍵復原）`;
+      arrow.textContent = appState.observeTrashOpen ? '▴' : '▾';
+      list.classList.toggle('hidden', !appState.observeTrashOpen);
+
+      if (appState.observeTrashOpen) {
+        list.innerHTML = availableTrash.map(item => {
+          const dateLabel = item.lockedDate ? `${item.lockedDate.slice(5)} ` : '';
+          const priceLabel = item.lockedPrice > 0 ? `🔒 ${dateLabel}當時 ${Number(item.lockedPrice).toFixed(2)} 元` : '無紀錄價';
+          return `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-950/90 border border-slate-800">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-200 truncate">${escapeHTML(item.name || item.code)} <span class="text-slate-400 font-mono text-[11px]">${escapeHTML(item.code)}</span></div>
+                <div class="text-[11px] text-sky-300/80 mt-0.5">${priceLabel}</div>
+              </div>
+              <button onclick="restoreFromObserveTrash('${item.code}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold shrink-0 active:scale-95">↩️ 復原</button>
+            </div>
+          `;
+        }).join('') + `
+          <div class="text-right pt-1">
+            <button onclick="clearObserveTrash()" class="text-[11px] text-slate-500 hover:text-slate-300 underline">清空移出紀錄</button>
+          </div>
+        `;
+      }
+    }
+
     function toggleObserve(code) {
       const existsIdx = appState.observeList.findIndex(o => o.code === code);
       if (existsIdx >= 0) {
-        appState.observeList.splice(existsIdx, 1);
+        const target = appState.observeList[existsIdx];
+        const dateTxt = target.lockedDate ? `${target.lockedDate.slice(5)} ` : '';
+        const priceTxt = target.lockedPrice > 0 ? `\n（原紀錄：${dateTxt}當時 ${Number(target.lockedPrice).toFixed(2)} 元）` : '';
+        if (!confirm(`確定要把「${target.name || target.code} (${target.code})」移出「👀 先觀察」嗎？${priceTxt}\n\n移出後仍可在「先觀察」下方一鍵復原。`)) {
+          return;
+        }
+        const [removed] = appState.observeList.splice(existsIdx, 1);
+        appState.observeTrash = [
+          removed,
+          ...appState.observeTrash.filter(t => t.code !== removed.code)
+        ].slice(0, 15);
+        saveObserveTrash();
+        showUndoToast(removed);
       } else {
         const sourceStock = [
           ...appState.baseWatchlist,
@@ -2998,6 +3173,8 @@
           lockedPrice: sourceStock.price,
           lockedDate: today
         });
+        appState.observeTrash = appState.observeTrash.filter(t => t.code !== code);
+        saveObserveTrash();
       }
       localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
       renderVaultRecoveredList();
@@ -3252,6 +3429,7 @@
           emptyHint = '還沒放股票到「先觀察」；點卡片上的 👀 就能先記起來觀察！';
         }
         listEl.innerHTML = `<div class="p-8 rounded-2xl bg-slate-900/60 border border-slate-800 text-center text-xs text-slate-400 leading-relaxed">${emptyHint}</div>`;
+        renderObserveTrashSection();
         return;
       }
 
@@ -3302,7 +3480,7 @@
           const diffGood = diffPct >= 0;
           const diffColor = diffGood ? 'text-rose-300' : 'text-emerald-300';
           const dateLabel = stock.lockedDate ? `${stock.lockedDate.slice(5)} ` : '';
-          observeSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-0.5">🔒 ${dateLabel}當時 ${stock.lockedPrice.toFixed(2)} (${renderSignalArrow(diffGood, 'xs')}<span class="${diffColor}">${diffGood ? '+' : ''}${diffPct.toFixed(1)}%</span>)</div>`;
+          observeSubInfo = `<div class="text-[11px] text-sky-200/95 font-medium mt-0.5 flex items-center gap-0.5">🔒 ${dateLabel}當時 ${stock.lockedPrice.toFixed(2)} (${renderSignalArrow(diffGood, 'xs')}<span class="${diffColor} font-bold">${diffGood ? '+' : ''}${diffPct.toFixed(1)}%</span>)</div>`;
         }
 
         let noteSubInfo = '';
@@ -3342,6 +3520,15 @@
           gemCompanyInfo = `<div class="text-[11px] text-sky-300/85 mt-0.5 truncate" title="${escapeHTML(indTxt + bizTxt)}">🏢 ${escapeHTML(indTxt + bizTxt)}</div>`;
         }
 
+        const observeBtnLabel = isObserved
+          ? (appState.mainTab === 'observe' ? '✕ 移出' : '👀觀察中')
+          : '👀';
+        const observeBtnCls = isObserved
+          ? (appState.mainTab === 'observe'
+            ? 'bg-slate-800/90 border border-slate-700 text-slate-400 hover:text-rose-300 hover:border-rose-500/50'
+            : 'bg-sky-900/80 text-sky-300')
+          : 'text-slate-500 hover:text-slate-300';
+
         return `
           <article onclick="openStockDetail('${stock.code}')" class="${cardClass} rounded-2xl p-3.5 transition cursor-pointer active:scale-[0.99]">
             <div class="grid grid-cols-12 items-center gap-1">
@@ -3349,8 +3536,8 @@
                 <div class="flex items-baseline gap-1.5 flex-wrap">
                   <span class="text-base font-bold text-white tracking-tight">${escapeHTML(stock.name)}</span>
                   <span class="text-xs text-slate-400 font-mono">${stock.code}</span>
-                  <button onclick="event.stopPropagation(); toggleObserve('${stock.code}')" title="${isObserved ? '移出先觀察' : '放進先觀察'}" class="ml-0.5 text-xs px-1.5 py-0.5 rounded ${isObserved ? 'bg-sky-900/80 text-sky-300' : 'text-slate-500 hover:text-slate-300'}">
-                    ${isObserved ? '👀觀察中' : '👀'}
+                  <button onclick="event.stopPropagation(); toggleObserve('${stock.code}')" title="${isObserved ? '移出先觀察' : '放進先觀察'}" class="ml-0.5 text-xs px-1.5 py-0.5 rounded ${observeBtnCls}">
+                    ${observeBtnLabel}
                   </button>
                   ${holding ? `<span class="text-[10px] px-1.5 py-0.2 rounded bg-amber-950/90 border border-amber-500/60 text-amber-200 font-semibold">💼我有買</span>` : (note ? `<span class="text-[10px] text-amber-300">📝</span>` : '')}
                 </div>
@@ -3379,6 +3566,7 @@
           </article>
         `;
       }).join('');
+      renderObserveTrashSection();
     }
 
     function renderVaultRecoveredList() {
