@@ -1,39 +1,39 @@
 {
   "tradeDate": "2026-12-03",
-  "updatedAt": "2026-12-04 00:22",
+  "updatedAt": "2026-12-04 10:49",
   "usMarket": {
     "level": "bull",
     "isGood": true,
-    "badge": "目前美國科技股大漲・早盤順風但別硬追",
-    "advice": "目前美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）",
-    "updatedAt": "12/04 00:22",
+    "badge": "昨晚美國科技股大漲・早盤順風但別硬追",
+    "advice": "昨晚美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。",
+    "updatedAt": "12/04 10:49",
     "usTradeDate": "12/03(四)",
-    "marketState": "live",
-    "stateLabel": "美股 12/03(四) 盤中交易中（尚未收盤）",
+    "marketState": "closed",
+    "stateLabel": "美股 12/03(四) 已收盤",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 10016.78,
-        "changePct": 4.05
+        "close": 10002.29,
+        "changePct": 3.9
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 149.8,
-        "changePct": -1.26
+        "close": 150.57,
+        "changePct": -0.76
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 378.78,
-        "changePct": 2.2
+        "close": 376.05,
+        "changePct": 1.47
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 24795.62,
-        "changePct": 0.43
+        "close": 24773.02,
+        "changePct": 0.34
       }
     ]
   },
