@@ -81,11 +81,15 @@ def fetch_us_market_reasons(is_live=False):
     target = None
     for page in (1, 2, 3):
         url = f"https://api.cnyes.com/media/api/v1/newslist/category/us_stock?limit=30&page={page}"
-        try:
-            data = fetch_json(url, timeout=12)
-            page_items = (data.get("items") or {}).get("data") or []
-        except Exception:
-            break
+        page_items = []
+        for attempt in range(2):
+            try:
+                data = fetch_json(url, timeout=15)
+                page_items = (data.get("items") or {}).get("data") or []
+                break
+            except Exception:
+                if attempt == 0:
+                    time.sleep(1.0)
         if not page_items:
             break
         items.extend(page_items)
@@ -1260,6 +1264,12 @@ def main():
             existing = {}
 
     us_market = fetch_us_market()
+    prev_us = existing.get("usMarket") or {}
+    if not us_market.get("reasons") and prev_us.get("reasons"):
+        us_market["reasons"] = prev_us["reasons"]
+        us_market["newsTitle"] = prev_us.get("newsTitle", "")
+        us_market["newsUrl"] = prev_us.get("newsUrl", "")
+        us_market["newsTime"] = prev_us.get("newsTime", "")
     now_tw = datetime.now(TW_TZ)
 
     if mode == "us_only" and existing.get("stocks"):
