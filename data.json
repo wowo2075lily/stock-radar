@@ -1,12 +1,12 @@
 {
   "tradeDate": "2026-12-04",
-  "updatedAt": "2026-12-05 09:56",
+  "updatedAt": "2026-12-05 19:14",
   "usMarket": {
     "level": "bear",
     "isGood": false,
     "badge": "昨晚美國科技股跌比較多・開盤先看別急著買",
     "advice": "昨晚美國科技股表現不好，下一個台股早盤 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。",
-    "updatedAt": "12/05 09:56",
+    "updatedAt": "12/05 19:13",
     "usTradeDate": "12/04(五)",
     "marketState": "closed",
     "stateLabel": "美股 12/04(五) 已收盤",
@@ -20,14 +20,14 @@
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 150.57,
-        "changePct": -0.76
+        "close": 138.81,
+        "changePct": -7.81
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 376.05,
-        "changePct": 1.47
+        "close": 358.41,
+        "changePct": -4.69
       },
       {
         "symbol": "^IXIC",
@@ -35,7 +35,11 @@
         "close": 24186.78,
         "changePct": -2.37
       }
-    ]
+    ],
+    "reasons": [],
+    "newsTitle": "",
+    "newsUrl": "",
+    "newsTime": ""
   },
   "twMarket": {
     "level": "bull",

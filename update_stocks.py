@@ -1,3 +1,4 @@
+import html
 import json
 import math
 import os
@@ -46,6 +47,145 @@ def calc_ema(values, period):
     for v in values[1:]:
         emas.append(v * k + emas[-1] * (1 - k))
     return emas
+
+
+def _clean_cn_news_line(text, max_len=78):
+    """清理新聞開頭署名字樣與多餘空白，並於句號／分號處漂亮截斷"""
+    s = html.unescape(text or "")
+    s = re.sub(r"\s+", " ", s).strip()
+    # 移除常見報導前綴（如「2026年12月05日（優分析／產業數據中心報導）⸺」、「鉅亨網編譯...」）
+    s = re.sub(r"^\d{4}年\d{1,2}月\d{1,2}日[^⸺—–\-:：]*[⸺—–\-]\s*", "", s)
+    s = re.sub(r"^[（(][^）)]{2,25}報導[）)]\s*[⸺—–\-]?\s*", "", s)
+    s = re.sub(r"^鉅亨網[^，,。\s]{0,16}\s*", "", s)
+    s = s.strip(" 　・•-*")
+    if len(s) <= max_len:
+        return s
+    # 盡量在句號或分號截斷，保留完整語意
+    for sep in ("。", "；"):
+        idx = s.rfind(sep, 24, max_len + 4)
+        if idx != -1:
+            return s[:idx] + "。"
+    return s[: max_len - 1].rstrip("，,、；;：:") + "…"
+
+
+def fetch_us_market_reasons(is_live=False):
+    """
+    從鉅亨網美股新聞 API 自動抓取最新一篇「美股收盤／美股盤後（盤中則優先含盤中）」報導，
+    整理出 2~5 行精簡的每日美股漲跌原因總結。
+    """
+    close_primary = ("美股盤後", "美股收盤")
+    close_secondary = ("美股重點",)
+    live_pats = ("美股盤中", "美股早盤", "美股開盤")
+
+    items = []
+    target = None
+    for page in (1, 2, 3):
+        url = f"https://api.cnyes.com/media/api/v1/newslist/category/us_stock?limit=30&page={page}"
+        try:
+            data = fetch_json(url, timeout=12)
+            page_items = (data.get("items") or {}).get("data") or []
+        except Exception:
+            break
+        if not page_items:
+            break
+        items.extend(page_items)
+
+        if is_live:
+            for it in page_items:
+                title = str(it.get("title") or "")
+                if any(p in title for p in live_pats):
+                    target = it
+                    break
+        if not target:
+            for it in page_items:
+                title = str(it.get("title") or "")
+                if any(p in title for p in close_primary):
+                    target = it
+                    break
+        if target:
+            break
+
+    if not target:
+        for it in items:
+            title = str(it.get("title") or "")
+            if any(p in title for p in close_secondary + live_pats):
+                target = it
+                break
+
+    reasons = []
+    news_title = ""
+    news_url = ""
+    news_time = ""
+
+    if target:
+        news_title = str(target.get("title") or "").strip()
+        nid = target.get("newsId")
+        if nid:
+            news_url = f"https://news.cnyes.com/news/id/{nid}"
+        pub = target.get("publishAt")
+        if pub:
+            try:
+                news_time = datetime.fromtimestamp(int(pub), tz=TW_TZ).strftime("%m/%d %H:%M")
+            except Exception:
+                news_time = ""
+
+        raw_html = html.unescape(target.get("content") or "")
+        raw_html = re.sub(r"<(br|p|/p|li|/li|h\d|/h\d|div|/div)[^>]*>", "\n", raw_html, flags=re.I)
+        raw_text = re.sub(r"<[^>]+>", "", raw_html)
+
+        skip_words = ("免責聲明", "授權轉載", "原文連結", "延伸閱讀", "看更多", "本文經", "投資建議", "審慎評估")
+        cause_words = (
+            "因", "傳出", "受", "拖累", "帶動", "承壓", "激勵", "重挫", "大漲", "大跌", "收黑", "收紅",
+            "財報", "季報", "營收", "展望", "非農", "通膨", "CPI", "PCE", "聯準會", "Fed", "升息", "降息",
+            "殖利率", "關稅", "輝達", "台積電", "AI", "OpenAI", "晶片", "半導體", "失業率", "就業",
+        )
+
+        paras = []
+        for raw_ln in raw_text.splitlines():
+            ln = _clean_cn_news_line(raw_ln, max_len=82)
+            if len(ln) < 18:
+                continue
+            if any(sw in ln for sw in skip_words):
+                continue
+            # 跳過純報指數點數的段落（因為上方晶片已列出主要指數）
+            if re.match(r"^(道瓊|標普|那斯達克|費城半導體)[^，。]{0,12}(下跌|上漲|收跌|收漲)\s*[\d,.]+點", ln):
+                continue
+            paras.append(ln)
+
+        # 優先保留第一段總覽 + 含漲跌原因關鍵字的重點段落（總計 2~5 行）
+        picked = []
+        if paras:
+            picked.append(paras[0])
+        for p in paras[1:]:
+            if len(picked) >= 5:
+                break
+            if any(cw in p for cw in cause_words):
+                if not any(p[:18] == x[:18] for x in picked):
+                    picked.append(p)
+        if len(picked) < 2:
+            for p in paras[1:]:
+                if p not in picked:
+                    picked.append(p)
+                if len(picked) >= 3:
+                    break
+        reasons = picked[:5]
+
+    # 保底：若剛好沒有盤後總結文，改抓最近 3 則美股科技／總經要聞標題
+    if len(reasons) < 2:
+        fallback_kw = ("輝達", "台積電", "費半", "那指", "道瓊", "美股", "聯準會", "非農", "通膨", "AI", "晶片", "關稅")
+        for it in items:
+            t = _clean_cn_news_line(str(it.get("title") or ""), max_len=70)
+            if t and any(k in t for k in fallback_kw) and t not in reasons:
+                reasons.append(t)
+            if len(reasons) >= 3:
+                break
+
+    return {
+        "reasons": reasons[:5],
+        "newsTitle": news_title,
+        "newsUrl": news_url,
+        "newsTime": news_time,
+    }
 
 
 def fetch_us_market():
@@ -127,6 +267,7 @@ def fetch_us_market():
         if is_live
         else (f"美股 {us_trade_date} 已收盤" if us_trade_date else "美股已收盤")
     )
+    news_info = fetch_us_market_reasons(is_live=is_live)
     return {
         "level": level,
         "isGood": is_good,
@@ -137,6 +278,10 @@ def fetch_us_market():
         "marketState": "live" if is_live else "closed",
         "stateLabel": state_label,
         "indices": indices,
+        "reasons": news_info["reasons"],
+        "newsTitle": news_info["newsTitle"],
+        "newsUrl": news_info["newsUrl"],
+        "newsTime": news_info["newsTime"],
     }
 
 

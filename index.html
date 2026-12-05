@@ -1321,6 +1321,21 @@
                 ${updText ? `<span class="text-slate-400 font-mono">${escapeHTML(updText)}</span>` : ''}
               </div>`
             : '';
+          const reasonsArr = Array.isArray(u.reasons) ? u.reasons.filter(Boolean).slice(0, 5) : [];
+          const newsLinkHtml = u.newsUrl
+            ? `<a href="${escapeHTML(u.newsUrl)}" target="_blank" rel="noopener noreferrer" class="text-[10px] text-sky-300 hover:text-sky-200 underline shrink-0">看新聞原文 ↗</a>`
+            : '';
+          const reasonsHtml = reasonsArr.length > 0
+            ? `<div class="mt-2 pt-2 border-t border-slate-800/90">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="text-[11px] font-bold text-sky-200">📰 今日美股漲跌原因總結${u.newsTime ? ` <span class="text-[10px] font-normal text-slate-400">(${escapeHTML(u.newsTime)})</span>` : ''}</span>
+                  ${newsLinkHtml}
+                </div>
+                <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed">
+                  ${reasonsArr.map(r => `<li class="flex items-start gap-1.5"><span class="text-sky-400 shrink-0 mt-0.5">•</span><span>${escapeHTML(r)}</span></li>`).join('')}
+                </ul>
+              </div>`
+            : '';
           usContent.innerHTML = `
             ${metaPill}
             <div class="font-bold flex items-center gap-1 ${isGood ? 'text-rose-200' : 'text-emerald-200'}">
@@ -1329,6 +1344,7 @@
             </div>
             ${idxHtml}
             <div class="text-slate-300 mt-1">${escapeHTML(u.advice || '')}</div>
+            ${reasonsHtml}
           `;
           usContent.classList.remove('hidden');
         }
@@ -1827,6 +1843,7 @@
           ? `美股 ${usTradeDate} 盤中交易中（尚未收盤）`
           : (usTradeDate ? `美股 ${usTradeDate} 已收盤` : '美股已收盤');
 
+        const prevUs = (appState.usMarket && typeof appState.usMarket === 'object') ? appState.usMarket : {};
         appState.usMarket = {
           level,
           isGood,
@@ -1836,7 +1853,11 @@
           usTradeDate,
           marketState: isLive ? 'live' : 'closed',
           stateLabel,
-          indices
+          indices,
+          reasons: Array.isArray(prevUs.reasons) ? prevUs.reasons : [],
+          newsTitle: prevUs.newsTitle || '',
+          newsUrl: prevUs.newsUrl || '',
+          newsTime: prevUs.newsTime || ''
         };
         renderMarketWeatherBars();
       } catch (_) {
