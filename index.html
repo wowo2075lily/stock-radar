@@ -124,6 +124,10 @@
           <span>🩺</span>
           <span>新股票體檢</span>
         </button>
+        <button id="openHoldingsChipBtn" onclick="openHoldingsChipModal()" class="flex items-center gap-1 px-3 py-2 rounded-full bg-indigo-950/90 border border-indigo-400/50 text-indigo-200 text-xs font-semibold shadow-sm active:scale-95 transition">
+          <span>🏦</span>
+          <span id="openHoldingsChipBtnText">持股籌碼總表</span>
+        </button>
       </div>
       <span id="countdownText" class="text-[11px] text-slate-400 font-mono shrink-0"></span>
     </div>
@@ -236,9 +240,6 @@
       </button>
     </div>
 
-    <!-- My Holdings Institutional Chip Summary Table (Shown in Watchlist tab) -->
-    <section id="holdingsChipTableSection" class="hidden mb-3 rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-sm"></section>
-
     <!-- Table Header -->
     <div class="grid grid-cols-12 items-center px-2 py-1.5 text-[11px] text-slate-400 border-b border-slate-800/80 mb-2.5">
       <div class="col-span-5">股票 / 點一下看白話體檢</div>
@@ -270,6 +271,26 @@
     <div class="flex items-center gap-1.5 shrink-0">
       <button id="undoToastBtn" onclick="undoLastObserveRemove()" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold active:scale-95">↩️ 立刻復原</button>
       <button onclick="hideUndoToast()" class="text-slate-400 hover:text-white px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- My Holdings Institutional Chip Summary Modal (z-40 so stockDetailModal z-50 opens on top) -->
+  <div id="holdingsChipModal" onclick="if(event.target===this) closeModal('holdingsChipModal')" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-2.5">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden text-xs text-slate-300 shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <div class="font-bold text-white text-sm flex items-center gap-1.5">
+            <span>🏦 我的持股・大老闆籌碼總表</span>
+            <span id="holdingsChipModalCount" class="text-xs font-mono text-sky-300"></span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-0.5">盤後檢視用・自動列出有填「持股筆記」的股票，點任一列看詳情</p>
+        </div>
+        <button onclick="closeModal('holdingsChipModal')" class="text-slate-400 hover:text-white text-lg px-2 shrink-0">✕</button>
+      </div>
+      <div id="holdingsChipModalBody" class="overflow-y-auto flex-1"></div>
+      <div class="p-3 border-t border-slate-800 shrink-0">
+        <button onclick="closeModal('holdingsChipModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">關閉總表</button>
+      </div>
     </div>
   </div>
 
@@ -3485,14 +3506,15 @@
       return `<div class="flex items-center justify-end gap-1 leading-tight"><span class="text-[10px] text-slate-500">${label}</span><span class="font-mono text-[11px] text-slate-400 tabular-nums">0</span></div>`;
     }
 
-    function renderHoldingsChipTable() {
-      const sec = document.getElementById('holdingsChipTableSection');
-      if (!sec) return;
+    function openHoldingsChipModal() {
+      renderHoldingsChipTable();
+      openModal('holdingsChipModal');
+    }
 
-      if (appState.mainTab !== 'watchlist') {
-        sec.classList.add('hidden');
-        return;
-      }
+    function renderHoldingsChipTable() {
+      const body = document.getElementById('holdingsChipModalBody');
+      const countEl = document.getElementById('holdingsChipModalCount');
+      const btnText = document.getElementById('openHoldingsChipBtnText');
 
       const poolMap = new Map();
       [
@@ -3511,17 +3533,20 @@
         .map(code => poolMap.get(code))
         .filter(Boolean);
 
-      sec.classList.remove('hidden');
+      if (btnText) {
+        btnText.textContent = holdingStocks.length > 0 ? `持股籌碼 (${holdingStocks.length})` : '持股籌碼總表';
+      }
+      if (countEl) {
+        countEl.textContent = holdingStocks.length > 0 ? `(${holdingStocks.length})` : '';
+      }
+      if (!body) return;
 
       if (holdingStocks.length === 0) {
-        sec.innerHTML = `
-          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-bold text-slate-200 flex items-center gap-1.5">
-                <span>🏦 我的持股・大老闆籌碼總表</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">點進任一檔股票填寫「📝 我的持股筆記」後，這裡會自動整理你持股的 5日／20日 外資與投信籌碼！</p>
-            </div>
+        body.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400 leading-relaxed">
+            <div class="text-2xl mb-2">💼</div>
+            <div class="font-bold text-slate-200 mb-1">目前還沒有填寫「我的持股筆記」</div>
+            <p>先回到列表點進你有買的股票，在最下方「📝 我的持股筆記」填寫買進價或股數按「存」，這裡就會自動幫你整理每檔持股的 5日／20日 外資與投信籌碼囉！</p>
           </div>
         `;
         return;
@@ -3569,7 +3594,7 @@
         const rowAccent = dualBuy20 ? 'border-l-2 border-l-rose-400/80 bg-rose-950/10' : '';
 
         return `
-          <div onclick="openStockDetail('${stock.code}')" class="grid grid-cols-12 items-center px-3 py-2 border-t border-slate-800/80 hover:bg-slate-800/60 active:bg-slate-800/90 transition cursor-pointer ${rowAccent}">
+          <div onclick="openStockDetail('${stock.code}')" class="grid grid-cols-12 items-center px-3.5 py-2.5 border-t border-slate-800/80 hover:bg-slate-800/60 active:bg-slate-800/90 transition cursor-pointer ${rowAccent}">
             <div class="col-span-4 pr-1 min-w-0">
               <div class="flex items-center gap-1 min-w-0">
                 <span class="text-xs font-bold text-white truncate">${escapeHTML(stock.name)}</span>
@@ -3592,20 +3617,17 @@
         `;
       }).join('');
 
-      sec.innerHTML = `
-        <div class="px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
-          <div class="font-bold text-xs text-white flex items-center gap-1.5">
-            <span>🏦 我的持股・大老闆籌碼總表</span>
-            <span class="text-[11px] font-mono text-sky-300">(${rows.length})</span>
-          </div>
+      body.innerHTML = `
+        <div class="px-3.5 py-2 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2">
+          <span class="text-[10px] text-slate-400">單位：張（紅⬆買超／綠⬇賣超）</span>
           <button onclick="toggleHoldingsChipSort()" class="px-2 py-1 rounded-lg border text-[10px] transition active:scale-95 ${sortBtnCls}">
             ${isDualSort ? '🔥 20日雙法人最挺優先' : '↕️ 原本順序（點此切雙法人最挺）'}
           </button>
         </div>
-        <div class="grid grid-cols-12 items-center px-3 py-1.5 bg-slate-950/60 text-[10px] text-slate-400 font-semibold">
+        <div class="grid grid-cols-12 items-center px-3.5 py-1.5 bg-slate-950/70 text-[10px] text-slate-400 font-semibold sticky top-0">
           <div class="col-span-4">股票（點列看詳情）</div>
-          <div class="col-span-4 text-right">外資大老闆 (張)</div>
-          <div class="col-span-4 text-right">投信大老闆 (張)</div>
+          <div class="col-span-4 text-right">外資大老闆</div>
+          <div class="col-span-4 text-right">投信大老闆</div>
         </div>
         <div>${rowsHtml}</div>
       `;
