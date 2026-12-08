@@ -422,18 +422,86 @@ def fetch_yahoo_history(code, market="tse", range_str="4mo"):
     return []
 
 
-def fetch_recent_chips(days_back=12):
+def fetch_finmind_chip_20d(code):
     """
-    抓取近 7 個交易日上市(TWSE T86)與上櫃(TPEx dailyTrade)三大法人買賣超(張)。
-    修正重點：
+    備援／新入選挖寶股補齊用：透過 FinMind 一次抓取單檔近 20 個交易日外資與投信買賣超（張），
+    用於快取模式中新出現的股票補滿 20 日籌碼。
+    """
+    start_d = (datetime.now(TW_TZ) - timedelta(days=42)).strftime("%Y-%m-%d")
+    url = f"https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id={code}&start_date={start_d}"
+    try:
+        data = fetch_json(url, timeout=12)
+        if data.get("msg") != "success" or not data.get("data"):
+            return []
+        by_date = {}
+        for row in data["data"]:
+            d = str(row.get("date", ""))[:10]
+            if not d:
+                continue
+            rec = by_date.setdefault(d, {"date": d, "f": 0.0, "t": 0.0, "d": 0.0})
+            name = str(row.get("name", ""))
+            net = parse_num(row.get("buy")) - parse_num(row.get("sell"))
+            if name in ("Foreign_Investor", "Foreign_Dealer_Self"):
+                rec["f"] += net
+            elif name == "Investment_Trust":
+                rec["t"] += net
+            elif name in ("Dealer_self", "Dealer_Hedging"):
+                rec["d"] += net
+        out = [
+            {
+                "date": rec["date"],
+                "foreign": int(round(rec["f"] / 1000.0)),
+                "trust": int(round(rec["t"] / 1000.0)),
+                "dealer": int(round(rec["d"] / 1000.0)),
+            }
+            for rec in by_date.values()
+        ]
+        out.sort(key=lambda x: x["date"], reverse=True)
+        return out[:20]
+    except Exception:
+        return []
+
+
+def fetch_recent_chips(target_days=20, existing=None):
+    """
+    抓取並累計近 20 個交易日上市(TWSE T86)與上櫃(TPEx dailyTrade)三大法人買賣超(張)。
+    - 會優先沿用舊 data.json 裡已抓過的歷史 chipDays 做增量快取，維持每日更新速度：
+      * 若舊 data.json 已存有 >= 19 個交易日快取，本次只需抓最新 7 個交易日（兼顧全市場挖寶掃描）再合併舊快取。
+      * 若為首次建立或快取不足，則直接向證交所／櫃買抓滿近 20 個交易日官方資料。
     - 上市 T86：外資合計 = row[4] + row[7]，投信 = row[10]，自營 = row[11]
-    - 上櫃 dailyTrade：外資合計 = row[10]，投信 = row[13]（修正舊版誤讀 row[10] 導致投信=外資的錯誤！）
+    - 上櫃 dailyTrade：外資合計 = row[10]，投信 = row[13]，自營 = row[22]
     """
+    cached_by_code = {}  # code -> {date: item}
+    max_cached_days = 0
+    if isinstance(existing, dict):
+        for prev_item in (existing.get("stocks") or []) + (existing.get("treasurePicks") or []):
+            code = str(prev_item.get("code") or "").strip()
+            days = prev_item.get("chipDays") or []
+            if not code or not isinstance(days, list):
+                continue
+            dmap = cached_by_code.setdefault(code, {})
+            for d in days:
+                ds = str(d.get("date") or "")[:10]
+                if not ds:
+                    continue
+                dmap[ds] = {
+                    "date": ds,
+                    "foreign": int(round(parse_num(d.get("foreign")))),
+                    "trust": int(round(parse_num(d.get("trust")))),
+                    "dealer": int(round(parse_num(d.get("dealer")))),
+                }
+            if len(dmap) > max_cached_days:
+                max_cached_days = len(dmap)
+
+    # 若已有充足歷史快取（>= target_days - 1），僅抓最近 7 個交易日加速；否則一次抓滿 target_days (20) 天
+    fetch_goal = 7 if max_cached_days >= (target_days - 1) else target_days
+    max_calendar_scan = max(20, fetch_goal * 2 + 8)
+
     chip_hist = {}  # code -> list of dict newest first
     now = datetime.now(TW_TZ)
     found_days = 0
-    for offset in range(days_back + 8):
-        if found_days >= 7:
+    for offset in range(max_calendar_scan):
+        if found_days >= fetch_goal:
             break
         dt = now - timedelta(days=offset)
         if dt.weekday() >= 5:
@@ -499,20 +567,18 @@ def fetch_recent_chips(days_back=12):
 
         if day_hit:
             found_days += 1
-            time.sleep(0.3)
+            time.sleep(0.25)
 
+    # 合併新抓到的官方資料與舊 data.json 快取（同日期以新抓資料為準）
+    all_codes = set(chip_hist.keys()) | set(cached_by_code.keys())
     summary = {}
-    for code, items in chip_hist.items():
-        # items newest first
-        # 去重同一天
-        seen_d = set()
-        dedup = []
-        for it in items:
-            if it["date"] not in seen_d:
-                seen_d.add(it["date"])
-                dedup.append(it)
-        if not dedup:
+    for code in all_codes:
+        by_date = dict(cached_by_code.get(code, {}))
+        for it in chip_hist.get(code, []):
+            by_date[it["date"]] = it
+        if not by_date:
             continue
+        dedup = sorted(by_date.values(), key=lambda x: x["date"], reverse=True)[:target_days]
         f_today = dedup[0]["foreign"]
         t_today = dedup[0]["trust"]
         d_today = dedup[0]["dealer"]
@@ -539,7 +605,11 @@ def fetch_recent_chips(days_back=12):
             "dealerToday": d_today,
             "foreignRawStreak": raw_streak("foreign"),
             "trustRawStreak": raw_streak("trust"),
-            "days": dedup[:7],  # newest first
+            "foreign_5d": sum(it["foreign"] for it in dedup[:5]),
+            "trust_5d": sum(it["trust"] for it in dedup[:5]),
+            "foreign_20d": sum(it["foreign"] for it in dedup[:20]),
+            "trust_20d": sum(it["trust"] for it in dedup[:20]),
+            "days": dedup,  # newest first, up to 20 trading days
         }
     return summary
 
@@ -841,7 +911,11 @@ def analyze_stock(meta, rows, chip_info, tw_market=None):
         "trustAmtWan": t_amt_wan,
         "foreignStreak": f_streak,
         "trustStreak": t_streak,
-        "chipDays": chip_days[:7],
+        "foreign_5d": sum(d.get("foreign", 0) for d in chip_days[:5]),
+        "trust_5d": sum(d.get("trust", 0) for d in chip_days[:5]),
+        "foreign_20d": sum(d.get("foreign", 0) for d in chip_days[:20]),
+        "trust_20d": sum(d.get("trust", 0) for d in chip_days[:20]),
+        "chipDays": chip_days[:20],
         "ignition": ignition,
         "ruleA": rule_a,
         "valueTrap": value_trap,
@@ -1284,7 +1358,7 @@ def main():
         watchlist = json.load(f)
 
     tw_market = fetch_tw_market_status()
-    chip_summary = fetch_recent_chips()
+    chip_summary = fetch_recent_chips(target_days=20, existing=existing)
     stocks_out = []
     trade_date = existing.get("tradeDate", now_tw.strftime("%Y-%m-%d"))
 
@@ -1304,6 +1378,24 @@ def main():
     treasure_picks = scan_treasure_picks(chip_summary, exclude_codes, tw_market=tw_market)
     if not treasure_picks and existing.get("tradeDate") == trade_date and existing.get("treasurePicks"):
         treasure_picks = [p for p in existing["treasurePicks"] if "avgTurnover5dWan" in p]
+
+    # 若快取模式中有新入選的股票不足 20 個交易日籌碼，自動用 FinMind 補齊前幾日並重算 5日／20日累計
+    for item in stocks_out + treasure_picks:
+        cur_days = item.get("chipDays") or []
+        if len(cur_days) < 20:
+            extra = fetch_finmind_chip_20d(item["code"])
+            if extra:
+                by_d = {d["date"]: d for d in extra}
+                # 官方 TWSE/TPEx 資料優先覆蓋
+                for d in cur_days:
+                    by_d[d["date"]] = d
+                merged = sorted(by_d.values(), key=lambda x: x["date"], reverse=True)[:20]
+                item["chipDays"] = merged
+                item["foreign_5d"] = sum(d.get("foreign", 0) for d in merged[:5])
+                item["trust_5d"] = sum(d.get("trust", 0) for d in merged[:5])
+                item["foreign_20d"] = sum(d.get("foreign", 0) for d in merged[:20])
+                item["trust_20d"] = sum(d.get("trust", 0) for d in merged[:20])
+            time.sleep(0.15)
 
     # 幫每一檔股票補上「產業別 + 公司主要業務」（優先沿用已快取資料以節省抓取時間）
     cached_profiles = {}

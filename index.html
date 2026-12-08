@@ -236,6 +236,9 @@
       </button>
     </div>
 
+    <!-- My Holdings Institutional Chip Summary Table (Shown in Watchlist tab) -->
+    <section id="holdingsChipTableSection" class="hidden mb-3 rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-sm"></section>
+
     <!-- Table Header -->
     <div class="grid grid-cols-12 items-center px-2 py-1.5 text-[11px] text-slate-400 border-b border-slate-800/80 mb-2.5">
       <div class="col-span-5">股票 / 點一下看白話體檢</div>
@@ -501,6 +504,7 @@
       // 預設改成全部強勢挖寶，不再藏起名單外的短線波段強勢股
       gemsFilterMode: localStorage.getItem('stock_radar_gems_filter_v2') || 'all',
       sortMode: localStorage.getItem('stock_radar_sort_v1') || 'default', // 'default' | 'warn' | 'strong'
+      holdingsChipSort: localStorage.getItem('stock_radar_holdings_chip_sort_v1') || 'dual20d', // 'dual20d' | 'default'
       holdingsOnly: false,
       categoryFilter: '全部',
       isScanning: false,
@@ -782,17 +786,34 @@
       }
       if (tags.length === 0) tags.push('還在整理先觀察');
 
-      // 如果後端已經附帶最新 7 日正確法人籌碼（含修正後的 OTC 投信），直接先載入
+      // 如果後端已經附帶最新 20 日正確法人籌碼（含修正後的 OTC 投信），直接先載入
       let instFlow = raw.instFlow || null;
-      if (!instFlow && Array.isArray(raw.chipDays) && raw.chipDays.length > 0) {
-        const sortedDays = [...raw.chipDays].reverse().map(d => ({
+      const chipDaysArr = Array.isArray(raw.chipDays) ? raw.chipDays : [];
+      const calcChipSum = (n, key) => chipDaysArr.length > 0
+        ? chipDaysArr.slice(0, n).reduce((acc, d) => acc + Number(d[key] || 0), 0)
+        : null;
+      const foreign_5d = raw.foreign_5d !== undefined && raw.foreign_5d !== null
+        ? Number(raw.foreign_5d)
+        : (instFlow && instFlow.foreign_5d !== undefined ? Number(instFlow.foreign_5d) : calcChipSum(5, 'foreign'));
+      const trust_5d = raw.trust_5d !== undefined && raw.trust_5d !== null
+        ? Number(raw.trust_5d)
+        : (instFlow && instFlow.trust_5d !== undefined ? Number(instFlow.trust_5d) : calcChipSum(5, 'trust'));
+      const foreign_20d = raw.foreign_20d !== undefined && raw.foreign_20d !== null
+        ? Number(raw.foreign_20d)
+        : (instFlow && instFlow.foreign_20d !== undefined ? Number(instFlow.foreign_20d) : calcChipSum(20, 'foreign'));
+      const trust_20d = raw.trust_20d !== undefined && raw.trust_20d !== null
+        ? Number(raw.trust_20d)
+        : (instFlow && instFlow.trust_20d !== undefined ? Number(instFlow.trust_20d) : calcChipSum(20, 'trust'));
+
+      if (!instFlow && chipDaysArr.length > 0) {
+        const sortedDays = [...chipDaysArr].reverse().map(d => ({
           date: d.date,
           foreignLots: Number(d.foreign || 0),
           trustLots: Number(d.trust || 0)
         }));
         instFlow = {
           fetchedAt: Date.now(),
-          days: sortedDays,
+          days: sortedDays.slice(-7),
           latestDate: sortedDays[sortedDays.length - 1].date,
           latestForeignLots: Number(raw.foreignToday || 0),
           latestTrustLots: Number(raw.trustToday || 0),
@@ -800,6 +821,10 @@
           trustAmtWan: Number(raw.trustAmtWan || 0),
           foreignStreak: Number(raw.foreignStreak || 0),
           trustStreak: Number(raw.trustStreak || 0),
+          foreign_5d,
+          trust_5d,
+          foreign_20d,
+          trust_20d,
           source: 'backend'
         };
       }
@@ -844,6 +869,10 @@
         reason: raw.reason || '',
         industry: raw.industry || '',
         companyDesc: raw.companyDesc || '',
+        foreign_5d,
+        trust_5d,
+        foreign_20d,
+        trust_20d,
         lights,
         arrows,
         tags,
@@ -936,7 +965,8 @@
         'stock_radar_private_only_v4',
         'stock_radar_gems_filter_v1',
         'stock_radar_gems_filter_v2',
-        'stock_radar_sort_v1'
+        'stock_radar_sort_v1',
+        'stock_radar_holdings_chip_sort_v1'
       ]);
 
       const explicitObservePattern = /observe|watch|track|star|fav|lock|待觀察|追蹤|關注/i;
@@ -1581,7 +1611,7 @@
         return cached;
       }
 
-      const startDate = getDateDaysAgo(22);
+      const startDate = getDateDaysAgo(38);
       const url = `https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInstitutionalInvestorsBuySell&data_id=${clean}&start_date=${startDate}`;
       try {
         const json = await fetchJsonWithTimeout(url, 7000);
@@ -1642,6 +1672,13 @@
         }
 
         const latest = sortedDays[sortedDays.length - 1];
+        const last5 = sortedDays.slice(-5);
+        const last20 = sortedDays.slice(-20);
+        const foreign_5d = last5.reduce((s, d) => s + d.foreignLots, 0);
+        const trust_5d = last5.reduce((s, d) => s + d.trustLots, 0);
+        const foreign_20d = last20.reduce((s, d) => s + d.foreignLots, 0);
+        const trust_20d = last20.reduce((s, d) => s + d.trustLots, 0);
+
         const result = {
           fetchedAt: Date.now(),
           days: sortedDays.slice(-7),
@@ -1652,6 +1689,10 @@
           trustAmtWan: priceForAmt > 0 ? Number(((latest.trustLots * 1000 * priceForAmt) / 10000).toFixed(1)) : 0,
           foreignStreak: calcEffectiveStreak(sortedDays, 'foreignLots', 2000),
           trustStreak: calcEffectiveStreak(sortedDays, 'trustLots', 1500),
+          foreign_5d,
+          trust_5d,
+          foreign_20d,
+          trust_20d,
           source: 'finmind'
         };
 
@@ -1665,6 +1706,10 @@
     function applyInstitutionalToStock(stock, inst) {
       if (!stock || !inst) return;
       stock.instFlow = inst;
+      if (inst.foreign_5d !== undefined && inst.foreign_5d !== null) stock.foreign_5d = inst.foreign_5d;
+      if (inst.trust_5d !== undefined && inst.trust_5d !== null) stock.trust_5d = inst.trust_5d;
+      if (inst.foreign_20d !== undefined && inst.foreign_20d !== null) stock.foreign_20d = inst.foreign_20d;
+      if (inst.trust_20d !== undefined && inst.trust_20d !== null) stock.trust_20d = inst.trust_20d;
       stock.tags = (stock.tags || []).filter(t => !/^(🏦|外資認真連|投信認真連|外資投信一起買)/.test(t));
 
       if (inst.foreignStreak >= 2 && inst.trustStreak >= 2) {
@@ -2652,7 +2697,31 @@
           if (inst.trustStreak >= 2) badges.push(`<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-rose-950/90 border border-rose-500/80 text-rose-200 font-bold">${renderSignalArrow(true, 'xs')}投信連 ${inst.trustStreak} 買</span>`);
           else if (inst.trustStreak <= -2) badges.push(`<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/70 text-emerald-200 font-semibold">${renderSignalArrow(false, 'xs')}投信連 ${Math.abs(inst.trustStreak)} 賣</span>`);
 
-          const rowsHtml = [...inst.days].reverse().map(d => {
+          const fmtSumChip = (val) => {
+            if (val === null || val === undefined || !Number.isFinite(Number(val))) return '<span class="text-slate-500">--</span>';
+            const n = Math.round(Number(val));
+            if (n > 0) return `<span class="inline-flex items-center gap-0.5 text-rose-400 font-bold">${renderSignalArrow(true, 'xs')}+${n.toLocaleString()}張</span>`;
+            if (n < 0) return `<span class="inline-flex items-center gap-0.5 text-emerald-400 font-bold">${renderSignalArrow(false, 'xs')}${n.toLocaleString()}張</span>`;
+            return `<span class="text-slate-400">0張</span>`;
+          };
+          const f5 = stock.foreign_5d ?? inst.foreign_5d ?? null;
+          const t5 = stock.trust_5d ?? inst.trust_5d ?? null;
+          const f20 = stock.foreign_20d ?? inst.foreign_20d ?? null;
+          const t20 = stock.trust_20d ?? inst.trust_20d ?? null;
+          const sumStripHtml = (f5 !== null || f20 !== null)
+            ? `<div class="grid grid-cols-2 gap-1.5 mb-2 text-[10px] font-mono">
+                <div class="px-2 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-1">
+                  <span class="text-slate-400">外資 5日 / 20日</span>
+                  <span class="text-right leading-tight">${fmtSumChip(f5)}<br/>${fmtSumChip(f20)}</span>
+                </div>
+                <div class="px-2 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 flex items-center justify-between gap-1">
+                  <span class="text-slate-400">投信 5日 / 20日</span>
+                  <span class="text-right leading-tight">${fmtSumChip(t5)}<br/>${fmtSumChip(t20)}</span>
+                </div>
+              </div>`
+            : '';
+
+          const rowsHtml = [...inst.days].slice(-7).reverse().map(d => {
             const fTxt = d.foreignLots > 0
               ? `<span class="inline-flex items-center gap-0.5 text-rose-400 font-bold">${renderSignalArrow(true, 'xs')}買 +${d.foreignLots.toLocaleString()}張</span>`
               : (d.foreignLots < 0
@@ -2678,6 +2747,7 @@
                 <span class="font-bold text-white">🏦 大老闆（外資・投信）最近買賣紀錄</span>
                 <div class="flex items-center gap-1 flex-wrap text-[10px]">${badges.join('')}</div>
               </div>
+              ${sumStripHtml}
               <table class="w-full text-[11px]">
                 <thead>
                   <tr class="text-slate-400 text-[10px]">
@@ -3371,6 +3441,176 @@
       return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-800/90 text-slate-300 border border-slate-700/70">${escapeHTML(cleanTag)}</span>`;
     }
 
+    function hasHoldingNote(code) {
+      const note = appState.stockNotes[code];
+      if (!note) return false;
+      return Boolean(
+        note.costPrice > 0
+        || note.shares > 0
+        || note.targetPrice > 0
+        || (note.tipster && String(note.tipster).trim().length > 0)
+      );
+    }
+
+    function toggleHoldingsChipSort() {
+      appState.holdingsChipSort = appState.holdingsChipSort === 'dual20d' ? 'default' : 'dual20d';
+      localStorage.setItem('stock_radar_holdings_chip_sort_v1', appState.holdingsChipSort);
+      renderHoldingsChipTable();
+    }
+
+    function getStockChipNum(stock, key) {
+      if (stock && stock[key] !== undefined && stock[key] !== null && Number.isFinite(Number(stock[key]))) {
+        return Math.round(Number(stock[key]));
+      }
+      if (stock && stock.instFlow && stock.instFlow[key] !== undefined && stock.instFlow[key] !== null && Number.isFinite(Number(stock.instFlow[key]))) {
+        return Math.round(Number(stock.instFlow[key]));
+      }
+      return null;
+    }
+
+    function formatChipRowLine(label, val) {
+      if (val === null) {
+        return `<div class="flex items-center justify-end gap-1 leading-tight"><span class="text-[10px] text-slate-500">${label}</span><span class="font-mono text-[11px] text-slate-500">--</span></div>`;
+      }
+      const absN = Math.abs(val);
+      const numStr = absN >= 100000
+        ? `${val > 0 ? '+' : '-'}${(absN / 10000).toFixed(1)}萬`
+        : `${val > 0 ? '+' : ''}${val.toLocaleString()}`;
+      if (val > 0) {
+        return `<div class="flex items-center justify-end gap-0.5 leading-tight"><span class="text-[10px] text-slate-500 mr-0.5">${label}</span>${renderSignalArrow(true, 'xs')}<span class="font-mono text-[11px] font-bold text-rose-400 tabular-nums">${numStr}</span></div>`;
+      }
+      if (val < 0) {
+        return `<div class="flex items-center justify-end gap-0.5 leading-tight"><span class="text-[10px] text-slate-500 mr-0.5">${label}</span>${renderSignalArrow(false, 'xs')}<span class="font-mono text-[11px] font-bold text-emerald-400 tabular-nums">${numStr}</span></div>`;
+      }
+      return `<div class="flex items-center justify-end gap-1 leading-tight"><span class="text-[10px] text-slate-500">${label}</span><span class="font-mono text-[11px] text-slate-400 tabular-nums">0</span></div>`;
+    }
+
+    function renderHoldingsChipTable() {
+      const sec = document.getElementById('holdingsChipTableSection');
+      if (!sec) return;
+
+      if (appState.mainTab !== 'watchlist') {
+        sec.classList.add('hidden');
+        return;
+      }
+
+      const poolMap = new Map();
+      [
+        ...appState.personalStocks,
+        ...appState.baseWatchlist,
+        ...appState.gemsList,
+        ...appState.observeList
+      ].forEach(s => {
+        if (s && s.code && !poolMap.has(s.code)) {
+          poolMap.set(s.code, s);
+        }
+      });
+
+      const notedCodes = Object.keys(appState.stockNotes || {}).filter(hasHoldingNote);
+      const holdingStocks = notedCodes
+        .map(code => poolMap.get(code))
+        .filter(Boolean);
+
+      sec.classList.remove('hidden');
+
+      if (holdingStocks.length === 0) {
+        sec.innerHTML = `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-200 flex items-center gap-1.5">
+                <span>🏦 我的持股・大老闆籌碼總表</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5 leading-snug">點進任一檔股票填寫「📝 我的持股筆記」後，這裡會自動整理你持股的 5日／20日 外資與投信籌碼！</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let rows = holdingStocks.map(stock => {
+        const f5 = getStockChipNum(stock, 'foreign_5d');
+        const t5 = getStockChipNum(stock, 'trust_5d');
+        const f20 = getStockChipNum(stock, 'foreign_20d');
+        const t20 = getStockChipNum(stock, 'trust_20d');
+        const has20 = f20 !== null || t20 !== null;
+        const fv = f20 ?? 0;
+        const tv = t20 ?? 0;
+        const dualBuy20 = (f20 !== null && t20 !== null && f20 > 0 && t20 > 0);
+        let tier = 0;
+        if (!has20) tier = -1;
+        else if (dualBuy20) tier = 3;
+        else if ((fv > 0 || tv > 0) && (fv + tv) > 0) tier = 2;
+        else if (fv > 0 || tv > 0) tier = 1;
+        else tier = 0;
+        return { stock, f5, t5, f20, t20, dualBuy20, tier, sum20: fv + tv };
+      });
+
+      const isDualSort = appState.holdingsChipSort === 'dual20d';
+      if (isDualSort) {
+        rows = [...rows].sort((a, b) => {
+          if (b.tier !== a.tier) return b.tier - a.tier;
+          if (b.sum20 !== a.sum20) return b.sum20 - a.sum20;
+          return ((b.f5 ?? 0) + (b.t5 ?? 0)) - ((a.f5 ?? 0) + (a.t5 ?? 0));
+        });
+      }
+
+      const sortBtnCls = isDualSort
+        ? 'bg-rose-950/85 border-rose-500/70 text-rose-200 font-bold'
+        : 'bg-slate-800/90 border-slate-700 text-slate-300 font-semibold';
+
+      const rowsHtml = rows.map(({ stock, f5, t5, f20, t20, dualBuy20 }) => {
+        const note = appState.stockNotes[stock.code];
+        const sharesBadge = note && note.shares > 0
+          ? `<span class="text-[10px] text-amber-300/90 font-mono">${note.shares}股</span>`
+          : '';
+        const dualBadge = dualBuy20
+          ? `<span class="px-1 py-0.2 rounded bg-rose-950/90 border border-rose-500/60 text-rose-200 text-[9px] font-bold">雙挺</span>`
+          : '';
+        const rowAccent = dualBuy20 ? 'border-l-2 border-l-rose-400/80 bg-rose-950/10' : '';
+
+        return `
+          <div onclick="openStockDetail('${stock.code}')" class="grid grid-cols-12 items-center px-3 py-2 border-t border-slate-800/80 hover:bg-slate-800/60 active:bg-slate-800/90 transition cursor-pointer ${rowAccent}">
+            <div class="col-span-4 pr-1 min-w-0">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-xs font-bold text-white truncate">${escapeHTML(stock.name)}</span>
+                ${dualBadge}
+              </div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[10px] font-mono text-slate-400">${escapeHTML(stock.code)}</span>
+                ${sharesBadge}
+              </div>
+            </div>
+            <div class="col-span-4 text-right space-y-1 pl-1">
+              ${formatChipRowLine('5日', f5)}
+              ${formatChipRowLine('20日', f20)}
+            </div>
+            <div class="col-span-4 text-right space-y-1 pl-1">
+              ${formatChipRowLine('5日', t5)}
+              ${formatChipRowLine('20日', t20)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      sec.innerHTML = `
+        <div class="px-3 py-2.5 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+          <div class="font-bold text-xs text-white flex items-center gap-1.5">
+            <span>🏦 我的持股・大老闆籌碼總表</span>
+            <span class="text-[11px] font-mono text-sky-300">(${rows.length})</span>
+          </div>
+          <button onclick="toggleHoldingsChipSort()" class="px-2 py-1 rounded-lg border text-[10px] transition active:scale-95 ${sortBtnCls}">
+            ${isDualSort ? '🔥 20日雙法人最挺優先' : '↕️ 原本順序（點此切雙法人最挺）'}
+          </button>
+        </div>
+        <div class="grid grid-cols-12 items-center px-3 py-1.5 bg-slate-950/60 text-[10px] text-slate-400 font-semibold">
+          <div class="col-span-4">股票（點列看詳情）</div>
+          <div class="col-span-4 text-right">外資大老闆 (張)</div>
+          <div class="col-span-4 text-right">投信大老闆 (張)</div>
+        </div>
+        <div>${rowsHtml}</div>
+      `;
+    }
+
     function renderAll() {
       const watchCount = appState.privateOnly
         ? appState.personalStocks.length
@@ -3501,6 +3741,8 @@
           return b.changePct - a.changePct;
         });
       }
+
+      renderHoldingsChipTable();
 
       const listEl = document.getElementById('stockList');
       if (filtered.length === 0) {
