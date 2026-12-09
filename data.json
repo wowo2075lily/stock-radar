@@ -1,49 +1,49 @@
 {
   "tradeDate": "2026-12-09",
-  "updatedAt": "2026-12-09 18:22",
+  "updatedAt": "2026-12-09 23:12",
   "usMarket": {
-    "level": "neutral",
+    "level": "bull",
     "isGood": true,
-    "badge": "昨晚美股平平的・看台灣股票各自表現",
-    "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
-    "updatedAt": "12/09 18:22",
-    "usTradeDate": "12/08(二)",
-    "marketState": "closed",
-    "stateLabel": "美股 12/08(二) 已收盤",
+    "badge": "目前美國科技股大漲・早盤順風但別硬追",
+    "advice": "目前美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）",
+    "updatedAt": "12/09 23:12",
+    "usTradeDate": "12/09(三)",
+    "marketState": "live",
+    "stateLabel": "美股 12/09(三) 盤中交易中（尚未收盤）",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 8933.82,
-        "changePct": -0.65
+        "close": 9145.02,
+        "changePct": 2.36
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 129.86,
-        "changePct": -0.77
+        "close": 132.26,
+        "changePct": 1.85
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 337.64,
-        "changePct": -0.93
+        "close": 340.11,
+        "changePct": 0.73
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 24026.11,
-        "changePct": 0.84
+        "close": 24150.7,
+        "changePct": 0.52
       }
     ],
     "reasons": [
-      "美股8日三大指數收高，科技股在前一日下挫後回穩，微軟(MSFT-US)領漲，那斯達克綜合指數漲幅居三大指數之首。",
-      "晶片股未跟上這波反彈，費城半導體指數下跌0.7%。輝達前四個交易日累計跌逾16%，8日再跌0.8%，投資人仍在等待公司遞交延後申報的季度報告。",
-      "聯準會將在美東時間9日公布今年最後一次利率決策，利率期貨反映市場普遍預期升息1碼。投資人也將關注最新利率點陣圖，以及主席華許對2027年利率走勢的說法。"
+      "美股盤前／那指期貨跌逾1%市場等Fed決策",
+      "知名空頭羅森伯格罕見看多美債 預估聯準會將被迫降息",
+      "AI資本支出會在2028年轉向嗎？SemiAnalysis下修2028年預測、小摩揭資料中心最大瓶頸"
     ],
-    "newsTitle": "美股收盤／微軟漲4%領科技股反彈輝達連五跌",
-    "newsUrl": "https://news.cnyes.com/news/id/6685371",
-    "newsTime": "12/09 06:30"
+    "newsTitle": "",
+    "newsUrl": "",
+    "newsTime": ""
   },
   "twMarket": {
     "level": "bear",
@@ -323,21 +323,21 @@
         "down"
       ],
       "foreignToday": -1253,
-      "trustToday": -703,
+      "trustToday": -819,
       "dealerToday": -20,
       "foreignAmtWan": -451706.5,
-      "trustAmtWan": -253431.5,
+      "trustAmtWan": -295249.5,
       "foreignStreak": -2,
       "trustStreak": -1,
       "foreign_5d": -1903,
-      "trust_5d": -939,
+      "trust_5d": -1055,
       "foreign_20d": -10590,
-      "trust_20d": 4361,
+      "trust_20d": 4245,
       "chipDays": [
         {
           "date": "2026-12-09",
           "foreign": -1253,
-          "trust": -703,
+          "trust": -819,
           "dealer": -20
         },
         {
@@ -1542,21 +1542,21 @@
         "down"
       ],
       "foreignToday": -521,
-      "trustToday": -267,
+      "trustToday": -283,
       "dealerToday": 51,
       "foreignAmtWan": -54184.0,
-      "trustAmtWan": -27768.0,
+      "trustAmtWan": -29432.0,
       "foreignStreak": -1,
       "trustStreak": -3,
       "foreign_5d": 1015,
-      "trust_5d": -567,
+      "trust_5d": -583,
       "foreign_20d": -22783,
-      "trust_20d": -1958,
+      "trust_20d": -1974,
       "chipDays": [
         {
           "date": "2026-12-09",
           "foreign": -521,
-          "trust": -267,
+          "trust": -283,
           "dealer": 51
         },
         {
