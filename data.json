@@ -1,49 +1,50 @@
 {
   "tradeDate": "2026-12-09",
-  "updatedAt": "2026-12-09 23:12",
+  "updatedAt": "2026-12-10 10:18",
   "usMarket": {
-    "level": "bull",
+    "level": "neutral",
     "isGood": true,
-    "badge": "目前美國科技股大漲・早盤順風但別硬追",
-    "advice": "目前美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）",
-    "updatedAt": "12/09 23:12",
+    "badge": "昨晚美股平平的・看台灣股票各自表現",
+    "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
+    "updatedAt": "12/10 10:18",
     "usTradeDate": "12/09(三)",
-    "marketState": "live",
-    "stateLabel": "美股 12/09(三) 盤中交易中（尚未收盤）",
+    "marketState": "closed",
+    "stateLabel": "美股 12/09(三) 已收盤",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 9145.02,
-        "changePct": 2.36
+        "close": 9228.14,
+        "changePct": 3.29
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 132.26,
-        "changePct": 1.85
+        "close": 129.86,
+        "changePct": -0.77
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 340.11,
-        "changePct": 0.73
+        "close": 337.64,
+        "changePct": -0.93
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 24150.7,
-        "changePct": 0.52
+        "close": 24063.38,
+        "changePct": 0.16
       }
     ],
     "reasons": [
-      "美股盤前／那指期貨跌逾1%市場等Fed決策",
-      "知名空頭羅森伯格罕見看多美債 預估聯準會將被迫降息",
-      "AI資本支出會在2028年轉向嗎？SemiAnalysis下修2028年預測、小摩揭資料中心最大瓶頸"
+      "美股三大指數期貨在美東9日收盤後小幅走高，道瓊期貨漲0.25%，標普500期貨漲0.35%，那斯達克100期貨漲0.4%。輝達與博通盤後股價雙雙上揚。",
+      "輝達NVIDIA(NVDA-US)在延長期限前補交季報，揭露台灣出貨複查涉及一名客戶，未因此重編財報。輝達當天收漲2.35%，盤後續揚。",
+      "博通Broadcom(AVGO-US)上季財報優於預期，AI半導體營收年增245%至223億美元，本季估增至260億美元。",
+      "美國11月消費者物價指數（CPI）將於美東10日開盤前公布。市場預估，整體CPI月減0.1%，核心CPI月增0.2%、年增2.9%。"
     ],
-    "newsTitle": "",
-    "newsUrl": "",
-    "newsTime": ""
+    "newsTitle": "美股盤後／期貨走高輝達補交季報、博通財報優於預期",
+    "newsUrl": "https://news.cnyes.com/news/id/6687693",
+    "newsTime": "12/10 09:00"
   },
   "twMarket": {
     "level": "bear",
