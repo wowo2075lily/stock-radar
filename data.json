@@ -1,50 +1,49 @@
 {
   "tradeDate": "2026-12-10",
-  "updatedAt": "2026-12-10 18:25",
+  "updatedAt": "2026-12-10 23:14",
   "usMarket": {
-    "level": "bull",
+    "level": "neutral",
     "isGood": true,
-    "badge": "昨晚美國科技股大漲・早盤順風但別硬追",
-    "advice": "昨晚美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。",
-    "updatedAt": "12/10 18:25",
-    "usTradeDate": "12/09(三)",
-    "marketState": "closed",
-    "stateLabel": "美股 12/09(三) 已收盤",
+    "badge": "目前美股平平的・看台灣股票各自表現",
+    "advice": "目前美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）",
+    "updatedAt": "12/10 23:14",
+    "usTradeDate": "12/10(四)",
+    "marketState": "live",
+    "stateLabel": "美股 12/10(四) 盤中交易中（尚未收盤）",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 9228.14,
-        "changePct": 3.29
+        "close": 9106.83,
+        "changePct": -1.31
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 132.82,
-        "changePct": 2.28
+        "close": 128.93,
+        "changePct": -2.93
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 341.43,
-        "changePct": 1.12
+        "close": 333.45,
+        "changePct": -2.34
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 24063.38,
-        "changePct": 0.16
+        "close": 23949.38,
+        "changePct": -0.47
       }
     ],
     "reasons": [
-      "美股三大指數期貨在美東9日收盤後小幅走高，道瓊期貨漲0.25%，標普500期貨漲0.35%，那斯達克100期貨漲0.4%。輝達與博通盤後股價雙雙上揚。",
-      "輝達NVIDIA(NVDA-US)在延長期限前補交季報，揭露台灣出貨複查涉及一名客戶，未因此重編財報。輝達當天收漲2.35%，盤後續揚。",
-      "博通Broadcom(AVGO-US)上季財報優於預期，AI半導體營收年增245%至223億美元，本季估增至260億美元。",
-      "美國11月消費者物價指數（CPI）將於美東10日開盤前公布。市場預估，整體CPI月減0.1%，核心CPI月增0.2%、年增2.9%。"
+      "美股10日開低，道瓊工業指數開盤下跌424點或0.84%，報50,311點；標普500指數下跌0.72%至7,206點，那斯達克綜合指數下跌0.80%至23,872點。",
+      "美國11月消費者物價指數（CPI）年增3.7%，符合市場預期。聯準會前一日已升息1碼，並透過利率預測暗示明年可能再升息。通膨數據出爐後，市場對聯準會1月再升息的預期升溫。",
+      "科技股方面，輝達(NVDA-US)補交季報，揭露部分AI資料中心合作夥伴面臨融資、土地與電力供應等障礙，先前回穩的AI類股再度承壓。"
     ],
-    "newsTitle": "美股盤後／期貨走高輝達補交季報、博通財報優於預期",
-    "newsUrl": "https://news.cnyes.com/news/id/6687693",
-    "newsTime": "12/10 09:00"
+    "newsTitle": "美股開盤／三大指數走低道瓊跌424點",
+    "newsUrl": "https://news.cnyes.com/news/id/6689605",
+    "newsTime": "12/10 23:00"
   },
   "twMarket": {
     "level": "mixed",
@@ -3579,7 +3578,7 @@
       "dealerToday": -6,
       "foreignAmtWan": 45646.9,
       "trustAmtWan": 5796.7,
-      "foreignStreak": 7,
+      "foreignStreak": 8,
       "trustStreak": 2,
       "foreign_5d": 27379,
       "trust_5d": 1990,
@@ -3992,7 +3991,7 @@
       "dealerToday": 1,
       "foreignAmtWan": 1955.2,
       "trustAmtWan": 0.0,
-      "foreignStreak": 7,
+      "foreignStreak": 12,
       "trustStreak": 0,
       "foreign_5d": 405,
       "trust_5d": -2,
@@ -4132,7 +4131,7 @@
         "外資默默偷買",
         "跑贏大盤+26%",
         "短中平均線排隊往上",
-        "外資認真連7買"
+        "外資認真連12買"
       ],
       "gates": {
         "trend": true,
@@ -4142,7 +4141,7 @@
         "safe": true
       },
       "finalScore": 116.6,
-      "reason": "外資連7買(近5日+0.8億)・離月線+6.1%・人潮0.9倍",
+      "reason": "外資連12買(近5日+0.8億)・離月線+6.1%・人潮0.9倍",
       "industry": "其他電子",
       "companyDesc": "無線網通及行動通訊產品之射頻、天線性能及符合性標準測試及認證、電磁相容(EMC)及產品安全規範(SAFETY)之測試及認證、電子零組件之買賣"
     },
