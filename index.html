@@ -1653,6 +1653,7 @@
         low,
         changePct,
         volRatio,
+        volToday: todayVol,
         avgTurnover5dWan: 0,
         quoteTs: effectiveTs,
         name: q['200009'] || code,
@@ -1723,8 +1724,8 @@
         // 使用「台股盤中時間加權預估量比」，解決早盤誤判量縮的問題！
         let volRatio = null;
         let avgTurnover5dWan = 0;
+        const todayVol = Number(q['800001'] || (lastBar ? lastBar.v : 0) || 0);
         if (bars.length >= 3) {
-          const todayVol = Number(q['800001'] || (lastBar ? lastBar.v : 0) || 0);
           const pastBars = bars.slice(-6, -1);
           const avgVol = pastBars.reduce((acc, b) => acc + b.v, 0) / pastBars.length;
           volRatio = calcTimeWeightedVolRatio(todayVol, avgVol);
@@ -1741,6 +1742,7 @@
           low,
           changePct,
           volRatio,
+          volToday: todayVol,
           avgTurnover5dWan,
           quoteTs,
           name: q['200009'] || code,
@@ -1967,6 +1969,7 @@
       if (quote.low > 0) stock.low = quote.low;
       stock.changePct = quote.changePct;
       if (quote.volRatio !== null && quote.volRatio !== undefined) stock.volRatio = quote.volRatio;
+      if (quote.volToday > 0) stock.volToday = Math.round(quote.volToday);
       if (!stock.avgTurnover5dWan && quote.avgTurnover5dWan > 0) {
         stock.avgTurnover5dWan = quote.avgTurnover5dWan;
         stock.lowLiquidity = quote.avgTurnover5dWan < 3000;
@@ -4059,6 +4062,15 @@
             }
             const delayMins = Math.floor((nowSec - qTs) / 60);
             if (delayMins > 10) {
+              const isLowVolStock = Boolean(
+                stock.lowLiquidity
+                || (stock.volMa5 > 0 && stock.volMa5 < 300)
+                || (stock.volToday > 0 && stock.volToday < 200)
+                || (stock.avgTurnover5dWan > 0 && stock.avgTurnover5dWan < 3000)
+              );
+              if (isLowVolStock) {
+                return `<div class="text-[10px] text-slate-400 mt-0.5 leading-tight">${twQ.hh}:${twQ.min} 最後成交（冷門無新撮合）</div>`;
+              }
               return `<div class="text-[10px] text-amber-300 font-semibold font-mono mt-0.5 leading-tight">⚠️ ${twQ.hh}:${twQ.min} 延遲${delayMins}分</div>`;
             }
             return `<div class="text-[10px] text-slate-400 font-mono mt-0.5 leading-tight">🕒 ${twQ.hh}:${twQ.min}</div>`;
