@@ -1,51 +1,49 @@
 {
   "tradeDate": "2026-12-11",
-  "updatedAt": "2026-12-11 18:15",
+  "updatedAt": "2026-12-11 23:05",
   "usMarket": {
-    "level": "bear",
-    "isGood": false,
-    "badge": "昨晚美國科技股跌比較多・開盤先看別急著買",
-    "advice": "昨晚美國科技股表現不好，下一個台股早盤 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。",
-    "updatedAt": "12/11 18:15",
-    "usTradeDate": "12/10(四)",
-    "marketState": "closed",
-    "stateLabel": "美股 12/10(四) 已收盤",
+    "level": "neutral",
+    "isGood": true,
+    "badge": "目前美股平平的・看台灣股票各自表現",
+    "advice": "目前美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）",
+    "updatedAt": "12/11 23:05",
+    "usTradeDate": "12/11(五)",
+    "marketState": "live",
+    "stateLabel": "美股 12/11(五) 盤中交易中（尚未收盤）",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 8794.95,
-        "changePct": -4.69
+        "close": 8900.55,
+        "changePct": 1.2
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 125.57,
-        "changePct": -5.46
+        "close": 125.03,
+        "changePct": -0.43
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 324.26,
-        "changePct": -5.03
+        "close": 323.58,
+        "changePct": -0.21
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 23334.34,
-        "changePct": -3.03
+        "close": 23362.05,
+        "changePct": 0.12
       }
     ],
     "reasons": [
-      "美股10日重挫，三大指數收低約3%。AI資料中心融資延宕引發賣壓，加上最新通膨數據未能緩解市場對聯準會再升息的預期，道瓊工業指數下跌1,587點，創11月5日以來…",
-      "英國AI雲端業者Nscale因融資未到位，暫停美國西維吉尼亞州一座資料中心的施工。",
-      "費城半導體指數下跌4.7%。輝達NVIDIA(NVDA-US)跌5.5%，近七個交易日有六日收低。",
-      "美國11月消費者物價指數（CPI）年增3.7%，符合市場預期。聯準會前一日升息1碼，利率預測中位數顯示2027年可能再升2碼。",
-      "其他個股方面，網通設備商Ciena(CIEN-US)第4季獲利低於市場預期，股價下跌11.6%；Adobe(ADBE-US)的2027年營收財測中位數低於預期，收跌近2%。"
+      "美股10日盤中跌勢擴大，道瓊工業指數跌1,057.05點或2.07%，報49,683.74點，跌破5萬點。",
+      "美國11月消費者物價指數（CPI）月減0.1%、年增3.7%，均符合市場預期。聯準會前一日升息1碼並暗示明年仍可能升息，投資人沒有因此調低升息預期。",
+      "科技股方面，輝達(NVDA-US)補交季報後盤中下跌逾4%。博通(AVGO-US)受惠財測優於預期，股價仍漲約3.5%，但已從早盤一度逾8%的漲幅回落。"
     ],
-    "newsTitle": "美股收盤／道瓊重挫近1,600點AI融資疑慮升高",
-    "newsUrl": "https://news.cnyes.com/news/id/6689869",
-    "newsTime": "12/11 06:00"
+    "newsTitle": "美股盤中／道瓊跌逾千點那指由漲轉跌",
+    "newsUrl": "https://news.cnyes.com/news/id/6689735",
+    "newsTime": "12/11 01:30"
   },
   "twMarket": {
     "level": "bear",
@@ -327,21 +325,21 @@
         "down"
       ],
       "foreignToday": -1551,
-      "trustToday": -427,
+      "trustToday": -430,
       "dealerToday": -196,
       "foreignAmtWan": -540523.5,
-      "trustAmtWan": -148809.5,
+      "trustAmtWan": -149855.0,
       "foreignStreak": -1,
       "trustStreak": -1,
       "foreign_5d": -1254,
-      "trust_5d": -1208,
+      "trust_5d": -1211,
       "foreign_20d": -14458,
-      "trust_20d": 3217,
+      "trust_20d": 3214,
       "chipDays": [
         {
           "date": "2026-12-11",
           "foreign": -1551,
-          "trust": -427,
+          "trust": -430,
           "dealer": -196
         },
         {
@@ -530,21 +528,21 @@
         "up"
       ],
       "foreignToday": 214,
-      "trustToday": 12,
+      "trustToday": 22,
       "dealerToday": -142,
       "foreignAmtWan": 80571.0,
-      "trustAmtWan": 4518.0,
+      "trustAmtWan": 8283.0,
       "foreignStreak": 2,
       "trustStreak": 10,
       "foreign_5d": -758,
-      "trust_5d": 352,
+      "trust_5d": 362,
       "foreign_20d": -333,
-      "trust_20d": 3124,
+      "trust_20d": 3134,
       "chipDays": [
         {
           "date": "2026-12-11",
           "foreign": 214,
-          "trust": 12,
+          "trust": 22,
           "dealer": -142
         },
         {
@@ -1343,21 +1341,21 @@
         "down"
       ],
       "foreignToday": -302,
-      "trustToday": 103,
+      "trustToday": 104,
       "dealerToday": -5,
       "foreignAmtWan": -83050.0,
-      "trustAmtWan": 28325.0,
+      "trustAmtWan": 28600.0,
       "foreignStreak": -1,
       "trustStreak": 1,
       "foreign_5d": -421,
-      "trust_5d": 220,
+      "trust_5d": 221,
       "foreign_20d": 360,
-      "trust_20d": -400,
+      "trust_20d": -399,
       "chipDays": [
         {
           "date": "2026-12-11",
           "foreign": -302,
-          "trust": 103,
+          "trust": 104,
           "dealer": -5
         },
         {
@@ -1546,21 +1544,21 @@
         "down"
       ],
       "foreignToday": -821,
-      "trustToday": -1900,
+      "trustToday": -2341,
       "dealerToday": -276,
       "foreignAmtWan": -78405.5,
-      "trustAmtWan": -181450.0,
+      "trustAmtWan": -223565.5,
       "foreignStreak": -1,
       "trustStreak": -5,
       "foreign_5d": 239,
-      "trust_5d": -5549,
+      "trust_5d": -5990,
       "foreign_20d": -20071,
-      "trust_20d": -5338,
+      "trust_20d": -5779,
       "chipDays": [
         {
           "date": "2026-12-11",
           "foreign": -821,
-          "trust": -1900,
+          "trust": -2341,
           "dealer": -276
         },
         {
@@ -3175,7 +3173,7 @@
       "foreignAmtWan": 5273.1,
       "trustAmtWan": 4651.6,
       "foreignStreak": 2,
-      "trustStreak": 7,
+      "trustStreak": 8,
       "foreign_5d": -228,
       "trust_5d": 1235,
       "foreign_20d": -10279,
@@ -3381,7 +3379,7 @@
       "dealerToday": -73,
       "foreignAmtWan": 4264.8,
       "trustAmtWan": 2697.8,
-      "foreignStreak": 7,
+      "foreignStreak": 13,
       "trustStreak": 1,
       "foreign_5d": 8109,
       "trust_5d": 607,
@@ -3520,7 +3518,7 @@
       "tags": [
         "外資默默偷買",
         "跑贏大盤+27%",
-        "外資認真連7買"
+        "外資認真連13買"
       ],
       "gates": {
         "trend": false,
@@ -3530,7 +3528,7 @@
         "safe": true
       },
       "finalScore": 136.2,
-      "reason": "外資連7買(近5日+5.1億)・離月線+0.7%・人潮1.2倍",
+      "reason": "外資連13買(近5日+5.1億)・離月線+0.7%・人潮1.2倍",
       "industry": "其他",
       "companyDesc": "工程規劃、設計、採購、建造、專案管理、設備製作、監理、製作、環境評估等工程技術服務工作"
     },
