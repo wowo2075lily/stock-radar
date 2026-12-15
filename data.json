@@ -1,51 +1,51 @@
 {
   "tradeDate": "2026-12-15",
-  "updatedAt": "2026-12-15 18:20",
+  "updatedAt": "2026-12-15 23:08",
   "usMarket": {
-    "level": "bear",
-    "isGood": false,
-    "badge": "昨晚美國科技股跌比較多・開盤先看別急著買",
-    "advice": "昨晚美國科技股表現不好，下一個台股早盤 9 點開盤容易震盪，先保護手上的股票、看看安全保護線有沒有守住就好。",
-    "updatedAt": "12/15 18:20",
-    "usTradeDate": "12/14(一)",
-    "marketState": "closed",
-    "stateLabel": "美股 12/14(一) 已收盤",
+    "level": "neutral",
+    "isGood": true,
+    "badge": "目前美股平平的・看台灣股票各自表現",
+    "advice": "目前美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。（美股尚未收盤、半夜還會變動，明早 08:30 收盤更新後最準）",
+    "updatedAt": "12/15 23:08",
+    "usTradeDate": "12/15(二)",
+    "marketState": "live",
+    "stateLabel": "美股 12/15(二) 盤中交易中（尚未收盤）",
     "indices": [
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "close": 8886.08,
-        "changePct": -3.07
+        "close": 8971.31,
+        "changePct": 0.96
       },
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 123.62,
-        "changePct": -3.07
+        "close": 122.4,
+        "changePct": -0.99
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 323.2,
-        "changePct": -2.35
+        "close": 320.86,
+        "changePct": -0.73
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "close": 23308.75,
-        "changePct": -1.18
+        "close": 23400.79,
+        "changePct": 0.39
       }
     ],
     "reasons": [
-      "美股週一 (14 日) 開高走低，尾盤賣壓加劇，人工智慧 (AI) 投資回報疑慮揮之不去，加上網路攻擊風險升溫，科技股與金融股雙雙遭到拋售，華爾街上週重挫後，反彈…",
-      "道瓊收黑逾 490 點，標普 500 指數失守 7,000 點大關，那指下跌 1.18%，費半重挫逾 3%。輝達跌破 125 美元，台積電 ADR 收黑逾 2%。",
-      "甲骨文週一盤後公布最新財報，雲端業務成長優於華爾街預期，顯示該公司為 OpenAI 等客戶打造的大型資料中心專案取得進展，激勵盤後股價上漲約 4%。",
-      "美股上週歷經猛烈拋售，道瓊與標普 500 指數分別週跌 3.5% 和 3.2%，雙雙連兩週收黑，那指週跌 2.5%。",
-      "AI 雲端業者 Nscale 因融資問題暫停興建與 Anthropic 有關的資料中心，引發市場對 AI 基礎建設高度仰賴舉債融資的擔憂。"
+      "美股三大指數周二(15日)同步開高，科技股領軍反彈。",
+      "截稿前，道瓊工業指數漲近0.1%，那斯達克綜合指數漲逾170點或近0.8%，標普 500 指數漲0.4%，費城半導體指數漲1.9%，台積電ADR跌0.05%。",
+      "甲骨文(ORCL-US)財報優於預期，強勁的雲端運算需求暫時緩解市場對人工智慧(AI)熱潮降溫的疑慮，帶動美股期貨周二反彈。",
+      "甲骨文2027會計年度第二季整體雲端營收年增80%，達143億美元。其中，成長最快的是用來支援AI等運算需求的雲端基礎設施業務，營收年增146%至100億美元。",
+      "Berenberg 多元資產策略主管 Ulrich Urbahn 指出，投資人擔心的是，利率上升後，企業要如何籌錢支應龐大的AI建設。"
     ],
-    "newsTitle": "〈美股盤後〉科技股、銀行股雙殺！道瓊挫近500點 費半摔逾3% 台積ADR跌超2%",
-    "newsUrl": "https://news.cnyes.com/news/id/6692871",
-    "newsTime": "12/15 05:44"
+    "newsTitle": "〈美股早盤〉甲骨文財報點火！科技股領軍主要指數開高 Fed升息壓力仍在",
+    "newsUrl": "https://news.cnyes.com/news/id/6694550",
+    "newsTime": "12/15 22:38"
   },
   "twMarket": {
     "level": "bear",
@@ -123,21 +123,21 @@
         "down"
       ],
       "foreignToday": -9502,
-      "trustToday": -1144,
+      "trustToday": -1111,
       "dealerToday": 1755,
       "foreignAmtWan": -1900400.0,
-      "trustAmtWan": -228800.0,
+      "trustAmtWan": -222200.0,
       "foreignStreak": -1,
       "trustStreak": -2,
       "foreign_5d": -23187,
-      "trust_5d": -1547,
+      "trust_5d": -1514,
       "foreign_20d": -142207,
-      "trust_20d": 5103,
+      "trust_20d": 5136,
       "chipDays": [
         {
           "date": "2026-12-15",
           "foreign": -9502,
-          "trust": -1144,
+          "trust": -1111,
           "dealer": 1755
         },
         {
@@ -327,21 +327,21 @@
         "down"
       ],
       "foreignToday": -5,
-      "trustToday": -705,
+      "trustToday": -704,
       "dealerToday": 269,
       "foreignAmtWan": -1677.5,
-      "trustAmtWan": -236527.5,
+      "trustAmtWan": -236192.0,
       "foreignStreak": 0,
       "trustStreak": -3,
       "foreign_5d": -1103,
-      "trust_5d": -2541,
+      "trust_5d": -2540,
       "foreign_20d": -11169,
-      "trust_20d": 1276,
+      "trust_20d": 1277,
       "chipDays": [
         {
           "date": "2026-12-15",
           "foreign": -5,
-          "trust": -705,
+          "trust": -704,
           "dealer": 269
         },
         {
@@ -531,21 +531,21 @@
         "up"
       ],
       "foreignToday": 19,
-      "trustToday": 27,
+      "trustToday": 86,
       "dealerToday": 13,
       "foreignAmtWan": 7771.0,
-      "trustAmtWan": 11043.0,
+      "trustAmtWan": 35174.0,
       "foreignStreak": 4,
       "trustStreak": 12,
       "foreign_5d": 658,
-      "trust_5d": 323,
+      "trust_5d": 382,
       "foreign_20d": 747,
-      "trust_20d": 2922,
+      "trust_20d": 2981,
       "chipDays": [
         {
           "date": "2026-12-15",
           "foreign": 19,
-          "trust": 27,
+          "trust": 86,
           "dealer": 13
         },
         {
@@ -734,21 +734,21 @@
         "down"
       ],
       "foreignToday": -4242,
-      "trustToday": -3538,
+      "trustToday": -3883,
       "dealerToday": -744,
       "foreignAmtWan": -33808.7,
-      "trustAmtWan": -28197.9,
+      "trustAmtWan": -30947.5,
       "foreignStreak": -1,
       "trustStreak": -1,
       "foreign_5d": -742,
-      "trust_5d": -3669,
+      "trust_5d": -4014,
       "foreign_20d": -47096,
-      "trust_20d": 48194,
+      "trust_20d": 47849,
       "chipDays": [
         {
           "date": "2026-12-15",
           "foreign": -4242,
-          "trust": -3538,
+          "trust": -3883,
           "dealer": -744
         },
         {
@@ -1344,21 +1344,21 @@
         "down"
       ],
       "foreignToday": 282,
-      "trustToday": -107,
+      "trustToday": -122,
       "dealerToday": 3,
       "foreignAmtWan": 72897.0,
-      "trustAmtWan": -27659.5,
+      "trustAmtWan": -31537.0,
       "foreignStreak": 2,
       "trustStreak": -2,
       "foreign_5d": -58,
-      "trust_5d": 53,
+      "trust_5d": 38,
       "foreign_20d": 513,
-      "trust_20d": -592,
+      "trust_20d": -607,
       "chipDays": [
         {
           "date": "2026-12-15",
           "foreign": 282,
-          "trust": -107,
+          "trust": -122,
           "dealer": 3
         },
         {
@@ -1548,21 +1548,21 @@
         "down"
       ],
       "foreignToday": 1329,
-      "trustToday": -1599,
+      "trustToday": -1588,
       "dealerToday": -237,
       "foreignAmtWan": 122135.1,
-      "trustAmtWan": -146948.1,
+      "trustAmtWan": -145937.2,
       "foreignStreak": 1,
       "trustStreak": -1,
       "foreign_5d": -662,
-      "trust_5d": -5306,
+      "trust_5d": -5295,
       "foreign_20d": -16561,
-      "trust_20d": -4174,
+      "trust_20d": -4163,
       "chipDays": [
         {
           "date": "2026-12-15",
           "foreign": 1329,
-          "trust": -1599,
+          "trust": -1588,
           "dealer": -237
         },
         {
@@ -3330,7 +3330,7 @@
         "safe": true
       },
       "finalScore": 126.6,
-      "reason": "外資連7買(近5日+2.3億)・離月線+3.5%・人潮0.7倍",
+      "reason": "外資連16買(近5日+2.3億)・離月線+3.5%・人潮0.7倍",
       "industry": "營建",
       "companyDesc": "委託營造廠商興建商業大樓、國民住宅及廠辦之出租及出售、室內裝潢業務及建材.機械買賣及進出口貿易業務、委託營造廠興建一般工業用地之廠房倉庫出租等業務"
     },
