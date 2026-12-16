@@ -500,6 +500,7 @@
 
     let appState = {
       dataDate: '--',
+      backendTradeDate: '',
       updatedAt: '--',
       modeLabel: '今天收盤結果',
       usMarket: null,
@@ -1431,7 +1432,11 @@
         const json = await res.json();
 
         // 正確讀取 data.json 的 tradeDate / updatedAt / usMarket / twMarket
-        appState.dataDate = json.tradeDate || json.date || json.data_date || appState.dataDate;
+        const parsedBackendDate = json.tradeDate || json.date || json.data_date || '';
+        if (parsedBackendDate) {
+          appState.dataDate = parsedBackendDate;
+          appState.backendTradeDate = parsedBackendDate;
+        }
         appState.updatedAt = json.updatedAt || json.updated_at || json.update_time || appState.updatedAt;
         appState.modeLabel = json.status || '今天收盤結果';
         if (json.usMarket || json.us_market || json.us_summary) {
@@ -1904,6 +1909,34 @@
       }
     }
 
+    function getLatestExpectedInstDate() {
+      let best = '';
+      [...(appState.baseWatchlist || []), ...(appState.gemsList || [])].forEach(s => {
+        const d = String(s?.instFlow?.latestDate || '').slice(0, 10);
+        if (d && d > best) best = d;
+      });
+      if (!best && appState.backendTradeDate && /^\d{4}-\d{2}-\d{2}/.test(appState.backendTradeDate)) {
+        best = String(appState.backendTradeDate).slice(0, 10);
+      }
+      return best;
+    }
+
+    function isInstFlowStale(stock) {
+      if (!stock || !stock.instFlow || !Array.isArray(stock.instFlow.days) || stock.instFlow.days.length === 0) {
+        return true;
+      }
+      // 15 分鐘內已補抓過就不再重複打 API
+      if (stock.instFlow.source === 'finmind' && stock.instFlow.fetchedAt && (Date.now() - stock.instFlow.fetchedAt) < 15 * 60 * 1000) {
+        return false;
+      }
+      const expected = getLatestExpectedInstDate();
+      const current = String(stock.instFlow.latestDate || '').slice(0, 10);
+      if (expected && (!current || current < expected)) {
+        return true;
+      }
+      return false;
+    }
+
     function applyInstitutionalToStock(stock, inst) {
       if (!stock || !inst) return;
       stock.instFlow = inst;
@@ -1911,13 +1944,23 @@
       if (inst.trust_5d !== undefined && inst.trust_5d !== null) stock.trust_5d = inst.trust_5d;
       if (inst.foreign_20d !== undefined && inst.foreign_20d !== null) stock.foreign_20d = inst.foreign_20d;
       if (inst.trust_20d !== undefined && inst.trust_20d !== null) stock.trust_20d = inst.trust_20d;
-      stock.tags = (stock.tags || []).filter(t => !/^(🏦|外資認真連|投信認真連|外資投信一起買)/.test(t));
+      stock.tags = (stock.tags || []).filter(t => !/^(🏦|外資認真連|投信認真連|外資投信一起買|外資連\d+賣|投信連\d+賣)/.test(t));
+      // 若外資／投信已轉賣或停止連買，清掉舊快照遺留的「默默偷買」標籤避免誤導
+      if (inst.foreignStreak <= 0 && inst.trustStreak <= 0) {
+        stock.tags = stock.tags.filter(t => !/默默偷買/.test(t));
+      }
 
       if (inst.foreignStreak >= 2 && inst.trustStreak >= 2) {
         stock.tags.unshift('外資投信一起買');
       } else {
         if (inst.foreignStreak >= 2) stock.tags.unshift(`外資認真連${inst.foreignStreak}買`);
         if (inst.trustStreak >= 2) stock.tags.unshift(`投信認真連${inst.trustStreak}買`);
+      }
+      if (inst.foreignStreak <= -3) {
+        stock.tags.push(`外資連${Math.abs(inst.foreignStreak)}賣`);
+      }
+      if (inst.trustStreak <= -3) {
+        stock.tags.push(`投信連${Math.abs(inst.trustStreak)}賣`);
       }
     }
 
@@ -2253,10 +2296,10 @@
         openStockDetail(appState.activeDetailCode, true);
       }
 
-      // 僅對缺少後端法人資料的自選/觀察股去補抓 FinMind
+      // 對缺少或日期過期（例如觀察清單／自選股已不在最新 data.json 中）的股票自動補抓最新 FinMind 法人籌碼
       const missingInstCodes = uniqueCodes.filter(c => {
-        const st = allStocks.find(x => x.code === c);
-        return !st || !st.instFlow;
+        const matches = allStocks.filter(x => x.code === c);
+        return matches.length === 0 || matches.some(st => isInstFlowStale(st));
       });
       if (missingInstCodes.length > 0) {
         syncAllInstitutionalFlows(missingInstCodes);
@@ -2275,6 +2318,8 @@
           ...appState.observeList
         ];
         let anyUpdated = false;
+        let observeTouched = false;
+        let personalTouched = false;
         const batchSize = 4;
         for (let i = 0; i < codes.length; i += batchSize) {
           const batch = codes.slice(i, i + batchSize);
@@ -2287,8 +2332,16 @@
             if (inst) {
               anyUpdated = true;
               allStocks.filter(st => st.code === code).forEach(st => applyInstitutionalToStock(st, inst));
+              if (appState.observeList.some(st => st.code === code)) observeTouched = true;
+              if (appState.personalStocks.some(st => st.code === code)) personalTouched = true;
             }
           });
+        }
+        if (observeTouched) {
+          localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+        }
+        if (personalTouched) {
+          localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
         }
         if (anyUpdated) {
           renderAll();
@@ -3061,15 +3114,26 @@
       document.getElementById('detailVolRatio').textContent = detailVolInfo.label;
       updateDetailObserveButton(code);
 
-      const needsMA = !stock.ma5 || !stock.ma60;
-      const needsInst = !stock.instFlow;
-      document.getElementById('detailBody').innerHTML = buildDetailHTML(stock, needsMA);
+      const inBackendPool = appState.baseWatchlist.some(s => s.code === code) || appState.gemsList.some(s => s.code === code);
+      const expectedDate = getLatestExpectedInstDate();
+      const maDate = String(stock.maUpdatedDate || stock._raw?.date || '').slice(0, 10);
+      const needsMA = !stock.ma5 || !stock.ma60 || (!inBackendPool && expectedDate && (!maDate || maDate < expectedDate));
+      const needsInst = isInstFlowStale(stock);
+      document.getElementById('detailBody').innerHTML = buildDetailHTML(stock, !stock.ma5 || !stock.ma60);
       if (!silentRefresh) openModal('stockDetailModal');
 
       if (needsInst) {
         fetchInstitutionalFlow(code, false, stock.price).then(inst => {
           if (inst) {
-            applyInstitutionalToStock(stock, inst);
+            [...appState.baseWatchlist, ...appState.personalStocks, ...appState.gemsList, ...appState.observeList]
+              .filter(st => st.code === code)
+              .forEach(st => applyInstitutionalToStock(st, inst));
+            if (appState.observeList.some(st => st.code === code)) {
+              localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+            }
+            if (appState.personalStocks.some(st => st.code === code)) {
+              localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
+            }
             if (appState.activeDetailCode === code && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
               document.getElementById('detailBody').innerHTML = buildDetailHTML(stock, !stock.ma5 || !stock.ma60);
             }
@@ -3083,16 +3147,31 @@
         if (hist && Array.isArray(hist.closes) && hist.closes.length >= 5) {
           const closes = hist.closes;
           const avg = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
-          stock.ma5 = Number(avg(closes.slice(-5)).toFixed(2));
-          if (!stock.ma20) stock.ma20 = Number(avg(closes.slice(-20)).toFixed(2));
-          stock.ma60 = Number(avg(closes.slice(-60)).toFixed(2));
-          if (!stock.defense || stock.defense <= 0) stock.defense = stock.ma20;
-          if (!stock.avgTurnover5dWan && hist.avgTurnover5dWan > 0) {
-            stock.avgTurnover5dWan = hist.avgTurnover5dWan;
-            stock.lowLiquidity = hist.avgTurnover5dWan < 3000;
+          const newMa5 = Number(avg(closes.slice(-5)).toFixed(2));
+          const newMa20 = Number(avg(closes.slice(-20)).toFixed(2));
+          const newMa60 = Number(avg(closes.slice(-60)).toFixed(2));
+          [...appState.personalStocks, ...appState.observeList]
+            .filter(st => st.code === code)
+            .concat([stock])
+            .forEach(st => {
+              st.ma5 = newMa5;
+              st.ma20 = newMa20;
+              st.ma60 = newMa60;
+              st.defense = newMa20;
+              st.maUpdatedDate = expectedDate || getDateDaysAgo(0);
+              if (hist.avgTurnover5dWan > 0) {
+                st.avgTurnover5dWan = hist.avgTurnover5dWan;
+                st.lowLiquidity = hist.avgTurnover5dWan < 3000;
+              }
+              if (st.price > 0) {
+                st.lights = [st.price >= st.ma5, st.price >= st.ma20, st.price >= st.ma60];
+              }
+            });
+          if (appState.observeList.some(st => st.code === code)) {
+            localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
           }
-          if (stock.price > 0) {
-            stock.lights = [stock.price >= stock.ma5, stock.price >= stock.ma20, stock.price >= stock.ma60];
+          if (appState.personalStocks.some(st => st.code === code)) {
+            localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
           }
           if (appState.activeDetailCode === code && !document.getElementById('stockDetailModal').classList.contains('hidden')) {
             document.getElementById('detailBody').innerHTML = buildDetailHTML(stock, false);
@@ -3139,9 +3218,20 @@
           stock.lights = [stock.price >= stock.ma5, stock.price >= stock.ma20, stock.price >= stock.ma60];
         }
       }
-      if (stock && !stock.instFlow) {
+      if (stock && isInstFlowStale(stock)) {
         const tipInst = await fetchInstitutionalFlow(code, false, stock.price);
-        if (tipInst) applyInstitutionalToStock(stock, tipInst);
+        if (tipInst) {
+          applyInstitutionalToStock(stock, tipInst);
+          [...appState.baseWatchlist, ...appState.personalStocks, ...appState.gemsList, ...appState.observeList]
+            .filter(st => st.code === code && st !== stock)
+            .forEach(st => applyInstitutionalToStock(st, tipInst));
+          if (appState.observeList.some(st => st.code === code)) {
+            localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+          }
+          if (appState.personalStocks.some(st => st.code === code)) {
+            localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
+          }
+        }
       }
 
       btn.disabled = false;
