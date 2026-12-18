@@ -1,12 +1,12 @@
 {
   "tradeDate": "2026-12-18",
-  "updatedAt": "2026-12-18 17:21",
+  "updatedAt": "2026-12-18 22:12",
   "usMarket": {
     "level": "bull",
     "isGood": true,
     "badge": "昨晚美國科技股大漲・早盤順風但別硬追",
     "advice": "昨晚美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。",
-    "updatedAt": "12/18 17:21",
+    "updatedAt": "12/18 22:12",
     "usTradeDate": "12/17(四)",
     "marketState": "closed",
     "stateLabel": "美股 12/17(四) 已收盤",
@@ -527,21 +527,21 @@
         "up"
       ],
       "foreignToday": 199,
-      "trustToday": 82,
+      "trustToday": 99,
       "dealerToday": 41,
       "foreignAmtWan": 91241.5,
-      "trustAmtWan": 37597.0,
+      "trustAmtWan": 45391.5,
       "foreignStreak": 2,
       "trustStreak": 15,
       "foreign_5d": 957,
-      "trust_5d": 571,
+      "trust_5d": 588,
       "foreign_20d": 1190,
-      "trust_20d": 2640,
+      "trust_20d": 2657,
       "chipDays": [
         {
           "date": "2026-12-18",
           "foreign": 199,
-          "trust": 82,
+          "trust": 99,
           "dealer": 41
         },
         {
@@ -1135,18 +1135,24 @@
         "up",
         "down"
       ],
-      "foreignToday": -14,
+      "foreignToday": -4,
       "trustToday": 0,
-      "dealerToday": 0,
-      "foreignAmtWan": -30.2,
+      "dealerToday": -2,
+      "foreignAmtWan": -8.6,
       "trustAmtWan": 0.0,
       "foreignStreak": 0,
       "trustStreak": 0,
-      "foreign_5d": -30,
+      "foreign_5d": 4,
       "trust_5d": 0,
-      "foreign_20d": 499,
+      "foreign_20d": 388,
       "trust_20d": 0,
       "chipDays": [
+        {
+          "date": "2026-12-18",
+          "foreign": -4,
+          "trust": 0,
+          "dealer": -2
+        },
         {
           "date": "2026-12-17",
           "foreign": -14,
@@ -1258,12 +1264,6 @@
         {
           "date": "2026-11-23",
           "foreign": 179,
-          "trust": 0,
-          "dealer": 0
-        },
-        {
-          "date": "2026-11-20",
-          "foreign": 107,
           "trust": 0,
           "dealer": 0
         }
@@ -3317,6 +3317,211 @@
       "reason": "外資投信同步偷買(近5日+2.0億)・離月線+6.4%・人潮2.0倍",
       "industry": "運動休閒",
       "companyDesc": "高爾夫球桿頭等各項金屬製品之製造加工裝配買賣業務、高爾夫球具(桿、握把、頭)之裝配及買賣業務"
+    },
+    {
+      "code": "6146",
+      "name": "耕興",
+      "market": "otc",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-18",
+      "open": 204.5,
+      "high": 209.0,
+      "low": 202.5,
+      "close": 206.5,
+      "prevClose": 201.0,
+      "change": 5.5,
+      "changePct": 2.74,
+      "volToday": 338,
+      "volMa5": 246,
+      "volRatio": 1.37,
+      "turnoverTodayWan": 6970.7,
+      "avgTurnover5dWan": 4879.5,
+      "lowLiquidity": false,
+      "ma5": 198.9,
+      "ma10": 202.4,
+      "ma20": 200.68,
+      "ma60": 194.22,
+      "maAligned": false,
+      "ma60Cap": false,
+      "defensePrice": 200.68,
+      "defenseText": "安全保護線 200.68 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 206.23,
+      "isRedK": true,
+      "closePos": 0.62,
+      "kbarGood": true,
+      "highDropPct": 1.2,
+      "drawdownPct": 2.1,
+      "range20Pct": 16.9,
+      "bias20d": 2.9,
+      "rs20": 2.68,
+      "beatMarket": false,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        true
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "up"
+      ],
+      "foreignToday": 150,
+      "trustToday": 0,
+      "dealerToday": -12,
+      "foreignAmtWan": 3097.5,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 7,
+      "trustStreak": 0,
+      "foreign_5d": 370,
+      "trust_5d": -3,
+      "foreign_20d": 2023,
+      "trust_20d": 15,
+      "chipDays": [
+        {
+          "date": "2026-12-18",
+          "foreign": 150,
+          "trust": 0,
+          "dealer": -12
+        },
+        {
+          "date": "2026-12-17",
+          "foreign": 42,
+          "trust": 0,
+          "dealer": 0
+        },
+        {
+          "date": "2026-12-16",
+          "foreign": 105,
+          "trust": -2,
+          "dealer": -8
+        },
+        {
+          "date": "2026-12-15",
+          "foreign": 46,
+          "trust": -1,
+          "dealer": -18
+        },
+        {
+          "date": "2026-12-14",
+          "foreign": 27,
+          "trust": 0,
+          "dealer": 1
+        },
+        {
+          "date": "2026-12-11",
+          "foreign": 114,
+          "trust": 0,
+          "dealer": -21
+        },
+        {
+          "date": "2026-12-10",
+          "foreign": 94,
+          "trust": 0,
+          "dealer": 1
+        },
+        {
+          "date": "2026-12-09",
+          "foreign": 38,
+          "trust": 0,
+          "dealer": -2
+        },
+        {
+          "date": "2026-12-08",
+          "foreign": 41,
+          "trust": -1,
+          "dealer": -4
+        },
+        {
+          "date": "2026-12-07",
+          "foreign": 105,
+          "trust": -1,
+          "dealer": 2
+        },
+        {
+          "date": "2026-12-04",
+          "foreign": 127,
+          "trust": 0,
+          "dealer": 1
+        },
+        {
+          "date": "2026-12-03",
+          "foreign": 67,
+          "trust": 0,
+          "dealer": 1
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": 198,
+          "trust": -1,
+          "dealer": -13
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": 381,
+          "trust": -1,
+          "dealer": 3
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": 204,
+          "trust": 18,
+          "dealer": 9
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": 95,
+          "trust": 0,
+          "dealer": -4
+        },
+        {
+          "date": "2026-11-26",
+          "foreign": 111,
+          "trust": 0,
+          "dealer": 8
+        },
+        {
+          "date": "2026-11-25",
+          "foreign": 105,
+          "trust": -2,
+          "dealer": -36
+        },
+        {
+          "date": "2026-11-24",
+          "foreign": -43,
+          "trust": 6,
+          "dealer": 22
+        },
+        {
+          "date": "2026-11-23",
+          "foreign": 16,
+          "trust": 0,
+          "dealer": 6
+        }
+      ],
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "外資默默偷買",
+        "外資認真連7買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 109.4,
+      "reason": "外資連7買(近5日+0.8億)・離月線+2.9%・人潮1.4倍",
+      "industry": "其他電子",
+      "companyDesc": "無線網通及行動通訊產品之射頻、天線性能及符合性標準測試及認證、電磁相容(EMC)及產品安全規範(SAFETY)之測試及認證、電子零組件之買賣"
     },
     {
       "code": "2317",
