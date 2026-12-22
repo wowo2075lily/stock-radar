@@ -647,6 +647,107 @@ def calc_effective_chip_streak(days, key, ref_price, avg_vol_lots, min_amt_wan=1
     return streak
 
 
+def get_etf_rebalance_window(date_str):
+    """
+    判斷是否落在台灣主要 ETF 定期審核與換股旺季：
+    - 3/10 ~ 3/31：3月指數ETF季調期（0050/0051/006208 等）
+    - 5/15 ~ 6/30：5～6月高股息/指數ETF換股期（00878/00919/00940/0056/00713/0050 等）
+    - 9/10 ~ 9/30：9月指數ETF季調期
+    - 11/15 ~ 12/31：11～12月高股息/年底ETF換股期（00878/00940/0056/00713/00919/0050 等）
+    """
+    if not date_str or len(str(date_str)) < 10:
+        return {"active": False, "label": "", "isHighDiv": False}
+    mmdd = str(date_str)[5:10]
+    if "03-10" <= mmdd <= "03-31":
+        return {"active": True, "label": "3月指數ETF季調期", "isHighDiv": False}
+    if "05-15" <= mmdd <= "06-30":
+        return {"active": True, "label": "5～6月高股息/指數ETF換股期", "isHighDiv": True}
+    if "09-10" <= mmdd <= "09-30":
+        return {"active": True, "label": "9月指數ETF季調期", "isHighDiv": False}
+    if "11-15" <= mmdd <= "12-31":
+        return {"active": True, "label": "11～12月高股息/年底ETF換股期", "isHighDiv": True}
+    return {"active": False, "label": "", "isHighDiv": False}
+
+
+def detect_etf_rebalance_flag(trade_date_str, chip_days, close, t_streak, f_streak):
+    """
+    在 ETF 換股旺季窗口內，偵測投信是否出現明顯的「被動換股買盤／倒貨」特徵：
+    1. 投信連買 >= 3 天且近 5 日累計 >= 5,000 萬（或近 5 日買 4 天累計 >= 8,000 萬），尤其每日等量機械式買進
+    2. 投信大買但外資大賣（土洋大對作，典型 ETF 換股被吃豆腐／接盤）
+    3. 投信連賣 >= 3 天且近 5 日累計 <= -5,000 萬（疑似遭 ETF 換股剔除減碼）
+    """
+    win = get_etf_rebalance_window(trade_date_str)
+    if not win["active"] or not chip_days or close <= 0:
+        return None
+
+    days5 = chip_days[:5]
+    t_5d_lots = sum(int(d.get("trust", 0) or 0) for d in days5)
+    f_5d_lots = sum(int(d.get("foreign", 0) or 0) for d in days5)
+    t_5d_wan = (t_5d_lots * 1000.0 * close) / 10000.0
+    f_5d_wan = (f_5d_lots * 1000.0 * close) / 10000.0
+
+    t_buy_vals = [int(d.get("trust", 0) or 0) for d in days5 if int(d.get("trust", 0) or 0) > 0]
+    t_sell_vals = [abs(int(d.get("trust", 0) or 0)) for d in days5 if int(d.get("trust", 0) or 0) < 0]
+
+    is_uniform_buy = len(t_buy_vals) >= 4 and max(t_buy_vals) > 0 and (min(t_buy_vals) / max(t_buy_vals)) >= 0.30
+    trust_buy_vs_foreign_sell = t_5d_wan >= 5000.0 and f_5d_wan <= -4000.0
+    trust_sell_vs_foreign_buy = t_5d_wan <= -5000.0 and f_5d_wan >= 4000.0
+
+    if (
+        (t_streak >= 3 and t_5d_wan >= 5000.0)
+        or (len(t_buy_vals) >= 4 and t_5d_wan >= 8000.0)
+        or (trust_buy_vs_foreign_sell and len(t_buy_vals) >= 3)
+    ):
+        t_yi = t_5d_wan / 10000.0
+        if is_uniform_buy:
+            reason = (
+                f"正值{win['label']}，投信近5日每天等量機械式買進（累計+{t_yi:.1f}億），"
+                f"高度疑似 ETF 換股被動建倉，換股結束後買盤可能突然停手！"
+            )
+            pattern = "mechanical_buy"
+        elif trust_buy_vs_foreign_sell:
+            f_yi = f_5d_wan / 10000.0
+            reason = (
+                f"正值{win['label']}，投信大買（+{t_yi:.1f}億）但外資反向大賣（{f_yi:.1f}億）出現土洋對作，"
+                f"高度疑似 ETF 換股接盤，小心換股結束後拉回！"
+            )
+            pattern = "counter_buy"
+        else:
+            reason = (
+                f"正值{win['label']}，投信連續買超（近5日+{t_yi:.1f}億），"
+                f"可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
+            )
+            pattern = "season_buy"
+
+        return {
+            "type": "buy",
+            "tag": "疑ETF換股買盤",
+            "window": win["label"],
+            "pattern": pattern,
+            "reason": reason,
+        }
+
+    if (
+        (t_streak <= -3 and t_5d_wan <= -5000.0)
+        or (len(t_sell_vals) >= 4 and t_5d_wan <= -8000.0)
+        or (trust_sell_vs_foreign_buy and len(t_sell_vals) >= 3)
+    ):
+        t_yi = t_5d_wan / 10000.0
+        reason = (
+            f"正值{win['label']}，投信連續大賣（近5日{t_yi:.1f}億），"
+            f"疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
+        )
+        return {
+            "type": "sell",
+            "tag": "疑ETF換股倒貨",
+            "window": win["label"],
+            "pattern": "season_sell",
+            "reason": reason,
+        }
+
+    return None
+
+
 def analyze_stock(meta, rows, chip_info, tw_market=None):
     closes = [r["close"] for r in rows]
     highs = [r["high"] for r in rows]
@@ -854,6 +955,10 @@ def analyze_stock(meta, rows, chip_info, tw_market=None):
         tags.append("假便宜別接刀")
     if avoid_count > 0:
         tags.append(f"壞消息避開×{avoid_count}")
+    etf_rebalance = detect_etf_rebalance_flag(last["date"], chip_days, close, t_streak, f_streak)
+    if etf_rebalance:
+        tags.insert(0, etf_rebalance["tag"])
+
     if not tags:
         tags.append("還在整理先觀察")
 
@@ -916,6 +1021,7 @@ def analyze_stock(meta, rows, chip_info, tw_market=None):
         "foreign_20d": sum(d.get("foreign", 0) for d in chip_days[:20]),
         "trust_20d": sum(d.get("trust", 0) for d in chip_days[:20]),
         "chipDays": chip_days[:20],
+        "etfRebalance": etf_rebalance,
         "ignition": ignition,
         "ruleA": rule_a,
         "valueTrap": value_trap,
@@ -1423,6 +1529,7 @@ def main():
     out = {
         "tradeDate": trade_date,
         "updatedAt": now_tw.strftime("%Y-%m-%d %H:%M"),
+        "etfRebalanceWindow": get_etf_rebalance_window(trade_date),
         "usMarket": us_market,
         "twMarket": tw_market,
         "stocks": stocks_out,

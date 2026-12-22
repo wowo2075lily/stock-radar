@@ -217,6 +217,10 @@
       </div>
     </div>
 
+    <div id="etfRebalanceBanner" class="hidden mb-2 px-3 py-2 rounded-xl bg-amber-950/45 border border-amber-500/45 text-[11px] text-amber-200 leading-relaxed">
+      <!-- Populated dynamically during ETF rebalance windows -->
+    </div>
+
     <!-- Category Pills -->
     <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-1.5">
       <!-- Populated dynamically -->
@@ -908,6 +912,7 @@
         arrows,
         tags,
         instFlow,
+        etfRebalance: raw.etfRebalance || null,
         isPersonal: Boolean(raw.isPersonal),
         _raw: raw._raw || raw
       };
@@ -1937,6 +1942,102 @@
       return false;
     }
 
+    function getEtfRebalanceWindow(dateStr) {
+      const ds = String(dateStr || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) {
+        return { active: false, label: '', isHighDiv: false };
+      }
+      const mmdd = ds.slice(5, 10);
+      if (mmdd >= '03-10' && mmdd <= '03-31') {
+        return { active: true, label: '3月指數ETF季調期', isHighDiv: false };
+      }
+      if (mmdd >= '05-15' && mmdd <= '06-30') {
+        return { active: true, label: '5～6月高股息/指數ETF換股期', isHighDiv: true };
+      }
+      if (mmdd >= '09-10' && mmdd <= '09-30') {
+        return { active: true, label: '9月指數ETF季調期', isHighDiv: false };
+      }
+      if (mmdd >= '11-15' && mmdd <= '12-31') {
+        return { active: true, label: '11～12月高股息/年底ETF換股期', isHighDiv: true };
+      }
+      return { active: false, label: '', isHighDiv: false };
+    }
+
+    function detectEtfRebalanceForStock(stock) {
+      if (!stock) return null;
+      const inst = stock.instFlow;
+      const refDate = String(inst?.latestDate || getLatestExpectedInstDate() || appState.backendTradeDate || '').slice(0, 10);
+      const win = getEtfRebalanceWindow(refDate);
+      if (!win.active) return null;
+
+      // 若後端已標註且日期一致，直接採用
+      if (stock.etfRebalance && stock.etfRebalance.tag && (!inst || inst.source !== 'finmind')) {
+        return stock.etfRebalance;
+      }
+
+      if (!inst || !Array.isArray(inst.days) || inst.days.length === 0) {
+        return stock.etfRebalance || null;
+      }
+      const price = Number(stock.price || 0);
+      if (!(price > 0)) return stock.etfRebalance || null;
+
+      // inst.days 依日期由舊到新排序，取最近 5 天
+      const days5 = inst.days.slice(-5);
+      const t5Lots = days5.reduce((s, d) => s + Number(d.trustLots || 0), 0);
+      const f5Lots = days5.reduce((s, d) => s + Number(d.foreignLots || 0), 0);
+      const t5Wan = (t5Lots * 1000 * price) / 10000;
+      const f5Wan = (f5Lots * 1000 * price) / 10000;
+      const tStreak = Number(inst.trustStreak || 0);
+
+      const tBuyVals = days5.map(d => Number(d.trustLots || 0)).filter(v => v > 0);
+      const tSellVals = days5.map(d => Number(d.trustLots || 0)).filter(v => v < 0).map(Math.abs);
+      const isUniformBuy = tBuyVals.length >= 4 && Math.max(...tBuyVals) > 0 && (Math.min(...tBuyVals) / Math.max(...tBuyVals)) >= 0.30;
+      const trustBuyVsForeignSell = t5Wan >= 5000 && f5Wan <= -4000;
+      const trustSellVsForeignBuy = t5Wan <= -5000 && f5Wan >= 4000;
+
+      if (
+        (tStreak >= 3 && t5Wan >= 5000)
+        || (tBuyVals.length >= 4 && t5Wan >= 8000)
+        || (trustBuyVsForeignSell && tBuyVals.length >= 3)
+      ) {
+        const tYi = (t5Wan / 10000).toFixed(1);
+        let reason = `正值${win.label}，投信連續買超（近5日+${tYi}億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！`;
+        let pattern = 'season_buy';
+        if (isUniformBuy) {
+          reason = `正值${win.label}，投信近5日每天等量機械式買進（累計+${tYi}億），高度疑似 ETF 換股被動建倉，換股結束後買盤可能突然停手！`;
+          pattern = 'mechanical_buy';
+        } else if (trustBuyVsForeignSell) {
+          const fYi = (f5Wan / 10000).toFixed(1);
+          reason = `正值${win.label}，投信大買（+${tYi}億）但外資反向大賣（${fYi}億）出現土洋對作，高度疑似 ETF 換股接盤，小心換股結束後拉回！`;
+          pattern = 'counter_buy';
+        }
+        return {
+          type: 'buy',
+          tag: '疑ETF換股買盤',
+          window: win.label,
+          pattern,
+          reason
+        };
+      }
+
+      if (
+        (tStreak <= -3 && t5Wan <= -5000)
+        || (tSellVals.length >= 4 && t5Wan <= -8000)
+        || (trustSellVsForeignBuy && tSellVals.length >= 3)
+      ) {
+        const tYi = (t5Wan / 10000).toFixed(1);
+        return {
+          type: 'sell',
+          tag: '疑ETF換股倒貨',
+          window: win.label,
+          pattern: 'season_sell',
+          reason: `正值${win.label}，投信連續大賣（近5日${tYi}億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！`
+        };
+      }
+
+      return null;
+    }
+
     function applyInstitutionalToStock(stock, inst) {
       if (!stock || !inst) return;
       stock.instFlow = inst;
@@ -1944,7 +2045,7 @@
       if (inst.trust_5d !== undefined && inst.trust_5d !== null) stock.trust_5d = inst.trust_5d;
       if (inst.foreign_20d !== undefined && inst.foreign_20d !== null) stock.foreign_20d = inst.foreign_20d;
       if (inst.trust_20d !== undefined && inst.trust_20d !== null) stock.trust_20d = inst.trust_20d;
-      stock.tags = (stock.tags || []).filter(t => !/^(🏦|外資認真連|投信認真連|外資投信一起買|外資連\d+賣|投信連\d+賣)/.test(t));
+      stock.tags = (stock.tags || []).filter(t => !/^(🏦|🔄|⚠️|外資認真連|投信認真連|外資投信一起買|外資連\d+賣|投信連\d+賣|疑ETF換股)/.test(t));
       // 若外資／投信已轉賣或停止連買，清掉舊快照遺留的「默默偷買」標籤避免誤導
       if (inst.foreignStreak <= 0 && inst.trustStreak <= 0) {
         stock.tags = stock.tags.filter(t => !/默默偷買/.test(t));
@@ -1961,6 +2062,12 @@
       }
       if (inst.trustStreak <= -3) {
         stock.tags.push(`投信連${Math.abs(inst.trustStreak)}賣`);
+      }
+
+      const etfReb = detectEtfRebalanceForStock(stock);
+      stock.etfRebalance = etfReb;
+      if (etfReb && etfReb.tag) {
+        stock.tags.unshift(etfReb.tag);
       }
     }
 
@@ -3025,12 +3132,26 @@
             `;
           }).join('');
 
+          const etfReb = detectEtfRebalanceForStock(stock);
+          const etfRebHtml = etfReb
+            ? (etfReb.type === 'sell'
+              ? `<div class="mb-2 p-2.5 rounded-lg bg-emerald-950/55 border border-emerald-500/60 text-[11px] text-emerald-200 leading-relaxed">
+                   <div class="font-bold flex items-center gap-1 mb-0.5">${renderSignalArrow(false, 'xs')}<span>🔄 ${escapeHTML(etfReb.tag)}（${escapeHTML(etfReb.window || 'ETF換股期')}）</span></div>
+                   <div class="text-emerald-200/90">${escapeHTML(etfReb.reason)}</div>
+                 </div>`
+              : `<div class="mb-2 p-2.5 rounded-lg bg-amber-950/60 border border-amber-500/65 text-[11px] text-amber-200 leading-relaxed">
+                   <div class="font-bold mb-0.5">🔄 ${escapeHTML(etfReb.tag)}（${escapeHTML(etfReb.window || 'ETF換股期')}）</div>
+                   <div class="text-amber-100/90">${escapeHTML(etfReb.reason)}</div>
+                 </div>`)
+            : '';
+
           return `
             <div class="p-3 rounded-xl bg-slate-800/50 border border-slate-700/70">
               <div class="flex items-center justify-between gap-1.5 flex-wrap mb-2">
                 <span class="font-bold text-white">🏦 大老闆（外資・投信）最近買賣紀錄</span>
                 <div class="flex items-center gap-1 flex-wrap text-[10px]">${badges.join('')}</div>
               </div>
+              ${etfRebHtml}
               ${sumStripHtml}
               <table class="w-full text-[11px]">
                 <thead>
@@ -3745,7 +3866,7 @@
      * - 溫和提醒：琥珀黃（目標價、盤中微跌破先看收盤）
      */
     function renderBadgeHTML(tag) {
-      const cleanTag = String(tag || '').replace(/^[🔥💎🚨⚠️🔴🟢🏦🎯]+\s*/u, '');
+      const cleanTag = String(tag || '').replace(/^[🔥💎🚨⚠️🔴🟢🏦🎯🔄]+\s*/u, '');
 
       if (/到達下車目標/.test(tag)) {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-950/90 text-amber-200 border border-amber-400">🎯 ${escapeHTML(cleanTag)}</span>`;
@@ -3755,6 +3876,9 @@
       }
       if (/觸及跌停/.test(tag)) {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-white text-emerald-800 shadow-xs">${renderSignalArrow(false, 'xs')}<span>${escapeHTML(cleanTag)}</span></span>`;
+      }
+      if (/疑ETF換股買盤/.test(tag)) {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-950/90 text-amber-200 border border-amber-500/80">🔄 ${escapeHTML(cleanTag)}</span>`;
       }
       if (/盤中稍微跌破/.test(tag)) {
         return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-950/80 text-amber-200 border border-amber-500/70">⏰ ${escapeHTML(cleanTag)}</span>`;
@@ -3980,6 +4104,17 @@
         }
       }
 
+      const etfBanner = document.getElementById('etfRebalanceBanner');
+      if (etfBanner) {
+        const win = getEtfRebalanceWindow(getLatestExpectedInstDate() || appState.backendTradeDate || appState.dataDate);
+        if (appState.mainTab === 'gems' && win.active) {
+          etfBanner.classList.remove('hidden');
+          etfBanner.innerHTML = `🔄 目前正值 <b>${escapeHTML(win.label)}</b>：卡片若有標記 <span class="font-bold text-amber-100">「疑ETF換股買盤」</span>，代表投信可能是被動換股買進，換股結束後買盤可能突然停手，記得先觀察別急著追喔！`;
+        } else {
+          etfBanner.classList.add('hidden');
+        }
+      }
+
       const currentList = getActiveDataset();
       let buyCnt = 0, fireCnt = 0, warnCnt = 0;
       currentList.forEach(s => {
@@ -4198,7 +4333,11 @@
           noteSubInfo = `<div class="text-[11px] text-slate-400 mt-0.5">💼 有買 ${note.shares} 股</div>`;
         }
 
-        const cardAlerts = [...(stock.tags || [])];
+        const cardAlerts = [...(stock.tags || [])].filter(t => !/疑ETF換股/.test(t));
+        const etfRebCard = detectEtfRebalanceForStock(stock);
+        if (etfRebCard && etfRebCard.tag) {
+          cardAlerts.unshift(etfRebCard.tag);
+        }
         if (bias20 >= 12 && !cardAlerts.some(t => /漲太快/.test(t))) {
           cardAlerts.unshift('漲太快先別追');
         }

@@ -274,7 +274,8 @@
         "safe": true
       },
       "industry": "半導體",
-      "companyDesc": "依客戶之訂單與其提供之產品設計說明，以從事製造與銷售積體電路、以及其他晶圓半導體裝置。提供前述產品之封裝與測試服務、積體電、路之電腦輔助設計技術服務。提供製造光罩及其設計服務。"
+      "companyDesc": "依客戶之訂單與其提供之產品設計說明，以從事製造與銷售積體電路、以及其他晶圓半導體裝置。提供前述產品之封裝與測試服務、積體電、路之電腦輔助設計技術服務。提供製造光罩及其設計服務。",
+      "etfRebalance": null
     },
     {
       "code": "2454",
@@ -466,6 +467,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股倒貨",
         "外資認真連5買"
       ],
       "gates": {
@@ -476,7 +478,14 @@
         "safe": true
       },
       "industry": "半導體",
-      "companyDesc": "多媒體IC 、電腦週邊IC、高階消費性IC、其他特殊應用IC"
+      "companyDesc": "多媒體IC 、電腦週邊IC、高階消費性IC、其他特殊應用IC",
+      "etfRebalance": {
+        "type": "sell",
+        "tag": "疑ETF換股倒貨",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_sell",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-62.3億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
+      }
     },
     {
       "code": "3661",
@@ -668,6 +677,7 @@
       "buyMode": null,
       "overheated": true,
       "tags": [
+        "疑ETF換股買盤",
         "跑贏大盤+23%",
         "短中平均線排隊往上",
         "投信認真連17買",
@@ -681,7 +691,14 @@
         "safe": true
       },
       "industry": "半導體",
-      "companyDesc": "專業特殊應用積體電路(Application Specific IC, ASIC)、系統單晶片(System-on-Chip; SoC)設計及製造生產"
+      "companyDesc": "專業特殊應用積體電路(Application Specific IC, ASIC)、系統單晶片(System-on-Chip; SoC)設計及製造生產",
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+30.9億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
+      }
     },
     {
       "code": "2303",
@@ -873,6 +890,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股買盤",
         "投信認真連3買"
       ],
       "gates": {
@@ -883,7 +901,14 @@
         "safe": true
       },
       "industry": "半導體",
-      "companyDesc": "積體電路、各種半導體相關零組件"
+      "companyDesc": "積體電路、各種半導體相關零組件",
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "counter_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信大買（+54.8億）但外資反向大賣（-46.0億）出現土洋對作，高度疑似 ETF 換股接盤，小心換股結束後拉回！"
+      }
     },
     {
       "code": "4967",
@@ -1086,7 +1111,8 @@
         "safe": false
       },
       "industry": "半導體",
-      "companyDesc": "電子零組件製造業、電腦及其週邊設備之買賣業務、一般電子材料,電子產品之買賣業務"
+      "companyDesc": "電子零組件製造業、電腦及其週邊設備之買賣業務、一般電子材料,電子產品之買賣業務",
+      "etfRebalance": null
     },
     {
       "code": "6237",
@@ -1288,7 +1314,8 @@
         "safe": false
       },
       "industry": "半導體",
-      "companyDesc": "積體電路設計與製造"
+      "companyDesc": "積體電路設計與製造",
+      "etfRebalance": null
     },
     {
       "code": "7769",
@@ -1492,7 +1519,8 @@
         "safe": false
       },
       "industry": "半導體",
-      "companyDesc": "IC測試分選機及其相關設備整合性解決方案"
+      "companyDesc": "IC測試分選機及其相關設備整合性解決方案",
+      "etfRebalance": null
     },
     {
       "code": "2308",
@@ -1684,6 +1712,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股買盤",
         "投信認真連5買",
         "假便宜別接刀",
         "壞消息避開×1"
@@ -1696,7 +1725,14 @@
         "safe": false
       },
       "industry": "電子零組件",
-      "companyDesc": "電源供應系統、無刷直流風扇、散熱系統、微型化關鍵零組件、電動車電源相關系統、工業自動化、視訊顯示、資訊、網路通訊、消費性電子、可再生能源應用、智慧樓宇管理與控制解決方案等"
+      "companyDesc": "電源供應系統、無刷直流風扇、散熱系統、微型化關鍵零組件、電動車電源相關系統、工業自動化、視訊顯示、資訊、網路通訊、消費性電子、可再生能源應用、智慧樓宇管理與控制解決方案等",
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+23.4億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
+      }
     },
     {
       "code": "2421",
@@ -1898,7 +1934,8 @@
         "safe": true
       },
       "industry": "電子零組件",
-      "companyDesc": "電子零組件製造業,其他電機及電子機械器材製造業,機械設備製造業、發電,輸電,配電機械製造業,電器及視聽電子產品製造業,國際貿易業、除許可業務外，得經營法令非禁止或限制之業務"
+      "companyDesc": "電子零組件製造業,其他電機及電子機械器材製造業,機械設備製造業、發電,輸電,配電機械製造業,電器及視聽電子產品製造業,國際貿易業、除許可業務外，得經營法令非禁止或限制之業務",
+      "etfRebalance": null
     },
     {
       "code": "4958",
@@ -2090,6 +2127,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股倒貨",
         "外資認真連2買"
       ],
       "gates": {
@@ -2100,7 +2138,14 @@
         "safe": true
       },
       "industry": "電子零組件",
-      "companyDesc": "PCB"
+      "companyDesc": "PCB",
+      "etfRebalance": {
+        "type": "sell",
+        "tag": "疑ETF換股倒貨",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_sell",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-28.9億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
+      }
     },
     {
       "code": "4977",
@@ -2302,7 +2347,8 @@
         "safe": true
       },
       "industry": "通訊網路",
-      "companyDesc": "設計、研發、生產及銷售光收發模組"
+      "companyDesc": "設計、研發、生產及銷售光收發模組",
+      "etfRebalance": null
     },
     {
       "code": "1504",
@@ -2505,7 +2551,8 @@
         "safe": true
       },
       "industry": "電機機械",
-      "companyDesc": "各種電氣,運輸,產業,冷凍空調,電子,事務等及其附件之產銷承裝等、各種通信器材,家庭電氣用具等及其附件之產銷承裝等;餐廳業務經營、有關事業之代理,代辦及委託業務;有關進出口貿易及代理業務之…"
+      "companyDesc": "各種電氣,運輸,產業,冷凍空調,電子,事務等及其附件之產銷承裝等、各種通信器材,家庭電氣用具等及其附件之產銷承裝等;餐廳業務經營、有關事業之代理,代辦及委託業務;有關進出口貿易及代理業務之…",
+      "etfRebalance": null
     },
     {
       "code": "2002",
@@ -2707,7 +2754,8 @@
         "safe": true
       },
       "industry": "鋼鐵",
-      "companyDesc": "鋼品設計製造買賣儲運及其他相關業務(含輕金屬,尖端材料)、鋼廠之籌建、鋼鐵及相關工業之工程顧問管理諮詢"
+      "companyDesc": "鋼品設計製造買賣儲運及其他相關業務(含輕金屬,尖端材料)、鋼廠之籌建、鋼鐵及相關工業之工程顧問管理諮詢",
+      "etfRebalance": null
     },
     {
       "code": "2022",
@@ -2909,7 +2957,8 @@
         "safe": false
       },
       "industry": "鋼鐵",
-      "companyDesc": "螺絲、球化線材、機械零件"
+      "companyDesc": "螺絲、球化線材、機械零件",
+      "etfRebalance": null
     },
     {
       "code": "2201",
@@ -3111,7 +3160,8 @@
         "safe": true
       },
       "industry": "汽車",
-      "companyDesc": "汽車、零件、保修及其他"
+      "companyDesc": "汽車、零件、保修及其他",
+      "etfRebalance": null
     }
   ],
   "treasurePicks": [
@@ -3305,6 +3355,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股買盤",
         "外資投信默默偷買",
         "跑贏大盤+12%",
         "短中平均線排隊往上",
@@ -3320,7 +3371,14 @@
       "finalScore": 144.0,
       "reason": "外資投信同步偷買(近5日+12.5億)・離月線+6.1%・人潮0.8倍",
       "industry": "航運",
-      "companyDesc": "國內外水上貨運、客運業務之經營、倉庫、碼頭、拖船、駁船、貨櫃集散場站業務之經營、船舶、貨櫃及車架之修理、租賃、買賣業務之經營"
+      "companyDesc": "國內外水上貨運、客運業務之經營、倉庫、碼頭、拖船、駁船、貨櫃集散場站業務之經營、船舶、貨櫃及車架之修理、租賃、買賣業務之經營",
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "mechanical_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信近5日每天等量機械式買進（累計+7.9億），高度疑似 ETF 換股被動建倉，換股結束後買盤可能突然停手！"
+      }
     },
     {
       "code": "2207",
@@ -3512,6 +3570,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股買盤",
         "投信默默偷買",
         "跑贏大盤+10%",
         "短中平均線排隊往上",
@@ -3527,7 +3586,14 @@
       "finalScore": 142.0,
       "reason": "投信連5買(近5日+3.1億)・離月線+6.4%・人潮0.9倍",
       "industry": "汽車",
-      "companyDesc": "各種車輛、車輛用冷暖氣機及其零件之裝配、買賣、修理、保養、進出口業務"
+      "companyDesc": "各種車輛、車輛用冷暖氣機及其零件之裝配、買賣、修理、保養、進出口業務",
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "mechanical_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信近5日每天等量機械式買進（累計+3.1億），高度疑似 ETF 換股被動建倉，換股結束後買盤可能突然停手！"
+      }
     },
     {
       "code": "3006",
@@ -3733,7 +3799,8 @@
       "finalScore": 125.9,
       "reason": "外資連5買(近5日+6.4億)・離月線+0.3%・人潮0.9倍",
       "industry": "半導體",
-      "companyDesc": "動、靜態隨機存取記憶體(DRAM/SRAM)、快閃記憶體(FLASH)、類比積體電路、類比與數位混合積體電路、與本公司業務相關之產品設計及研發之技術服務"
+      "companyDesc": "動、靜態隨機存取記憶體(DRAM/SRAM)、快閃記憶體(FLASH)、類比積體電路、類比與數位混合積體電路、與本公司業務相關之產品設計及研發之技術服務",
+      "etfRebalance": null
     },
     {
       "code": "6191",
@@ -3939,7 +4006,8 @@
       "finalScore": 119.7,
       "reason": "外資連6買(近5日+1.5億)・離月線+3.9%・人潮1.2倍",
       "industry": "電子零組件",
-      "companyDesc": "印刷電路板及組裝、資訊軟體服務業有線通信機械器材製造業無線通信機械器材製造業等"
+      "companyDesc": "印刷電路板及組裝、資訊軟體服務業有線通信機械器材製造業無線通信機械器材製造業等",
+      "etfRebalance": null
     },
     {
       "code": "6146",
@@ -4146,7 +4214,8 @@
       "finalScore": 118.9,
       "reason": "外資連7買(近5日+1.2億)・離月線+5.9%・人潮1.4倍",
       "industry": "其他電子",
-      "companyDesc": "無線網通及行動通訊產品之射頻、天線性能及符合性標準測試及認證、電磁相容(EMC)及產品安全規範(SAFETY)之測試及認證、電子零組件之買賣"
+      "companyDesc": "無線網通及行動通訊產品之射頻、天線性能及符合性標準測試及認證、電磁相容(EMC)及產品安全規範(SAFETY)之測試及認證、電子零組件之買賣",
+      "etfRebalance": null
     },
     {
       "code": "3013",
@@ -4353,7 +4422,8 @@
       "finalScore": 113.3,
       "reason": "外資連6買(近5日+0.6億)・離月線+4.8%・人潮1.1倍",
       "industry": "電腦週邊",
-      "companyDesc": "PC、NB、Server、TV及行動產品等機構件與沖壓、射出、組裝、銷售、精密模具設計製造銷售"
+      "companyDesc": "PC、NB、Server、TV及行動產品等機構件與沖壓、射出、組裝、銷售、精密模具設計製造銷售",
+      "etfRebalance": null
     },
     {
       "code": "6446",
@@ -4545,6 +4615,7 @@
       "buyMode": "breakout",
       "overheated": false,
       "tags": [
+        "疑ETF換股買盤",
         "可以考慮買・剛突破",
         "跑贏大盤+19%",
         "短中平均線排隊往上",
@@ -4560,7 +4631,14 @@
       "finalScore": 167.0,
       "reason": "外資投信一起買・人潮1.5倍・跑贏大盤+19%",
       "industry": "生技",
-      "companyDesc": "從事新藥之研究、開發、生產與銷售"
+      "companyDesc": "從事新藥之研究、開發、生產與銷售",
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+9.0億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
+      }
     },
     {
       "code": "3673",
@@ -4765,7 +4843,13 @@
       "finalScore": 53.3,
       "reason": "外資認真連2買・人潮1.2倍・跑贏大盤+8%",
       "industry": "光電",
-      "companyDesc": "觸控感應器、觸控模組、觸控螢幕、ITO玻璃及保護玻璃相關產品之研發、生產及銷售。"
+      "companyDesc": "觸控感應器、觸控模組、觸控螢幕、ITO玻璃及保護玻璃相關產品之研發、生產及銷售。",
+      "etfRebalance": null
     }
-  ]
+  ],
+  "etfRebalanceWindow": {
+    "active": true,
+    "label": "11～12月高股息/年底ETF換股期",
+    "isHighDiv": true
+  }
 }
