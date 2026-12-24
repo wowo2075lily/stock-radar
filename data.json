@@ -1,6 +1,6 @@
 {
   "tradeDate": "2026-12-24",
-  "updatedAt": "2026-12-24 17:21",
+  "updatedAt": "2026-12-24 22:17",
   "etfRebalanceWindow": {
     "active": true,
     "label": "11～12月高股息/年底ETF換股期",
@@ -11,7 +11,7 @@
     "isGood": true,
     "badge": "昨晚美國科技股大漲・早盤順風但別硬追",
     "advice": "昨晚美國科技股與台積電美股都很強，下一個台股早盤容易直接開高，記住不要衝動追最高價，等拉回或看盤後挖寶名單。",
-    "updatedAt": "12/24 17:21",
+    "updatedAt": "12/24 22:17",
     "usTradeDate": "12/23(三)",
     "marketState": "closed",
     "stateLabel": "美股 12/23(三) 已收盤",
@@ -127,18 +127,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -3411,
-      "trustToday": -67,
-      "dealerToday": 438,
-      "foreignAmtWan": -723132.0,
-      "trustAmtWan": -14204.0,
-      "foreignStreak": -2,
-      "trustStreak": -1,
-      "foreign_5d": 2051,
-      "trust_5d": -1449,
-      "foreign_20d": -65326,
-      "trust_20d": -3937,
+      "foreignToday": 3015,
+      "trustToday": 134,
+      "dealerToday": 653,
+      "foreignAmtWan": 639180.0,
+      "trustAmtWan": 28408.0,
+      "foreignStreak": 1,
+      "trustStreak": 1,
+      "foreign_5d": 5903,
+      "trust_5d": -1796,
+      "foreign_20d": -44177,
+      "trust_20d": -4979,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 3015,
+          "trust": 134,
+          "dealer": 653
+        },
         {
           "date": "2026-12-23",
           "foreign": -3411,
@@ -252,12 +258,6 @@
           "foreign": -8711,
           "trust": 912,
           "dealer": 592
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -18134,
-          "trust": 1176,
-          "dealer": 1461
         }
       ],
       "etfRebalance": null,
@@ -274,7 +274,7 @@
       ],
       "gates": {
         "trend": false,
-        "chip": false,
+        "chip": true,
         "position": false,
         "trigger": false,
         "safe": true
@@ -330,18 +330,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -54,
-      "trustToday": -638,
-      "dealerToday": -28,
-      "foreignAmtWan": -18981.0,
-      "trustAmtWan": -224257.0,
-      "foreignStreak": -1,
-      "trustStreak": -5,
-      "foreign_5d": 6000,
-      "trust_5d": -2388,
-      "foreign_20d": 5176,
-      "trust_20d": -2889,
+      "foreignToday": 500,
+      "trustToday": -514,
+      "dealerToday": 187,
+      "foreignAmtWan": 175750.0,
+      "trustAmtWan": -180671.0,
+      "foreignStreak": 1,
+      "trustStreak": -6,
+      "foreign_5d": 4950,
+      "trust_5d": -2342,
+      "foreign_20d": 6320,
+      "trust_20d": -3977,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 500,
+          "trust": -514,
+          "dealer": 187
+        },
         {
           "date": "2026-12-23",
           "foreign": -54,
@@ -455,12 +461,6 @@
           "foreign": -325,
           "trust": 34,
           "dealer": -62
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -644,
-          "trust": 574,
-          "dealer": 98
         }
       ],
       "etfRebalance": {
@@ -468,7 +468,7 @@
         "tag": "疑ETF換股倒貨",
         "window": "11～12月高股息/年底ETF換股期",
         "pattern": "season_sell",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-83.9億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-82.3億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
       },
       "ignition": false,
       "ruleA": false,
@@ -541,18 +541,24 @@
         "up",
         "up"
       ],
-      "foreignToday": 140,
-      "trustToday": -108,
-      "dealerToday": -65,
-      "foreignAmtWan": 57750.0,
-      "trustAmtWan": -44550.0,
-      "foreignStreak": 1,
-      "trustStreak": -1,
-      "foreign_5d": 602,
-      "trust_5d": 507,
-      "foreign_20d": 1379,
-      "trust_20d": 2230,
+      "foreignToday": 220,
+      "trustToday": -263,
+      "dealerToday": -15,
+      "foreignAmtWan": 90750.0,
+      "trustAmtWan": -108487.5,
+      "foreignStreak": 2,
+      "trustStreak": -2,
+      "foreign_5d": 436,
+      "trust_5d": 102,
+      "foreign_20d": 2265,
+      "trust_20d": 1843,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 220,
+          "trust": -263,
+          "dealer": -15
+        },
         {
           "date": "2026-12-23",
           "foreign": 140,
@@ -666,21 +672,9 @@
           "foreign": -208,
           "trust": -6,
           "dealer": -41
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -666,
-          "trust": 124,
-          "dealer": 40
         }
       ],
-      "etfRebalance": {
-        "type": "buy",
-        "tag": "疑ETF換股買盤",
-        "window": "11～12月高股息/年底ETF換股期",
-        "pattern": "season_buy",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+20.9億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
-      },
+      "etfRebalance": null,
       "ignition": false,
       "ruleA": false,
       "valueTrap": false,
@@ -690,7 +684,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
-        "疑ETF換股買盤"
+        "外資認真連2買"
       ],
       "gates": {
         "trend": false,
@@ -750,18 +744,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -24383,
-      "trustToday": 20448,
-      "dealerToday": 418,
-      "foreignAmtWan": -200672.1,
-      "trustAmtWan": 168287.0,
-      "foreignStreak": -4,
-      "trustStreak": 4,
-      "foreign_5d": -95634,
-      "trust_5d": 87045,
-      "foreign_20d": -143929,
-      "trust_20d": 155734,
+      "foreignToday": -13936,
+      "trustToday": 10620,
+      "dealerToday": 950,
+      "foreignAmtWan": -114693.3,
+      "trustAmtWan": 87402.6,
+      "foreignStreak": -5,
+      "trustStreak": 5,
+      "foreign_5d": -111255,
+      "trust_5d": 98806,
+      "foreign_20d": -135961,
+      "trust_20d": 155856,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": -13936,
+          "trust": 10620,
+          "dealer": 950
+        },
         {
           "date": "2026-12-23",
           "foreign": -24383,
@@ -875,12 +875,6 @@
           "foreign": -17426,
           "trust": 18671,
           "dealer": -1103
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -21904,
-          "trust": 10498,
-          "dealer": 1150
         }
       ],
       "etfRebalance": {
@@ -888,7 +882,7 @@
         "tag": "疑ETF換股買盤",
         "window": "11～12月高股息/年底ETF換股期",
         "pattern": "mechanical_buy",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信近5日每天等量機械式買進（累計+71.6億），高度疑似 ETF 換股被動建倉，換股結束後買盤可能突然停手！"
+        "reason": "正值11～12月高股息/年底ETF換股期，投信近5日每天等量機械式買進（累計+81.3億），高度疑似 ETF 換股被動建倉，換股結束後買盤可能突然停手！"
       },
       "ignition": false,
       "ruleA": false,
@@ -900,7 +894,7 @@
       "overheated": false,
       "tags": [
         "疑ETF換股買盤",
-        "投信認真連4買",
+        "投信認真連5買",
         "假便宜別接刀",
         "壞消息避開×1"
       ],
@@ -962,18 +956,24 @@
         "down",
         "down"
       ],
-      "foreignToday": 80,
-      "trustToday": -81,
-      "dealerToday": -14,
-      "foreignAmtWan": 1684.0,
-      "trustAmtWan": -1705.0,
-      "foreignStreak": 1,
-      "trustStreak": -2,
-      "foreign_5d": 311,
-      "trust_5d": -134,
-      "foreign_20d": 1076,
-      "trust_20d": -238,
+      "foreignToday": -31,
+      "trustToday": 0,
+      "dealerToday": 0,
+      "foreignAmtWan": -652.5,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 0,
+      "trustStreak": 0,
+      "foreign_5d": 226,
+      "trust_5d": -160,
+      "foreign_20d": 721,
+      "trust_20d": -310,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": -31,
+          "trust": 0,
+          "dealer": 0
+        },
         {
           "date": "2026-12-23",
           "foreign": 80,
@@ -1087,12 +1087,6 @@
           "foreign": -30,
           "trust": 69,
           "dealer": -29
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 324,
-          "trust": 72,
-          "dealer": 56
         }
       ],
       "etfRebalance": null,
@@ -1371,18 +1365,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -120,
-      "trustToday": 8,
-      "dealerToday": 7,
-      "foreignAmtWan": -29400.0,
-      "trustAmtWan": 1960.0,
-      "foreignStreak": -1,
-      "trustStreak": 1,
-      "foreign_5d": -505,
-      "trust_5d": -180,
-      "foreign_20d": -617,
-      "trust_20d": -719,
+      "foreignToday": 19,
+      "trustToday": -66,
+      "dealerToday": 2,
+      "foreignAmtWan": 4655.0,
+      "trustAmtWan": -16170.0,
+      "foreignStreak": 1,
+      "trustStreak": -1,
+      "foreign_5d": 135,
+      "trust_5d": -394,
+      "foreign_20d": -759,
+      "trust_20d": -494,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 19,
+          "trust": -66,
+          "dealer": 2
+        },
         {
           "date": "2026-12-23",
           "foreign": -120,
@@ -1496,15 +1496,15 @@
           "foreign": 94,
           "trust": -274,
           "dealer": 20
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 161,
-          "trust": -291,
-          "dealer": 65
         }
       ],
-      "etfRebalance": null,
+      "etfRebalance": {
+        "type": "sell",
+        "tag": "疑ETF換股倒貨",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_sell",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-9.7億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
+      },
       "ignition": false,
       "ruleA": false,
       "valueTrap": true,
@@ -1514,6 +1514,7 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股倒貨",
         "假便宜別接刀",
         "壞消息避開×1"
       ],
@@ -1575,18 +1576,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -880,
-      "trustToday": -142,
-      "dealerToday": -1,
-      "foreignAmtWan": -91080.0,
-      "trustAmtWan": -14697.0,
-      "foreignStreak": -2,
-      "trustStreak": -1,
-      "foreign_5d": 560,
-      "trust_5d": 1739,
-      "foreign_20d": -3716,
-      "trust_20d": -4845,
+      "foreignToday": 862,
+      "trustToday": -107,
+      "dealerToday": 130,
+      "foreignAmtWan": 89217.0,
+      "trustAmtWan": -11074.5,
+      "foreignStreak": 1,
+      "trustStreak": -2,
+      "foreign_5d": 941,
+      "trust_5d": 1288,
+      "foreign_20d": 1559,
+      "trust_20d": -6145,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 862,
+          "trust": -107,
+          "dealer": 130
+        },
         {
           "date": "2026-12-23",
           "foreign": -880,
@@ -1700,40 +1707,26 @@
           "foreign": -2084,
           "trust": 41,
           "dealer": -40
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -4413,
-          "trust": 1193,
-          "dealer": 102
         }
       ],
-      "etfRebalance": {
-        "type": "buy",
-        "tag": "疑ETF換股買盤",
-        "window": "11～12月高股息/年底ETF換股期",
-        "pattern": "season_buy",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+18.0億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
-      },
+      "etfRebalance": null,
       "ignition": false,
       "ruleA": false,
-      "valueTrap": true,
+      "valueTrap": false,
       "bigPlayerExit": false,
       "climaxVolWarn": false,
-      "avoidCount": 1,
+      "avoidCount": 0,
       "buyMode": null,
       "overheated": false,
       "tags": [
-        "疑ETF換股買盤",
-        "假便宜別接刀",
-        "壞消息避開×1"
+        "還在整理先觀察"
       ],
       "gates": {
         "trend": false,
         "chip": false,
         "position": false,
         "trigger": false,
-        "safe": false
+        "safe": true
       },
       "industry": "電子零組件",
       "companyDesc": "電源供應系統、無刷直流風扇、散熱系統、微型化關鍵零組件、電動車電源相關系統、工業自動化、視訊顯示、資訊、網路通訊、消費性電子、可再生能源應用、智慧樓宇管理與控制解決方案等"
@@ -1786,18 +1779,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -113,
-      "trustToday": -7,
-      "dealerToday": -13,
-      "foreignAmtWan": -1378.6,
-      "trustAmtWan": -85.4,
-      "foreignStreak": -2,
+      "foreignToday": 186,
+      "trustToday": -1,
+      "dealerToday": 5,
+      "foreignAmtWan": 2269.2,
+      "trustAmtWan": -12.2,
+      "foreignStreak": 1,
       "trustStreak": 0,
-      "foreign_5d": 100,
-      "trust_5d": -15,
-      "foreign_20d": -342,
-      "trust_20d": -62,
+      "foreign_5d": 59,
+      "trust_5d": -9,
+      "foreign_20d": -125,
+      "trust_20d": -63,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 186,
+          "trust": -1,
+          "dealer": 5
+        },
         {
           "date": "2026-12-23",
           "foreign": -113,
@@ -1911,12 +1910,6 @@
           "foreign": -72,
           "trust": 0,
           "dealer": -1
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -31,
-          "trust": 0,
-          "dealer": 12
         }
       ],
       "etfRebalance": null,
@@ -1989,18 +1982,24 @@
         "down",
         "down"
       ],
-      "foreignToday": 3586,
-      "trustToday": -1096,
-      "dealerToday": -88,
-      "foreignAmtWan": 94132.5,
-      "trustAmtWan": -28770.0,
-      "foreignStreak": 3,
-      "trustStreak": -10,
-      "foreign_5d": 6853,
-      "trust_5d": -10902,
-      "foreign_20d": 21848,
-      "trust_20d": -17585,
+      "foreignToday": 4792,
+      "trustToday": -5588,
+      "dealerToday": 487,
+      "foreignAmtWan": 125790.0,
+      "trustAmtWan": -146685.0,
+      "foreignStreak": 4,
+      "trustStreak": -11,
+      "foreign_5d": 15569,
+      "trust_5d": -15731,
+      "foreign_20d": 26550,
+      "trust_20d": -25117,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 4792,
+          "trust": -5588,
+          "dealer": 487
+        },
         {
           "date": "2026-12-23",
           "foreign": 3586,
@@ -2114,12 +2113,6 @@
           "foreign": -2348,
           "trust": 1402,
           "dealer": -232
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 90,
-          "trust": 1944,
-          "dealer": 316
         }
       ],
       "etfRebalance": {
@@ -2127,26 +2120,28 @@
         "tag": "疑ETF換股倒貨",
         "window": "11～12月高股息/年底ETF換股期",
         "pattern": "season_sell",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-28.6億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續大賣（近5日-41.3億），疑似 ETF 換股剔除或減碼賣壓，先別急著接刀！"
       },
       "ignition": false,
       "ruleA": false,
-      "valueTrap": false,
+      "valueTrap": true,
       "bigPlayerExit": false,
       "climaxVolWarn": false,
-      "avoidCount": 0,
+      "avoidCount": 1,
       "buyMode": null,
       "overheated": false,
       "tags": [
         "疑ETF換股倒貨",
-        "外資認真連3買"
+        "外資認真連4買",
+        "假便宜別接刀",
+        "壞消息避開×1"
       ],
       "gates": {
         "trend": false,
-        "chip": true,
+        "chip": false,
         "position": false,
         "trigger": false,
-        "safe": true
+        "safe": false
       },
       "industry": "電子零組件",
       "companyDesc": "PCB"
@@ -2199,18 +2194,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -136,
+      "foreignToday": -118,
       "trustToday": 0,
-      "dealerToday": -33,
-      "foreignAmtWan": -1734.0,
+      "dealerToday": 11,
+      "foreignAmtWan": -1504.5,
       "trustAmtWan": 0.0,
-      "foreignStreak": -1,
+      "foreignStreak": -2,
       "trustStreak": 0,
-      "foreign_5d": 633,
+      "foreign_5d": 433,
       "trust_5d": 0,
-      "foreign_20d": 1837,
+      "foreign_20d": 2204,
       "trust_20d": 0,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": -118,
+          "trust": 0,
+          "dealer": 11
+        },
         {
           "date": "2026-12-23",
           "foreign": -136,
@@ -2324,12 +2325,6 @@
           "foreign": 1006,
           "trust": 0,
           "dealer": -99
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": -485,
-          "trust": 0,
-          "dealer": -10
         }
       ],
       "etfRebalance": null,
@@ -2403,18 +2398,24 @@
         "up",
         "down"
       ],
-      "foreignToday": 402,
-      "trustToday": -34,
-      "dealerToday": -77,
-      "foreignAmtWan": 2404.0,
-      "trustAmtWan": -203.3,
-      "foreignStreak": 6,
+      "foreignToday": 500,
+      "trustToday": 0,
+      "dealerToday": 0,
+      "foreignAmtWan": 2990.0,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 7,
       "trustStreak": 0,
-      "foreign_5d": 5604,
-      "trust_5d": -103,
-      "foreign_20d": 14634,
-      "trust_20d": -2526,
+      "foreign_5d": 5056,
+      "trust_5d": -62,
+      "foreign_20d": 13288,
+      "trust_20d": -2525,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 500,
+          "trust": 0,
+          "dealer": 0
+        },
         {
           "date": "2026-12-23",
           "foreign": 402,
@@ -2528,12 +2529,6 @@
           "foreign": 752,
           "trust": 0,
           "dealer": 98
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 1846,
-          "trust": -1,
-          "dealer": 208
         }
       ],
       "etfRebalance": null,
@@ -2547,7 +2542,7 @@
       "overheated": false,
       "tags": [
         "跑贏大盤+7%",
-        "外資認真連6買"
+        "外資認真連7買"
       ],
       "gates": {
         "trend": true,
@@ -2607,18 +2602,24 @@
         "up",
         "down"
       ],
-      "foreignToday": -1033,
-      "trustToday": 40,
-      "dealerToday": -416,
-      "foreignAmtWan": -1792.3,
-      "trustAmtWan": 69.4,
-      "foreignStreak": -1,
+      "foreignToday": -222,
+      "trustToday": 0,
+      "dealerToday": 46,
+      "foreignAmtWan": -385.2,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 0,
       "trustStreak": 0,
-      "foreign_5d": 2228,
-      "trust_5d": 5482,
-      "foreign_20d": -884,
-      "trust_20d": 963,
+      "foreign_5d": 3797,
+      "trust_5d": 5558,
+      "foreign_20d": -6537,
+      "trust_20d": 4609,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": -222,
+          "trust": 0,
+          "dealer": 46
+        },
         {
           "date": "2026-12-23",
           "foreign": -1033,
@@ -2732,12 +2733,6 @@
           "foreign": 4728,
           "trust": 44,
           "dealer": 1070
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 5431,
-          "trust": -3646,
-          "dealer": 1011
         }
       ],
       "etfRebalance": null,
@@ -2810,18 +2805,24 @@
         "down",
         "down"
       ],
-      "foreignToday": -7,
+      "foreignToday": -44,
       "trustToday": 0,
       "dealerToday": 0,
-      "foreignAmtWan": -3.8,
+      "foreignAmtWan": -23.8,
       "trustAmtWan": 0.0,
-      "foreignStreak": 0,
+      "foreignStreak": -1,
       "trustStreak": 0,
-      "foreign_5d": 134,
+      "foreign_5d": 90,
       "trust_5d": 0,
-      "foreign_20d": 6,
+      "foreign_20d": -64,
       "trust_20d": 0,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": -44,
+          "trust": 0,
+          "dealer": 0
+        },
         {
           "date": "2026-12-23",
           "foreign": -7,
@@ -2935,12 +2936,6 @@
           "foreign": 32,
           "trust": 0,
           "dealer": 2
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 26,
-          "trust": 0,
-          "dealer": 4
         }
       ],
       "etfRebalance": null,
@@ -3013,18 +3008,24 @@
         "down",
         "down"
       ],
-      "foreignToday": 168,
+      "foreignToday": 35,
       "trustToday": 0,
-      "dealerToday": -7,
-      "foreignAmtWan": 400.7,
+      "dealerToday": 37,
+      "foreignAmtWan": 83.5,
       "trustAmtWan": 0.0,
-      "foreignStreak": 4,
+      "foreignStreak": 0,
       "trustStreak": 0,
-      "foreign_5d": 609,
-      "trust_5d": 5,
-      "foreign_20d": 1567,
+      "foreign_5d": 1384,
+      "trust_5d": 10,
+      "foreign_20d": 1300,
       "trust_20d": 6,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 35,
+          "trust": 0,
+          "dealer": 37
+        },
         {
           "date": "2026-12-23",
           "foreign": 168,
@@ -3138,12 +3139,6 @@
           "foreign": 65,
           "trust": 0,
           "dealer": 36
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 302,
-          "trust": 0,
-          "dealer": 33
         }
       ],
       "etfRebalance": null,
@@ -3156,11 +3151,11 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
-        "外資認真連4買"
+        "還在整理先觀察"
       ],
       "gates": {
         "trend": false,
-        "chip": true,
+        "chip": false,
         "position": false,
         "trigger": false,
         "safe": true
@@ -3218,12 +3213,12 @@
         "up",
         "up"
       ],
-      "foreignToday": 131,
+      "foreignToday": 187,
       "trustToday": 0,
-      "dealerToday": -8,
-      "foreignAmtWan": 1213.1,
+      "dealerToday": 6,
+      "foreignAmtWan": 1731.6,
       "trustAmtWan": 0.0,
-      "foreignStreak": 3,
+      "foreignStreak": 4,
       "trustStreak": 0,
       "foreign_5d": 36032,
       "trust_5d": 0,
@@ -3364,7 +3359,7 @@
         "外資默默偷買",
         "跑贏大盤+10%",
         "短中平均線排隊往上",
-        "外資認真連3買"
+        "外資認真連4買"
       ],
       "gates": {
         "trend": true,
@@ -3374,7 +3369,7 @@
         "safe": true
       },
       "finalScore": 117.0,
-      "reason": "外資連3買(近5日+33.4億)・離月線+6.7%・人潮0.6倍",
+      "reason": "外資連4買(近5日+33.4億)・離月線+6.7%・人潮0.6倍",
       "industry": "營建",
       "companyDesc": "集合住宅商辦大樓等建築工程總承包、晶圓廠、封測廠等高科技廠房工程總承包、捷運、道路等交通工程統包及總承包"
     },
@@ -3426,13 +3421,13 @@
         "up",
         "up"
       ],
-      "foreignToday": 33,
-      "trustToday": 0,
-      "dealerToday": 14,
-      "foreignAmtWan": 957.0,
-      "trustAmtWan": 0.0,
-      "foreignStreak": 5,
-      "trustStreak": 0,
+      "foreignToday": 36,
+      "trustToday": 70,
+      "dealerToday": -12,
+      "foreignAmtWan": 1044.0,
+      "trustAmtWan": 2030.0,
+      "foreignStreak": 6,
+      "trustStreak": 1,
       "foreign_5d": 421,
       "trust_5d": 114,
       "foreign_20d": 956,
@@ -3571,7 +3566,7 @@
       "tags": [
         "外資默默偷買",
         "跑贏大盤+11%",
-        "外資認真連5買"
+        "外資認真連6買"
       ],
       "gates": {
         "trend": true,
@@ -3580,190 +3575,190 @@
         "trigger": true,
         "safe": true
       },
-      "finalScore": 108.2,
-      "reason": "外資連5買(近5日+1.8億)・離月線+3.3%・人潮0.5倍",
+      "finalScore": 113.3,
+      "reason": "外資連6買(近5日+1.2億)・離月線+3.3%・人潮0.5倍",
       "industry": "運動休閒",
       "companyDesc": "高爾夫球桿頭等各項金屬製品之製造加工裝配買賣業務、高爾夫球具(桿、握把、頭)之裝配及買賣業務"
     },
     {
-      "code": "5309",
-      "name": "系統電",
-      "market": "otc",
+      "code": "5522",
+      "name": "遠雄",
+      "market": "tse",
       "group": "🤫 法人偷買",
       "date": "2026-12-24",
-      "open": 47.35,
-      "high": 47.95,
-      "low": 46.35,
-      "close": 47.25,
-      "prevClose": 46.75,
-      "change": 0.5,
-      "changePct": 1.07,
-      "volToday": 1533,
-      "volMa5": 2278,
-      "volRatio": 0.67,
-      "turnoverTodayWan": 7241.2,
-      "avgTurnover5dWan": 10922.6,
+      "open": 65.2,
+      "high": 65.5,
+      "low": 64.8,
+      "close": 65.5,
+      "prevClose": 65.7,
+      "change": -0.2,
+      "changePct": -0.3,
+      "volToday": 599,
+      "volMa5": 989,
+      "volRatio": 0.61,
+      "turnoverTodayWan": 3920.5,
+      "avgTurnover5dWan": 6351.2,
       "lowLiquidity": false,
-      "ma5": 47.67,
-      "ma10": 46.64,
-      "ma20": 46.01,
-      "ma60": 54.95,
+      "ma5": 65.04,
+      "ma10": 62.92,
+      "ma20": 63.06,
+      "ma60": 61.29,
       "maAligned": false,
       "ma60Cap": false,
-      "defensePrice": 46.01,
-      "defenseText": "安全保護線 46.01 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 47.24,
-      "isRedK": false,
-      "closePos": 0.56,
-      "kbarGood": false,
-      "highDropPct": 1.46,
-      "drawdownPct": 3.3,
-      "range20Pct": 25.1,
-      "bias20d": 2.7,
-      "rs20": 18.44,
+      "defensePrice": 63.06,
+      "defenseText": "安全保護線 63.06 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 65.45,
+      "isRedK": true,
+      "closePos": 1.0,
+      "kbarGood": true,
+      "highDropPct": 0.0,
+      "drawdownPct": 0.3,
+      "range20Pct": 9.5,
+      "bias20d": 3.9,
+      "rs20": 8.83,
       "beatMarket": true,
       "oscGreenDays": 0,
       "lights": [
-        false,
         true,
-        false
+        true,
+        true
       ],
       "arrows": [
-        "down",
         "up",
-        "down"
+        "up",
+        "up"
       ],
-      "foreignToday": 114,
+      "foreignToday": 226,
       "trustToday": 0,
-      "dealerToday": -10,
-      "foreignAmtWan": 538.6,
+      "dealerToday": 4,
+      "foreignAmtWan": 1480.3,
       "trustAmtWan": 0.0,
-      "foreignStreak": 4,
+      "foreignStreak": 5,
       "trustStreak": 0,
-      "foreign_5d": -623,
-      "trust_5d": -9,
-      "foreign_20d": -779,
-      "trust_20d": -93,
+      "foreign_5d": 1129,
+      "trust_5d": 6,
+      "foreign_20d": 1905,
+      "trust_20d": 289,
       "chipDays": [
         {
           "date": "2026-12-24",
-          "foreign": 114,
+          "foreign": 226,
           "trust": 0,
-          "dealer": -10
+          "dealer": 4
         },
         {
           "date": "2026-12-23",
-          "foreign": -646,
+          "foreign": 284,
           "trust": 0,
-          "dealer": -4
+          "dealer": -18
         },
         {
           "date": "2026-12-22",
-          "foreign": 153,
+          "foreign": 138,
           "trust": 0,
-          "dealer": 13
+          "dealer": -3
         },
         {
           "date": "2026-12-21",
-          "foreign": -439,
-          "trust": 0,
-          "dealer": -23
-        },
-        {
-          "date": "2026-12-18",
-          "foreign": 195,
-          "trust": -9,
-          "dealer": -120
-        },
-        {
-          "date": "2026-12-17",
-          "foreign": 685,
-          "trust": 0,
-          "dealer": 42
-        },
-        {
-          "date": "2026-12-16",
-          "foreign": 469,
-          "trust": 0,
-          "dealer": 104
-        },
-        {
-          "date": "2026-12-15",
-          "foreign": 273,
-          "trust": -36,
-          "dealer": 3
-        },
-        {
-          "date": "2026-12-14",
-          "foreign": -142,
-          "trust": 0,
+          "foreign": 250,
+          "trust": 2,
           "dealer": 9
         },
         {
-          "date": "2026-12-11",
-          "foreign": -477,
+          "date": "2026-12-18",
+          "foreign": 231,
+          "trust": 4,
+          "dealer": -41
+        },
+        {
+          "date": "2026-12-17",
+          "foreign": -184,
           "trust": -6,
-          "dealer": -73
+          "dealer": -67
+        },
+        {
+          "date": "2026-12-16",
+          "foreign": -65,
+          "trust": 0,
+          "dealer": 32
+        },
+        {
+          "date": "2026-12-15",
+          "foreign": -76,
+          "trust": 0,
+          "dealer": 25
+        },
+        {
+          "date": "2026-12-14",
+          "foreign": -111,
+          "trust": 0,
+          "dealer": 24
+        },
+        {
+          "date": "2026-12-11",
+          "foreign": 95,
+          "trust": -5,
+          "dealer": -46
         },
         {
           "date": "2026-12-10",
-          "foreign": 180,
-          "trust": -2,
-          "dealer": 131
+          "foreign": 103,
+          "trust": 0,
+          "dealer": 1
         },
         {
           "date": "2026-12-09",
-          "foreign": -137,
-          "trust": -3,
-          "dealer": -42
+          "foreign": 90,
+          "trust": -2,
+          "dealer": -5
         },
         {
           "date": "2026-12-08",
-          "foreign": 266,
-          "trust": -1,
-          "dealer": 130
+          "foreign": 38,
+          "trust": -2,
+          "dealer": -108
         },
         {
           "date": "2026-12-07",
-          "foreign": 116,
-          "trust": -17,
-          "dealer": -26
+          "foreign": 28,
+          "trust": 64,
+          "dealer": 21
         },
         {
           "date": "2026-12-04",
-          "foreign": -61,
-          "trust": -15,
-          "dealer": -36
+          "foreign": -3,
+          "trust": 57,
+          "dealer": 9
         },
         {
           "date": "2026-12-03",
-          "foreign": 572,
-          "trust": -3,
-          "dealer": -4
+          "foreign": 5,
+          "trust": 62,
+          "dealer": 5
         },
         {
           "date": "2026-12-02",
-          "foreign": -380,
-          "trust": -1,
-          "dealer": 14
+          "foreign": 571,
+          "trust": 61,
+          "dealer": 17
         },
         {
           "date": "2026-12-01",
-          "foreign": -1166,
-          "trust": 0,
-          "dealer": 72
+          "foreign": -126,
+          "trust": 57,
+          "dealer": 5
         },
         {
           "date": "2026-11-30",
-          "foreign": -279,
-          "trust": 0,
-          "dealer": 26
+          "foreign": -129,
+          "trust": -3,
+          "dealer": 2
         },
         {
           "date": "2026-11-27",
-          "foreign": -75,
+          "foreign": 540,
           "trust": 0,
-          "dealer": -9
+          "dealer": 12
         }
       ],
       "etfRebalance": null,
@@ -3777,20 +3772,228 @@
       "overheated": false,
       "tags": [
         "外資默默偷買",
-        "跑贏大盤+18%",
+        "跑贏大盤+9%",
+        "外資認真連5買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 100.9,
+      "reason": "外資連5買(近5日+0.7億)・離月線+3.9%・人潮0.6倍",
+      "industry": "營建",
+      "companyDesc": "委託營造廠商興建商業大樓及國民住宅出租出售業務、室內裝潢設計施工承包業務"
+    },
+    {
+      "code": "2504",
+      "name": "國產",
+      "market": "tse",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-24",
+      "open": 32.95,
+      "high": 33.5,
+      "low": 32.95,
+      "close": 33.5,
+      "prevClose": 33.0,
+      "change": 0.5,
+      "changePct": 1.52,
+      "volToday": 1910,
+      "volMa5": 1281,
+      "volRatio": 1.49,
+      "turnoverTodayWan": 6399.4,
+      "avgTurnover5dWan": 4169.6,
+      "lowLiquidity": false,
+      "ma5": 32.8,
+      "ma10": 32.29,
+      "ma20": 32.17,
+      "ma60": 31.64,
+      "maAligned": true,
+      "ma60Cap": false,
+      "defensePrice": 32.17,
+      "defenseText": "安全保護線 32.17 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 33.5,
+      "isRedK": true,
+      "closePos": 1.0,
+      "kbarGood": true,
+      "highDropPct": 0.0,
+      "drawdownPct": 0.0,
+      "range20Pct": 7.4,
+      "bias20d": 4.1,
+      "rs20": 7.2,
+      "beatMarket": true,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        true
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "up"
+      ],
+      "foreignToday": 1183,
+      "trustToday": 0,
+      "dealerToday": 34,
+      "foreignAmtWan": 3963.1,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 4,
+      "trustStreak": 0,
+      "foreign_5d": 2471,
+      "trust_5d": 7,
+      "foreign_20d": 4219,
+      "trust_20d": 2267,
+      "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 1183,
+          "trust": 0,
+          "dealer": 34
+        },
+        {
+          "date": "2026-12-23",
+          "foreign": 814,
+          "trust": 0,
+          "dealer": -47
+        },
+        {
+          "date": "2026-12-22",
+          "foreign": 603,
+          "trust": 0,
+          "dealer": -25
+        },
+        {
+          "date": "2026-12-21",
+          "foreign": 103,
+          "trust": 1,
+          "dealer": 33
+        },
+        {
+          "date": "2026-12-18",
+          "foreign": -232,
+          "trust": 6,
+          "dealer": 180
+        },
+        {
+          "date": "2026-12-17",
+          "foreign": -32,
+          "trust": 316,
+          "dealer": -48
+        },
+        {
+          "date": "2026-12-16",
+          "foreign": -436,
+          "trust": 606,
+          "dealer": 100
+        },
+        {
+          "date": "2026-12-15",
+          "foreign": 223,
+          "trust": 0,
+          "dealer": 64
+        },
+        {
+          "date": "2026-12-14",
+          "foreign": -164,
+          "trust": 0,
+          "dealer": 53
+        },
+        {
+          "date": "2026-12-11",
+          "foreign": 451,
+          "trust": -17,
+          "dealer": -148
+        },
+        {
+          "date": "2026-12-10",
+          "foreign": 367,
+          "trust": 855,
+          "dealer": -6
+        },
+        {
+          "date": "2026-12-09",
+          "foreign": 20,
+          "trust": -3,
+          "dealer": -3
+        },
+        {
+          "date": "2026-12-08",
+          "foreign": 249,
+          "trust": -6,
+          "dealer": -4
+        },
+        {
+          "date": "2026-12-07",
+          "foreign": 78,
+          "trust": 125,
+          "dealer": 45
+        },
+        {
+          "date": "2026-12-04",
+          "foreign": -62,
+          "trust": 102,
+          "dealer": -42
+        },
+        {
+          "date": "2026-12-03",
+          "foreign": -141,
+          "trust": 116,
+          "dealer": 10
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": 220,
+          "trust": 108,
+          "dealer": 13
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": -59,
+          "trust": 71,
+          "dealer": -10
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": -246,
+          "trust": -13,
+          "dealer": -25
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": 1280,
+          "trust": 0,
+          "dealer": 95
+        }
+      ],
+      "etfRebalance": null,
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "外資默默偷買",
+        "跑贏大盤+7%",
+        "短中平均線排隊往上",
         "外資認真連4買"
       ],
       "gates": {
         "trend": true,
         "chip": true,
         "position": true,
-        "trigger": true,
+        "trigger": false,
         "safe": true
       },
-      "finalScore": 87.7,
-      "reason": "外資連4買(近5日+0.7億)・離月線+2.7%・人潮0.7倍",
-      "industry": "電子零組件",
-      "companyDesc": "汽車電子與工業能源產品"
+      "finalScore": 98.4,
+      "reason": "外資連4買(近5日+0.8億)・離月線+4.1%・人潮1.5倍",
+      "industry": "營建",
+      "companyDesc": "預拌混凝土、不動產買賣.出租"
     },
     {
       "code": "2645",
@@ -3840,13 +4043,13 @@
         "up",
         "up"
       ],
-      "foreignToday": 462,
-      "trustToday": 385,
-      "dealerToday": 38,
-      "foreignAmtWan": 7992.6,
-      "trustAmtWan": 6660.5,
-      "foreignStreak": 2,
-      "trustStreak": 2,
+      "foreignToday": -53,
+      "trustToday": 271,
+      "dealerToday": -4,
+      "foreignAmtWan": -916.9,
+      "trustAmtWan": 4688.3,
+      "foreignStreak": 0,
+      "trustStreak": 3,
       "foreign_5d": 518,
       "trust_5d": 883,
       "foreign_20d": -150,
@@ -3973,7 +4176,13 @@
           "dealer": 29
         }
       ],
-      "etfRebalance": null,
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+1.5億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
+      },
       "ignition": false,
       "ruleA": false,
       "valueTrap": false,
@@ -3983,9 +4192,10 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
-        "外資投信默默偷買",
+        "投信默默偷買",
+        "疑ETF換股買盤",
         "跑贏大盤+12%",
-        "外資投信一起買"
+        "投信認真連3買"
       ],
       "gates": {
         "trend": true,
@@ -3994,8 +4204,8 @@
         "trigger": false,
         "safe": true
       },
-      "finalScore": 83.3,
-      "reason": "外資投信同步偷買(近5日+1.2億)・離月線+6.4%・人潮0.6倍",
+      "finalScore": 79.4,
+      "reason": "投信連3買(近5日+1.6億)・離月線+6.4%・人潮0.6倍",
       "industry": "航運",
       "companyDesc": "航空器機體、零組件及發動機維修、航空器零組件製造及組裝、除許可業務外，得經營非法令禁止或限制之業務"
     },
@@ -4047,18 +4257,24 @@
         "up",
         "up"
       ],
-      "foreignToday": 61,
-      "trustToday": 178,
-      "dealerToday": 14,
-      "foreignAmtWan": 2202.1,
-      "trustAmtWan": 6425.8,
-      "foreignStreak": 2,
-      "trustStreak": 2,
-      "foreign_5d": 319,
-      "trust_5d": 208,
-      "foreign_20d": 1099,
-      "trust_20d": 816,
+      "foreignToday": -80,
+      "trustToday": 156,
+      "dealerToday": 43,
+      "foreignAmtWan": -2888.0,
+      "trustAmtWan": 5631.6,
+      "foreignStreak": -1,
+      "trustStreak": 3,
+      "foreign_5d": 207,
+      "trust_5d": 364,
+      "foreign_20d": 863,
+      "trust_20d": 920,
       "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": -80,
+          "trust": 156,
+          "dealer": 43
+        },
         {
           "date": "2026-12-23",
           "foreign": 61,
@@ -4172,15 +4388,15 @@
           "foreign": 29,
           "trust": 0,
           "dealer": -6
-        },
-        {
-          "date": "2026-11-26",
-          "foreign": 156,
-          "trust": 52,
-          "dealer": 68
         }
       ],
-      "etfRebalance": null,
+      "etfRebalance": {
+        "type": "buy",
+        "tag": "疑ETF換股買盤",
+        "window": "11～12月高股息/年底ETF換股期",
+        "pattern": "season_buy",
+        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+1.3億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
+      },
       "ignition": false,
       "ruleA": false,
       "valueTrap": false,
@@ -4190,9 +4406,10 @@
       "buyMode": null,
       "overheated": false,
       "tags": [
+        "疑ETF換股買盤",
         "跑贏大盤+19%",
         "短中平均線排隊往上",
-        "外資投信一起買"
+        "投信認真連3買"
       ],
       "gates": {
         "trend": true,
@@ -4201,8 +4418,8 @@
         "trigger": false,
         "safe": true
       },
-      "finalScore": 84.8,
-      "reason": "投信認真連2買・人潮1.2倍・跑贏大盤+19%",
+      "finalScore": 95.2,
+      "reason": "投信認真連3買・人潮1.2倍・跑贏大盤+19%",
       "industry": "生技",
       "companyDesc": "拋棄式隱形眼鏡製造及銷售"
     }
