@@ -1,6 +1,6 @@
 {
   "tradeDate": "2026-12-24",
-  "updatedAt": "2026-12-25 17:17",
+  "updatedAt": "2026-12-25 22:12",
   "etfRebalanceWindow": {
     "active": true,
     "label": "11～12月高股息/年底ETF換股期",
@@ -11,7 +11,7 @@
     "isGood": true,
     "badge": "昨晚美股平平的・看台灣股票各自表現",
     "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
-    "updatedAt": "12/25 17:17",
+    "updatedAt": "12/25 22:11",
     "usTradeDate": "12/24(四)",
     "marketState": "closed",
     "stateLabel": "美股 12/24(四) 已收盤",
@@ -3426,7 +3426,7 @@
       "dealerToday": 2,
       "foreignAmtWan": 1831.6,
       "trustAmtWan": 0.0,
-      "foreignStreak": 7,
+      "foreignStreak": 8,
       "trustStreak": 0,
       "foreign_5d": 606,
       "trust_5d": 0,
@@ -3566,7 +3566,7 @@
       "tags": [
         "外資默默偷買",
         "跑贏大盤+6%",
-        "外資認真連7買"
+        "外資認真連8買"
       ],
       "gates": {
         "trend": true,
@@ -3576,7 +3576,7 @@
         "safe": true
       },
       "finalScore": 119.6,
-      "reason": "外資連7買(近5日+1.5億)・離月線+1.7%・人潮0.9倍",
+      "reason": "外資連8買(近5日+1.5億)・離月線+1.7%・人潮0.9倍",
       "industry": "半導體",
       "companyDesc": "半導體設備、次系統及系統整合、平面顯示器設備、次系統及系統整合"
     },
