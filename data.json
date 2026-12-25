@@ -1,6 +1,6 @@
 {
   "tradeDate": "2026-12-24",
-  "updatedAt": "2026-12-25 09:34",
+  "updatedAt": "2026-12-25 17:17",
   "etfRebalanceWindow": {
     "active": true,
     "label": "11～12月高股息/年底ETF換股期",
@@ -11,7 +11,7 @@
     "isGood": true,
     "badge": "昨晚美股平平的・看台灣股票各自表現",
     "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
-    "updatedAt": "12/25 09:34",
+    "updatedAt": "12/25 17:17",
     "usTradeDate": "12/24(四)",
     "marketState": "closed",
     "stateLabel": "美股 12/24(四) 已收盤",
@@ -25,14 +25,14 @@
       {
         "symbol": "NVDA",
         "name": "輝達",
-        "close": 140.81,
-        "changePct": 4.36
+        "close": 141.83,
+        "changePct": 0.72
       },
       {
         "symbol": "TSM",
         "name": "台積電美股",
-        "close": 349.85,
-        "changePct": 0.8
+        "close": 348.11,
+        "changePct": -0.5
       },
       {
         "symbol": "^IXIC",
@@ -92,10 +92,10 @@
       "prevClose": 2065.0,
       "change": 55.0,
       "changePct": 2.66,
-      "volToday": 14447,
+      "volToday": 13556,
       "volMa5": 30300,
-      "volRatio": 0.48,
-      "turnoverTodayWan": 3062760.4,
+      "volRatio": 0.45,
+      "turnoverTodayWan": 2873914.4,
       "avgTurnover5dWan": 6433416.7,
       "lowLiquidity": false,
       "ma5": 2130.0,
@@ -106,7 +106,7 @@
       "ma60Cap": false,
       "defensePrice": 2143.95,
       "defenseText": "已跌破安全保護線 2143.95 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 2120.0,
+      "vwap": 2120.03,
       "isRedK": true,
       "closePos": 0.56,
       "kbarGood": true,
@@ -295,10 +295,10 @@
       "prevClose": 3510.0,
       "change": 5.0,
       "changePct": 0.14,
-      "volToday": 5119,
+      "volToday": 4798,
       "volMa5": 8670,
-      "volRatio": 0.59,
-      "turnoverTodayWan": 1799400.9,
+      "volRatio": 0.55,
+      "turnoverTodayWan": 1686407.7,
       "avgTurnover5dWan": 3173594.9,
       "lowLiquidity": false,
       "ma5": 3643.0,
@@ -309,7 +309,7 @@
       "ma60Cap": false,
       "defensePrice": 3706.5,
       "defenseText": "已跌破安全保護線 3706.5 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 3515.14,
+      "vwap": 3514.81,
       "isRedK": false,
       "closePos": 0.04,
       "kbarGood": false,
@@ -506,10 +506,10 @@
       "prevClose": 4200.0,
       "change": -75.0,
       "changePct": -1.79,
-      "volToday": 3630,
+      "volToday": 3485,
       "volMa5": 4298,
-      "volRatio": 0.84,
-      "turnoverTodayWan": 1497313.1,
+      "volRatio": 0.81,
+      "turnoverTodayWan": 1437440.0,
       "avgTurnover5dWan": 1947582.4,
       "lowLiquidity": false,
       "ma5": 4454.0,
@@ -520,7 +520,7 @@
       "ma60Cap": false,
       "defensePrice": 4185.5,
       "defenseText": "已跌破安全保護線 4185.5 元（下面三個月平均價 3836.08 元是最後底線，別再加買）",
-      "vwap": 4124.83,
+      "vwap": 4124.65,
       "isRedK": false,
       "closePos": 0.08,
       "kbarGood": false,
@@ -709,10 +709,10 @@
       "prevClose": 82.1,
       "change": 0.2,
       "changePct": 0.24,
-      "volToday": 58203,
+      "volToday": 57869,
       "volMa5": 90256,
       "volRatio": 0.64,
-      "turnoverTodayWan": 479008.0,
+      "turnoverTodayWan": 476263.9,
       "avgTurnover5dWan": 774976.3,
       "lowLiquidity": false,
       "ma5": 84.98,
@@ -921,10 +921,10 @@
       "prevClose": 209.0,
       "change": 1.5,
       "changePct": 0.72,
-      "volToday": 1448,
+      "volToday": 1438,
       "volMa5": 1872,
       "volRatio": 0.77,
-      "turnoverTodayWan": 30489.2,
+      "turnoverTodayWan": 30278.3,
       "avgTurnover5dWan": 39207.3,
       "lowLiquidity": false,
       "ma5": 209.5,
@@ -1128,7 +1128,7 @@
       "volToday": 54,
       "volMa5": 107,
       "volRatio": 0.5,
-      "turnoverTodayWan": 113.7,
+      "turnoverTodayWan": 113.3,
       "avgTurnover5dWan": 234.9,
       "lowLiquidity": true,
       "ma5": 21.68,
@@ -1139,7 +1139,7 @@
       "ma60Cap": false,
       "defensePrice": 22.29,
       "defenseText": "已跌破安全保護線 22.29 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 21.05,
+      "vwap": 20.98,
       "isRedK": false,
       "closePos": 0.0,
       "kbarGood": false,
@@ -1330,10 +1330,10 @@
       "prevClose": 2445.0,
       "change": 5.0,
       "changePct": 0.2,
-      "volToday": 546,
+      "volToday": 503,
       "volMa5": 1021,
-      "volRatio": 0.53,
-      "turnoverTodayWan": 133850.1,
+      "volRatio": 0.49,
+      "turnoverTodayWan": 123125.7,
       "avgTurnover5dWan": 277988.5,
       "lowLiquidity": false,
       "ma5": 2620.0,
@@ -1344,7 +1344,7 @@
       "ma60Cap": false,
       "defensePrice": 2962.0,
       "defenseText": "已跌破安全保護線 2962.0 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 2451.47,
+      "vwap": 2447.83,
       "isRedK": false,
       "closePos": 0.24,
       "kbarGood": false,
@@ -1541,10 +1541,10 @@
       "prevClose": 990.0,
       "change": 45.0,
       "changePct": 4.55,
-      "volToday": 9395,
+      "volToday": 9097,
       "volMa5": 11796,
-      "volRatio": 0.8,
-      "turnoverTodayWan": 972360.5,
+      "volRatio": 0.77,
+      "turnoverTodayWan": 941499.0,
       "avgTurnover5dWan": 1238865.6,
       "lowLiquidity": false,
       "ma5": 1049.0,
@@ -1555,7 +1555,7 @@
       "ma60Cap": false,
       "defensePrice": 1066.0,
       "defenseText": "已跌破安全保護線 1066.0 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 1034.98,
+      "vwap": 1034.96,
       "isRedK": false,
       "closePos": 0.46,
       "kbarGood": false,
@@ -1744,10 +1744,10 @@
       "prevClose": 119.5,
       "change": 2.5,
       "changePct": 2.09,
-      "volToday": 469,
+      "volToday": 461,
       "volMa5": 762,
-      "volRatio": 0.62,
-      "turnoverTodayWan": 5724.0,
+      "volRatio": 0.6,
+      "turnoverTodayWan": 5624.7,
       "avgTurnover5dWan": 9313.6,
       "lowLiquidity": false,
       "ma5": 122.1,
@@ -1758,7 +1758,7 @@
       "ma60Cap": false,
       "defensePrice": 122.22,
       "defenseText": "已跌破安全保護線 122.22 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 122.05,
+      "vwap": 122.01,
       "isRedK": true,
       "closePos": 0.83,
       "kbarGood": true,
@@ -1947,10 +1947,10 @@
       "prevClose": 260.5,
       "change": 2.0,
       "changePct": 0.77,
-      "volToday": 18452,
+      "volToday": 18229,
       "volMa5": 23411,
-      "volRatio": 0.79,
-      "turnoverTodayWan": 484362.6,
+      "volRatio": 0.78,
+      "turnoverTodayWan": 478512.7,
       "avgTurnover5dWan": 680300.3,
       "lowLiquidity": false,
       "ma5": 278.1,
@@ -2159,10 +2159,10 @@
       "prevClose": 128.5,
       "change": -1.0,
       "changePct": -0.78,
-      "volToday": 1806,
+      "volToday": 1789,
       "volMa5": 3847,
       "volRatio": 0.47,
-      "turnoverTodayWan": 23026.2,
+      "turnoverTodayWan": 22812.6,
       "avgTurnover5dWan": 50948.7,
       "lowLiquidity": false,
       "ma5": 131.4,
@@ -2173,7 +2173,7 @@
       "ma60Cap": false,
       "defensePrice": 130.03,
       "defenseText": "已跌破安全保護線 130.03 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 127.5,
+      "vwap": 127.52,
       "isRedK": false,
       "closePos": 0.2,
       "kbarGood": false,
@@ -2363,10 +2363,10 @@
       "prevClose": 59.3,
       "change": 0.5,
       "changePct": 0.84,
-      "volToday": 2186,
+      "volToday": 2180,
       "volMa5": 3026,
       "volRatio": 0.72,
-      "turnoverTodayWan": 13073.0,
+      "turnoverTodayWan": 13035.8,
       "avgTurnover5dWan": 17843.0,
       "lowLiquidity": false,
       "ma5": 59.42,
@@ -2567,10 +2567,10 @@
       "prevClose": 17.35,
       "change": 0.0,
       "changePct": 0.0,
-      "volToday": 10188,
+      "volToday": 10140,
       "volMa5": 20738,
       "volRatio": 0.49,
-      "turnoverTodayWan": 17676.9,
+      "turnoverTodayWan": 17593.4,
       "avgTurnover5dWan": 36115.1,
       "lowLiquidity": false,
       "ma5": 17.43,
@@ -2770,10 +2770,10 @@
       "prevClose": 5.4,
       "change": 0.02,
       "changePct": 0.37,
-      "volToday": 130,
+      "volToday": 131,
       "volMa5": 159,
       "volRatio": 0.82,
-      "turnoverTodayWan": 70.5,
+      "turnoverTodayWan": 70.7,
       "avgTurnover5dWan": 85.5,
       "lowLiquidity": true,
       "ma5": 5.41,
@@ -2784,7 +2784,7 @@
       "ma60Cap": false,
       "defensePrice": 5.54,
       "defenseText": "已跌破安全保護線 5.54 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 5.42,
+      "vwap": 5.4,
       "isRedK": false,
       "closePos": 0.67,
       "kbarGood": false,
@@ -2976,7 +2976,7 @@
       "volToday": 883,
       "volMa5": 1341,
       "volRatio": 0.66,
-      "turnoverTodayWan": 2106.1,
+      "turnoverTodayWan": 2107.1,
       "avgTurnover5dWan": 3146.2,
       "lowLiquidity": false,
       "ma5": 23.72,
@@ -2987,7 +2987,7 @@
       "ma60Cap": false,
       "defensePrice": 23.91,
       "defenseText": "已跌破安全保護線 23.91 元（都在平均價下面走弱，先別接刀）",
-      "vwap": 23.85,
+      "vwap": 23.86,
       "isRedK": false,
       "closePos": 0.22,
       "kbarGood": false,
@@ -3166,41 +3166,41 @@
   ],
   "treasurePicks": [
     {
-      "code": "2535",
-      "name": "達欣工",
+      "code": "2385",
+      "name": "群光",
       "market": "tse",
       "group": "🤫 法人偷買",
       "date": "2026-12-24",
-      "open": 93.2,
-      "high": 93.5,
-      "low": 92.6,
-      "close": 92.6,
-      "prevClose": 92.8,
-      "change": -0.2,
-      "changePct": -0.22,
-      "volToday": 264,
-      "volMa5": 474,
-      "volRatio": 0.56,
-      "turnoverTodayWan": 2445.5,
-      "avgTurnover5dWan": 4260.9,
+      "open": 96.0,
+      "high": 98.7,
+      "low": 95.8,
+      "close": 97.0,
+      "prevClose": 95.9,
+      "change": 1.1,
+      "changePct": 1.15,
+      "volToday": 2111,
+      "volMa5": 2051,
+      "volRatio": 1.03,
+      "turnoverTodayWan": 20479.2,
+      "avgTurnover5dWan": 19579.9,
       "lowLiquidity": false,
-      "ma5": 90.84,
-      "ma10": 87.17,
-      "ma20": 86.81,
-      "ma60": 88.58,
+      "ma5": 96.1,
+      "ma10": 95.1,
+      "ma20": 95.1,
+      "ma60": 96.47,
       "maAligned": true,
       "ma60Cap": false,
-      "defensePrice": 86.81,
-      "defenseText": "安全保護線 86.81 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 92.63,
-      "isRedK": false,
-      "closePos": 0.0,
+      "defensePrice": 95.1,
+      "defenseText": "安全保護線 95.1 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 97.01,
+      "isRedK": true,
+      "closePos": 0.41,
       "kbarGood": false,
-      "highDropPct": 0.96,
-      "drawdownPct": 0.2,
-      "range20Pct": 12.1,
-      "bias20d": 6.7,
-      "rs20": 10.14,
+      "highDropPct": 1.72,
+      "drawdownPct": 4.0,
+      "range20Pct": 8.6,
+      "bias20d": 2.0,
+      "rs20": 8.27,
       "beatMarket": true,
       "oscGreenDays": 0,
       "lights": [
@@ -3211,139 +3211,139 @@
       "arrows": [
         "up",
         "up",
-        "up"
+        "down"
       ],
-      "foreignToday": 187,
-      "trustToday": 0,
-      "dealerToday": 6,
-      "foreignAmtWan": 1731.6,
-      "trustAmtWan": 0.0,
-      "foreignStreak": 4,
-      "trustStreak": 0,
-      "foreign_5d": 36032,
-      "trust_5d": 0,
-      "foreign_20d": 35859,
-      "trust_20d": 0,
+      "foreignToday": 418,
+      "trustToday": -130,
+      "dealerToday": 38,
+      "foreignAmtWan": 4054.6,
+      "trustAmtWan": -1261.0,
+      "foreignStreak": 7,
+      "trustStreak": -2,
+      "foreign_5d": 2578,
+      "trust_5d": -505,
+      "foreign_20d": 1543,
+      "trust_20d": 3822,
       "chipDays": [
         {
           "date": "2026-12-24",
-          "foreign": 187,
-          "trust": 0,
-          "dealer": 6
+          "foreign": 418,
+          "trust": -130,
+          "dealer": 38
         },
         {
           "date": "2026-12-23",
-          "foreign": 131,
-          "trust": 0,
-          "dealer": -8
+          "foreign": 702,
+          "trust": -178,
+          "dealer": 73
         },
         {
           "date": "2026-12-22",
-          "foreign": 283,
-          "trust": 0,
-          "dealer": -10
+          "foreign": 176,
+          "trust": -34,
+          "dealer": 29
         },
         {
           "date": "2026-12-21",
-          "foreign": 35587,
-          "trust": 0,
-          "dealer": -1
+          "foreign": 918,
+          "trust": -157,
+          "dealer": 72
         },
         {
           "date": "2026-12-18",
-          "foreign": -156,
-          "trust": 0,
-          "dealer": 7
+          "foreign": 364,
+          "trust": -6,
+          "dealer": 67
         },
         {
           "date": "2026-12-17",
-          "foreign": -8,
-          "trust": 0,
-          "dealer": 0
+          "foreign": 183,
+          "trust": 122,
+          "dealer": 6
         },
         {
           "date": "2026-12-16",
-          "foreign": 27,
-          "trust": 0,
-          "dealer": -3
+          "foreign": 87,
+          "trust": 240,
+          "dealer": 174
         },
         {
           "date": "2026-12-15",
-          "foreign": 25,
-          "trust": 0,
-          "dealer": -1
+          "foreign": -187,
+          "trust": -58,
+          "dealer": 142
         },
         {
           "date": "2026-12-14",
-          "foreign": -123,
-          "trust": 0,
-          "dealer": 18
+          "foreign": 174,
+          "trust": -5,
+          "dealer": 73
         },
         {
           "date": "2026-12-11",
-          "foreign": -44,
-          "trust": 0,
-          "dealer": -13
+          "foreign": 193,
+          "trust": 259,
+          "dealer": 38
         },
         {
           "date": "2026-12-10",
-          "foreign": 38,
-          "trust": 0,
-          "dealer": 15
-        },
-        {
-          "date": "2026-12-09",
-          "foreign": -10,
-          "trust": 0,
+          "foreign": -133,
+          "trust": 539,
           "dealer": -1
         },
         {
+          "date": "2026-12-09",
+          "foreign": -9,
+          "trust": -4,
+          "dealer": 3
+        },
+        {
           "date": "2026-12-08",
-          "foreign": 8,
-          "trust": 0,
-          "dealer": 2
+          "foreign": 468,
+          "trust": -36,
+          "dealer": 33
         },
         {
           "date": "2026-12-07",
-          "foreign": -57,
-          "trust": 0,
-          "dealer": 1
+          "foreign": 449,
+          "trust": -71,
+          "dealer": 120
         },
         {
           "date": "2026-12-04",
-          "foreign": -25,
-          "trust": 0,
-          "dealer": 2
+          "foreign": 101,
+          "trust": -77,
+          "dealer": -27
         },
         {
           "date": "2026-12-03",
-          "foreign": -35,
-          "trust": 0,
-          "dealer": 9
+          "foreign": 180,
+          "trust": -103,
+          "dealer": 21
         },
         {
           "date": "2026-12-02",
-          "foreign": -31,
-          "trust": 0,
-          "dealer": 17
+          "foreign": -250,
+          "trust": 64,
+          "dealer": 58
         },
         {
           "date": "2026-12-01",
-          "foreign": 28,
-          "trust": 0,
-          "dealer": 5
+          "foreign": -463,
+          "trust": -167,
+          "dealer": 12
         },
         {
           "date": "2026-11-30",
-          "foreign": 32,
-          "trust": 0,
-          "dealer": 0
+          "foreign": -957,
+          "trust": 2,
+          "dealer": 19
         },
         {
           "date": "2026-11-27",
-          "foreign": 2,
-          "trust": 0,
-          "dealer": 5
+          "foreign": -871,
+          "trust": 3622,
+          "dealer": 19
         }
       ],
       "etfRebalance": null,
@@ -3357,9 +3357,9 @@
       "overheated": false,
       "tags": [
         "外資默默偷買",
-        "跑贏大盤+10%",
+        "跑贏大盤+8%",
         "短中平均線排隊往上",
-        "外資認真連4買"
+        "外資認真連7買"
       ],
       "gates": {
         "trend": true,
@@ -3368,190 +3368,190 @@
         "trigger": false,
         "safe": true
       },
-      "finalScore": 117.0,
-      "reason": "外資連4買(近5日+33.4億)・離月線+6.7%・人潮0.6倍",
-      "industry": "營建",
-      "companyDesc": "集合住宅商辦大樓等建築工程總承包、晶圓廠、封測廠等高科技廠房工程總承包、捷運、道路等交通工程統包及總承包"
+      "finalScore": 132.3,
+      "reason": "外資連7買(近5日+2.5億)・離月線+2.0%・人潮1.0倍",
+      "industry": "電子零組件",
+      "companyDesc": "鍵盤製造及銷售、數位影像產品之製造及銷售、電源供應器產品之製造及銷售"
     },
     {
-      "code": "6670",
-      "name": "復盛應用",
+      "code": "3413",
+      "name": "京鼎",
       "market": "tse",
       "group": "🤫 法人偷買",
       "date": "2026-12-24",
-      "open": 294.5,
-      "high": 294.5,
-      "low": 288.0,
-      "close": 290.0,
-      "prevClose": 294.5,
-      "change": -4.5,
-      "changePct": -1.53,
-      "volToday": 232,
-      "volMa5": 433,
-      "volRatio": 0.54,
-      "turnoverTodayWan": 6735.7,
-      "avgTurnover5dWan": 12606.0,
+      "open": 246.0,
+      "high": 246.5,
+      "low": 237.5,
+      "close": 241.0,
+      "prevClose": 242.0,
+      "change": -1.0,
+      "changePct": -0.41,
+      "volToday": 340,
+      "volMa5": 365,
+      "volRatio": 0.93,
+      "turnoverTodayWan": 8194.1,
+      "avgTurnover5dWan": 8861.3,
       "lowLiquidity": false,
-      "ma5": 292.6,
-      "ma10": 286.65,
-      "ma20": 280.65,
-      "ma60": 270.27,
+      "ma5": 243.0,
+      "ma10": 235.5,
+      "ma20": 237.0,
+      "ma60": 255.31,
       "maAligned": false,
       "ma60Cap": false,
-      "defensePrice": 280.65,
-      "defenseText": "安全保護線 280.65 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 290.33,
+      "defensePrice": 237.0,
+      "defenseText": "安全保護線 237.0 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 241.0,
       "isRedK": false,
-      "closePos": 0.31,
+      "closePos": 0.39,
       "kbarGood": false,
-      "highDropPct": 1.53,
-      "drawdownPct": 1.5,
-      "range20Pct": 10.3,
-      "bias20d": 3.3,
-      "rs20": 11.05,
+      "highDropPct": 2.23,
+      "drawdownPct": 2.0,
+      "range20Pct": 12.6,
+      "bias20d": 1.7,
+      "rs20": 6.05,
       "beatMarket": true,
       "oscGreenDays": 0,
       "lights": [
         false,
         true,
-        true
+        false
       ],
       "arrows": [
         "up",
         "up",
-        "up"
+        "down"
       ],
-      "foreignToday": 36,
-      "trustToday": 70,
-      "dealerToday": -12,
-      "foreignAmtWan": 1044.0,
-      "trustAmtWan": 2030.0,
-      "foreignStreak": 6,
-      "trustStreak": 1,
-      "foreign_5d": 421,
-      "trust_5d": 114,
-      "foreign_20d": 956,
-      "trust_20d": 1131,
+      "foreignToday": 76,
+      "trustToday": 0,
+      "dealerToday": 2,
+      "foreignAmtWan": 1831.6,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 7,
+      "trustStreak": 0,
+      "foreign_5d": 606,
+      "trust_5d": 0,
+      "foreign_20d": 1791,
+      "trust_20d": -153,
       "chipDays": [
         {
           "date": "2026-12-24",
-          "foreign": 36,
-          "trust": 70,
-          "dealer": -12
+          "foreign": 76,
+          "trust": 0,
+          "dealer": 2
         },
         {
           "date": "2026-12-23",
-          "foreign": 33,
+          "foreign": 164,
           "trust": 0,
-          "dealer": 14
+          "dealer": -7
         },
         {
           "date": "2026-12-22",
-          "foreign": 121,
-          "trust": -64,
-          "dealer": 5
+          "foreign": 172,
+          "trust": 0,
+          "dealer": -31
         },
         {
           "date": "2026-12-21",
-          "foreign": 171,
-          "trust": -20,
-          "dealer": 36
+          "foreign": 97,
+          "trust": 0,
+          "dealer": 3
         },
         {
           "date": "2026-12-18",
-          "foreign": 60,
-          "trust": 128,
-          "dealer": 102
+          "foreign": 97,
+          "trust": 0,
+          "dealer": 0
         },
         {
           "date": "2026-12-17",
-          "foreign": 238,
-          "trust": 123,
-          "dealer": 32
+          "foreign": 121,
+          "trust": 0,
+          "dealer": 10
         },
         {
           "date": "2026-12-16",
-          "foreign": -41,
-          "trust": 78,
-          "dealer": 1
+          "foreign": 278,
+          "trust": 0,
+          "dealer": 6
         },
         {
           "date": "2026-12-15",
-          "foreign": 59,
-          "trust": -43,
-          "dealer": 3
+          "foreign": 120,
+          "trust": -5,
+          "dealer": -1
         },
         {
           "date": "2026-12-14",
-          "foreign": 78,
+          "foreign": 3,
           "trust": 0,
-          "dealer": 8
+          "dealer": -4
         },
         {
           "date": "2026-12-11",
-          "foreign": 187,
+          "foreign": 47,
           "trust": 0,
-          "dealer": -5
+          "dealer": -4
         },
         {
           "date": "2026-12-10",
-          "foreign": 92,
-          "trust": 0,
-          "dealer": 3
+          "foreign": 77,
+          "trust": 1,
+          "dealer": 2
         },
         {
           "date": "2026-12-09",
-          "foreign": 32,
-          "trust": -1,
+          "foreign": 3,
+          "trust": 6,
           "dealer": 0
         },
         {
           "date": "2026-12-08",
-          "foreign": 134,
-          "trust": 0,
-          "dealer": 1
+          "foreign": 74,
+          "trust": 6,
+          "dealer": 3
         },
         {
           "date": "2026-12-07",
-          "foreign": 45,
-          "trust": 21,
+          "foreign": 4,
+          "trust": 6,
           "dealer": -1
         },
         {
           "date": "2026-12-04",
-          "foreign": -62,
-          "trust": 143,
-          "dealer": 2
+          "foreign": 0,
+          "trust": 3,
+          "dealer": -7
         },
         {
           "date": "2026-12-03",
-          "foreign": 17,
-          "trust": 154,
-          "dealer": 8
+          "foreign": 88,
+          "trust": 5,
+          "dealer": 0
         },
         {
           "date": "2026-12-02",
-          "foreign": -211,
-          "trust": 272,
+          "foreign": -16,
+          "trust": 0,
           "dealer": 0
         },
         {
           "date": "2026-12-01",
-          "foreign": -64,
-          "trust": 250,
-          "dealer": 2
+          "foreign": 239,
+          "trust": -87,
+          "dealer": -13
         },
         {
           "date": "2026-11-30",
-          "foreign": -9,
-          "trust": 20,
-          "dealer": -1
+          "foreign": 105,
+          "trust": -88,
+          "dealer": 14
         },
         {
           "date": "2026-11-27",
-          "foreign": 40,
+          "foreign": 42,
           "trust": 0,
-          "dealer": 1
+          "dealer": -5
         }
       ],
       "etfRebalance": null,
@@ -3565,20 +3565,227 @@
       "overheated": false,
       "tags": [
         "外資默默偷買",
-        "跑贏大盤+11%",
-        "外資認真連6買"
+        "跑贏大盤+6%",
+        "外資認真連7買"
       ],
       "gates": {
         "trend": true,
         "chip": true,
         "position": true,
-        "trigger": true,
+        "trigger": false,
         "safe": true
       },
-      "finalScore": 113.3,
-      "reason": "外資連6買(近5日+1.2億)・離月線+3.3%・人潮0.5倍",
-      "industry": "運動休閒",
-      "companyDesc": "高爾夫球桿頭等各項金屬製品之製造加工裝配買賣業務、高爾夫球具(桿、握把、頭)之裝配及買賣業務"
+      "finalScore": 119.6,
+      "reason": "外資連7買(近5日+1.5億)・離月線+1.7%・人潮0.9倍",
+      "industry": "半導體",
+      "companyDesc": "半導體設備、次系統及系統整合、平面顯示器設備、次系統及系統整合"
+    },
+    {
+      "code": "3209",
+      "name": "全科",
+      "market": "tse",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-24",
+      "open": 44.55,
+      "high": 45.0,
+      "low": 43.75,
+      "close": 44.95,
+      "prevClose": 44.15,
+      "change": 0.8,
+      "changePct": 1.81,
+      "volToday": 785,
+      "volMa5": 957,
+      "volRatio": 0.82,
+      "turnoverTodayWan": 3526.8,
+      "avgTurnover5dWan": 4179.8,
+      "lowLiquidity": false,
+      "ma5": 44.17,
+      "ma10": 42.68,
+      "ma20": 43.55,
+      "ma60": 44.69,
+      "maAligned": false,
+      "ma60Cap": false,
+      "defensePrice": 43.55,
+      "defenseText": "安全保護線 43.55 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 44.93,
+      "isRedK": true,
+      "closePos": 0.96,
+      "kbarGood": true,
+      "highDropPct": 0.11,
+      "drawdownPct": 4.2,
+      "range20Pct": 18.3,
+      "bias20d": 3.2,
+      "rs20": 9.1,
+      "beatMarket": true,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        true
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "down"
+      ],
+      "foreignToday": 191,
+      "trustToday": 0,
+      "dealerToday": 1,
+      "foreignAmtWan": 858.5,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 7,
+      "trustStreak": 0,
+      "foreign_5d": 1373,
+      "trust_5d": 0,
+      "foreign_20d": -1192,
+      "trust_20d": 0,
+      "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 191,
+          "trust": 0,
+          "dealer": 1
+        },
+        {
+          "date": "2026-12-23",
+          "foreign": 85,
+          "trust": 0,
+          "dealer": 4
+        },
+        {
+          "date": "2026-12-22",
+          "foreign": 329,
+          "trust": 0,
+          "dealer": 6
+        },
+        {
+          "date": "2026-12-21",
+          "foreign": 373,
+          "trust": 0,
+          "dealer": 13
+        },
+        {
+          "date": "2026-12-18",
+          "foreign": 395,
+          "trust": 0,
+          "dealer": 16
+        },
+        {
+          "date": "2026-12-17",
+          "foreign": 349,
+          "trust": 0,
+          "dealer": 4
+        },
+        {
+          "date": "2026-12-16",
+          "foreign": 304,
+          "trust": 0,
+          "dealer": -66
+        },
+        {
+          "date": "2026-12-15",
+          "foreign": -262,
+          "trust": 0,
+          "dealer": -1
+        },
+        {
+          "date": "2026-12-14",
+          "foreign": -1099,
+          "trust": 0,
+          "dealer": 6
+        },
+        {
+          "date": "2026-12-11",
+          "foreign": -2465,
+          "trust": 0,
+          "dealer": -32
+        },
+        {
+          "date": "2026-12-10",
+          "foreign": 455,
+          "trust": 0,
+          "dealer": 10
+        },
+        {
+          "date": "2026-12-09",
+          "foreign": -73,
+          "trust": 0,
+          "dealer": 15
+        },
+        {
+          "date": "2026-12-08",
+          "foreign": 74,
+          "trust": 0,
+          "dealer": 19
+        },
+        {
+          "date": "2026-12-07",
+          "foreign": -406,
+          "trust": 0,
+          "dealer": -66
+        },
+        {
+          "date": "2026-12-04",
+          "foreign": 515,
+          "trust": 0,
+          "dealer": 49
+        },
+        {
+          "date": "2026-12-03",
+          "foreign": -126,
+          "trust": 0,
+          "dealer": 30
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": -133,
+          "trust": 0,
+          "dealer": -7
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": 232,
+          "trust": 0,
+          "dealer": -8
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": 162,
+          "trust": 0,
+          "dealer": -8
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": -92,
+          "trust": 0,
+          "dealer": -15
+        }
+      ],
+      "etfRebalance": null,
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "外資默默偷買",
+        "跑贏大盤+9%",
+        "外資認真連7買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 115.1,
+      "reason": "外資連7買(近5日+0.6億)・離月線+3.2%・人潮0.8倍",
+      "industry": "電子通路",
+      "companyDesc": "國際貿易業、資訊軟體服務業、電子資訊供應服務業"
     },
     {
       "code": "5522",
@@ -3593,10 +3800,10 @@
       "prevClose": 65.7,
       "change": -0.2,
       "changePct": -0.3,
-      "volToday": 599,
+      "volToday": 592,
       "volMa5": 989,
-      "volRatio": 0.61,
-      "turnoverTodayWan": 3920.5,
+      "volRatio": 0.6,
+      "turnoverTodayWan": 3877.6,
       "avgTurnover5dWan": 6351.2,
       "lowLiquidity": false,
       "ma5": 65.04,
@@ -3607,7 +3814,7 @@
       "ma60Cap": false,
       "defensePrice": 63.06,
       "defenseText": "安全保護線 63.06 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 65.45,
+      "vwap": 65.5,
       "isRedK": true,
       "closePos": 1.0,
       "kbarGood": true,
@@ -3788,6 +3995,214 @@
       "companyDesc": "委託營造廠商興建商業大樓及國民住宅出租出售業務、室內裝潢設計施工承包業務"
     },
     {
+      "code": "3673",
+      "name": "TPK-KY",
+      "market": "tse",
+      "group": "🤫 法人偷買",
+      "date": "2026-12-24",
+      "open": 55.9,
+      "high": 55.9,
+      "low": 53.7,
+      "close": 54.8,
+      "prevClose": 53.9,
+      "change": 0.9,
+      "changePct": 1.67,
+      "volToday": 3121,
+      "volMa5": 3573,
+      "volRatio": 0.87,
+      "turnoverTodayWan": 17104.2,
+      "avgTurnover5dWan": 19232.0,
+      "lowLiquidity": false,
+      "ma5": 54.0,
+      "ma10": 51.95,
+      "ma20": 51.95,
+      "ma60": 61.24,
+      "maAligned": true,
+      "ma60Cap": false,
+      "defensePrice": 51.95,
+      "defenseText": "安全保護線 51.95 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
+      "vwap": 54.8,
+      "isRedK": false,
+      "closePos": 0.5,
+      "kbarGood": false,
+      "highDropPct": 1.97,
+      "drawdownPct": 1.3,
+      "range20Pct": 14.6,
+      "bias20d": 5.5,
+      "rs20": 10.71,
+      "beatMarket": true,
+      "oscGreenDays": 0,
+      "lights": [
+        true,
+        true,
+        false
+      ],
+      "arrows": [
+        "up",
+        "up",
+        "down"
+      ],
+      "foreignToday": 272,
+      "trustToday": 0,
+      "dealerToday": 39,
+      "foreignAmtWan": 1490.6,
+      "trustAmtWan": 0.0,
+      "foreignStreak": 4,
+      "trustStreak": 0,
+      "foreign_5d": 2851,
+      "trust_5d": 0,
+      "foreign_20d": 5443,
+      "trust_20d": 8,
+      "chipDays": [
+        {
+          "date": "2026-12-24",
+          "foreign": 272,
+          "trust": 0,
+          "dealer": 39
+        },
+        {
+          "date": "2026-12-23",
+          "foreign": 285,
+          "trust": 0,
+          "dealer": -33
+        },
+        {
+          "date": "2026-12-22",
+          "foreign": 559,
+          "trust": 0,
+          "dealer": -15
+        },
+        {
+          "date": "2026-12-21",
+          "foreign": 1744,
+          "trust": 0,
+          "dealer": 123
+        },
+        {
+          "date": "2026-12-18",
+          "foreign": -9,
+          "trust": 0,
+          "dealer": -139
+        },
+        {
+          "date": "2026-12-17",
+          "foreign": 598,
+          "trust": 0,
+          "dealer": 215
+        },
+        {
+          "date": "2026-12-16",
+          "foreign": -673,
+          "trust": 0,
+          "dealer": 1274
+        },
+        {
+          "date": "2026-12-15",
+          "foreign": 118,
+          "trust": 0,
+          "dealer": -64
+        },
+        {
+          "date": "2026-12-14",
+          "foreign": -310,
+          "trust": 0,
+          "dealer": 58
+        },
+        {
+          "date": "2026-12-11",
+          "foreign": -314,
+          "trust": 0,
+          "dealer": -454
+        },
+        {
+          "date": "2026-12-10",
+          "foreign": 1020,
+          "trust": 0,
+          "dealer": 33
+        },
+        {
+          "date": "2026-12-09",
+          "foreign": -230,
+          "trust": 0,
+          "dealer": -73
+        },
+        {
+          "date": "2026-12-08",
+          "foreign": 438,
+          "trust": 0,
+          "dealer": 21
+        },
+        {
+          "date": "2026-12-07",
+          "foreign": -458,
+          "trust": 0,
+          "dealer": -156
+        },
+        {
+          "date": "2026-12-04",
+          "foreign": 141,
+          "trust": 0,
+          "dealer": -16
+        },
+        {
+          "date": "2026-12-03",
+          "foreign": 139,
+          "trust": 0,
+          "dealer": 12
+        },
+        {
+          "date": "2026-12-02",
+          "foreign": -211,
+          "trust": 0,
+          "dealer": -126
+        },
+        {
+          "date": "2026-12-01",
+          "foreign": 947,
+          "trust": 0,
+          "dealer": 19
+        },
+        {
+          "date": "2026-11-30",
+          "foreign": 1362,
+          "trust": 8,
+          "dealer": 198
+        },
+        {
+          "date": "2026-11-27",
+          "foreign": 25,
+          "trust": 0,
+          "dealer": 28
+        }
+      ],
+      "etfRebalance": null,
+      "ignition": false,
+      "ruleA": false,
+      "valueTrap": false,
+      "bigPlayerExit": false,
+      "climaxVolWarn": false,
+      "avoidCount": 0,
+      "buyMode": null,
+      "overheated": false,
+      "tags": [
+        "外資默默偷買",
+        "跑贏大盤+11%",
+        "短中平均線排隊往上",
+        "外資認真連4買"
+      ],
+      "gates": {
+        "trend": true,
+        "chip": true,
+        "position": true,
+        "trigger": false,
+        "safe": true
+      },
+      "finalScore": 99.4,
+      "reason": "外資連4買(近5日+1.6億)・離月線+5.5%・人潮0.9倍",
+      "industry": "光電",
+      "companyDesc": "觸控感應器、觸控模組、觸控螢幕、ITO玻璃及保護玻璃相關產品之研發、生產及銷售。"
+    },
+    {
       "code": "2504",
       "name": "國產",
       "market": "tse",
@@ -3800,10 +4215,10 @@
       "prevClose": 33.0,
       "change": 0.5,
       "changePct": 1.52,
-      "volToday": 1910,
+      "volToday": 1896,
       "volMa5": 1281,
-      "volRatio": 1.49,
-      "turnoverTodayWan": 6399.4,
+      "volRatio": 1.48,
+      "turnoverTodayWan": 6350.3,
       "avgTurnover5dWan": 4169.6,
       "lowLiquidity": false,
       "ma5": 32.8,
@@ -3814,7 +4229,7 @@
       "ma60Cap": false,
       "defensePrice": 32.17,
       "defenseText": "安全保護線 32.17 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 33.5,
+      "vwap": 33.49,
       "isRedK": true,
       "closePos": 1.0,
       "kbarGood": true,
@@ -3990,438 +4405,10 @@
         "trigger": false,
         "safe": true
       },
-      "finalScore": 98.4,
+      "finalScore": 98.5,
       "reason": "外資連4買(近5日+0.8億)・離月線+4.1%・人潮1.5倍",
       "industry": "營建",
       "companyDesc": "預拌混凝土、不動產買賣.出租"
-    },
-    {
-      "code": "2645",
-      "name": "長榮航太",
-      "market": "tse",
-      "group": "🤫 法人偷買",
-      "date": "2026-12-24",
-      "open": 179.0,
-      "high": 179.0,
-      "low": 171.0,
-      "close": 173.0,
-      "prevClose": 178.0,
-      "change": -5.0,
-      "changePct": -2.81,
-      "volToday": 2309,
-      "volMa5": 3765,
-      "volRatio": 0.61,
-      "turnoverTodayWan": 39949.4,
-      "avgTurnover5dWan": 65700.2,
-      "lowLiquidity": false,
-      "ma5": 173.3,
-      "ma10": 164.6,
-      "ma20": 162.55,
-      "ma60": 163.79,
-      "maAligned": false,
-      "ma60Cap": false,
-      "defensePrice": 162.55,
-      "defenseText": "安全保護線 162.55 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 173.02,
-      "isRedK": false,
-      "closePos": 0.25,
-      "kbarGood": false,
-      "highDropPct": 3.35,
-      "drawdownPct": 2.8,
-      "range20Pct": 16.7,
-      "bias20d": 6.4,
-      "rs20": 11.65,
-      "beatMarket": true,
-      "oscGreenDays": 0,
-      "lights": [
-        false,
-        true,
-        true
-      ],
-      "arrows": [
-        "up",
-        "up",
-        "up"
-      ],
-      "foreignToday": -53,
-      "trustToday": 271,
-      "dealerToday": -4,
-      "foreignAmtWan": -916.9,
-      "trustAmtWan": 4688.3,
-      "foreignStreak": 0,
-      "trustStreak": 3,
-      "foreign_5d": 518,
-      "trust_5d": 883,
-      "foreign_20d": -150,
-      "trust_20d": 868,
-      "chipDays": [
-        {
-          "date": "2026-12-24",
-          "foreign": -53,
-          "trust": 271,
-          "dealer": -4
-        },
-        {
-          "date": "2026-12-23",
-          "foreign": 462,
-          "trust": 385,
-          "dealer": 38
-        },
-        {
-          "date": "2026-12-22",
-          "foreign": 742,
-          "trust": 398,
-          "dealer": 213
-        },
-        {
-          "date": "2026-12-21",
-          "foreign": -732,
-          "trust": -115,
-          "dealer": 73
-        },
-        {
-          "date": "2026-12-18",
-          "foreign": 99,
-          "trust": -56,
-          "dealer": 34
-        },
-        {
-          "date": "2026-12-17",
-          "foreign": 6,
-          "trust": -2,
-          "dealer": 11
-        },
-        {
-          "date": "2026-12-16",
-          "foreign": -51,
-          "trust": 0,
-          "dealer": 22
-        },
-        {
-          "date": "2026-12-15",
-          "foreign": -452,
-          "trust": 0,
-          "dealer": 41
-        },
-        {
-          "date": "2026-12-14",
-          "foreign": -74,
-          "trust": 0,
-          "dealer": 77
-        },
-        {
-          "date": "2026-12-11",
-          "foreign": -110,
-          "trust": -1,
-          "dealer": 13
-        },
-        {
-          "date": "2026-12-10",
-          "foreign": 102,
-          "trust": 0,
-          "dealer": 5
-        },
-        {
-          "date": "2026-12-09",
-          "foreign": -75,
-          "trust": -1,
-          "dealer": 0
-        },
-        {
-          "date": "2026-12-08",
-          "foreign": 203,
-          "trust": -10,
-          "dealer": 3
-        },
-        {
-          "date": "2026-12-07",
-          "foreign": -98,
-          "trust": 0,
-          "dealer": 28
-        },
-        {
-          "date": "2026-12-04",
-          "foreign": 70,
-          "trust": 0,
-          "dealer": -6
-        },
-        {
-          "date": "2026-12-03",
-          "foreign": 99,
-          "trust": -1,
-          "dealer": 6
-        },
-        {
-          "date": "2026-12-02",
-          "foreign": -146,
-          "trust": 0,
-          "dealer": 10
-        },
-        {
-          "date": "2026-12-01",
-          "foreign": -44,
-          "trust": 0,
-          "dealer": 12
-        },
-        {
-          "date": "2026-11-30",
-          "foreign": 95,
-          "trust": 0,
-          "dealer": -9
-        },
-        {
-          "date": "2026-11-27",
-          "foreign": -193,
-          "trust": 0,
-          "dealer": 29
-        }
-      ],
-      "etfRebalance": {
-        "type": "buy",
-        "tag": "疑ETF換股買盤",
-        "window": "11～12月高股息/年底ETF換股期",
-        "pattern": "season_buy",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+1.5億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
-      },
-      "ignition": false,
-      "ruleA": false,
-      "valueTrap": false,
-      "bigPlayerExit": false,
-      "climaxVolWarn": false,
-      "avoidCount": 0,
-      "buyMode": null,
-      "overheated": false,
-      "tags": [
-        "投信默默偷買",
-        "疑ETF換股買盤",
-        "跑贏大盤+12%",
-        "投信認真連3買"
-      ],
-      "gates": {
-        "trend": true,
-        "chip": true,
-        "position": true,
-        "trigger": false,
-        "safe": true
-      },
-      "finalScore": 79.4,
-      "reason": "投信連3買(近5日+1.6億)・離月線+6.4%・人潮0.6倍",
-      "industry": "航運",
-      "companyDesc": "航空器機體、零組件及發動機維修、航空器零組件製造及組裝、除許可業務外，得經營非法令禁止或限制之業務"
-    },
-    {
-      "code": "6782",
-      "name": "視陽",
-      "market": "tse",
-      "group": "🔥 強勢挖寶",
-      "date": "2026-12-24",
-      "open": 354.0,
-      "high": 367.5,
-      "low": 351.0,
-      "close": 361.0,
-      "prevClose": 359.0,
-      "change": 2.0,
-      "changePct": 0.56,
-      "volToday": 568,
-      "volMa5": 458,
-      "volRatio": 1.24,
-      "turnoverTodayWan": 20521.3,
-      "avgTurnover5dWan": 15956.9,
-      "lowLiquidity": false,
-      "ma5": 350.0,
-      "ma10": 343.25,
-      "ma20": 332.4,
-      "ma60": 286.67,
-      "maAligned": true,
-      "ma60Cap": false,
-      "defensePrice": 332.4,
-      "defenseText": "安全保護線 332.4 元（一個月平均價；收盤守住就續抱，跌破先賣一半保護錢包）",
-      "vwap": 361.29,
-      "isRedK": true,
-      "closePos": 0.61,
-      "kbarGood": true,
-      "highDropPct": 1.77,
-      "drawdownPct": 0.0,
-      "range20Pct": 17.8,
-      "bias20d": 8.6,
-      "rs20": 19.1,
-      "beatMarket": true,
-      "oscGreenDays": 0,
-      "lights": [
-        true,
-        true,
-        true
-      ],
-      "arrows": [
-        "up",
-        "up",
-        "up"
-      ],
-      "foreignToday": -80,
-      "trustToday": 156,
-      "dealerToday": 43,
-      "foreignAmtWan": -2888.0,
-      "trustAmtWan": 5631.6,
-      "foreignStreak": -1,
-      "trustStreak": 3,
-      "foreign_5d": 207,
-      "trust_5d": 364,
-      "foreign_20d": 863,
-      "trust_20d": 920,
-      "chipDays": [
-        {
-          "date": "2026-12-24",
-          "foreign": -80,
-          "trust": 156,
-          "dealer": 43
-        },
-        {
-          "date": "2026-12-23",
-          "foreign": 61,
-          "trust": 178,
-          "dealer": 14
-        },
-        {
-          "date": "2026-12-22",
-          "foreign": 93,
-          "trust": 30,
-          "dealer": 9
-        },
-        {
-          "date": "2026-12-21",
-          "foreign": -30,
-          "trust": 0,
-          "dealer": 4
-        },
-        {
-          "date": "2026-12-18",
-          "foreign": 163,
-          "trust": 0,
-          "dealer": 10
-        },
-        {
-          "date": "2026-12-17",
-          "foreign": 32,
-          "trust": 0,
-          "dealer": 3
-        },
-        {
-          "date": "2026-12-16",
-          "foreign": 151,
-          "trust": 0,
-          "dealer": 10
-        },
-        {
-          "date": "2026-12-15",
-          "foreign": 64,
-          "trust": 205,
-          "dealer": -70
-        },
-        {
-          "date": "2026-12-14",
-          "foreign": 90,
-          "trust": 0,
-          "dealer": -17
-        },
-        {
-          "date": "2026-12-11",
-          "foreign": -16,
-          "trust": 70,
-          "dealer": -24
-        },
-        {
-          "date": "2026-12-10",
-          "foreign": 136,
-          "trust": 43,
-          "dealer": 26
-        },
-        {
-          "date": "2026-12-09",
-          "foreign": -51,
-          "trust": 0,
-          "dealer": 21
-        },
-        {
-          "date": "2026-12-08",
-          "foreign": 83,
-          "trust": 2,
-          "dealer": -18
-        },
-        {
-          "date": "2026-12-07",
-          "foreign": 11,
-          "trust": 0,
-          "dealer": 1
-        },
-        {
-          "date": "2026-12-04",
-          "foreign": 67,
-          "trust": 0,
-          "dealer": 76
-        },
-        {
-          "date": "2026-12-03",
-          "foreign": 23,
-          "trust": 0,
-          "dealer": 14
-        },
-        {
-          "date": "2026-12-02",
-          "foreign": -51,
-          "trust": 17,
-          "dealer": 34
-        },
-        {
-          "date": "2026-12-01",
-          "foreign": -50,
-          "trust": 219,
-          "dealer": 37
-        },
-        {
-          "date": "2026-11-30",
-          "foreign": 138,
-          "trust": 0,
-          "dealer": 35
-        },
-        {
-          "date": "2026-11-27",
-          "foreign": 29,
-          "trust": 0,
-          "dealer": -6
-        }
-      ],
-      "etfRebalance": {
-        "type": "buy",
-        "tag": "疑ETF換股買盤",
-        "window": "11～12月高股息/年底ETF換股期",
-        "pattern": "season_buy",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信連續買超（近5日+1.3億），可能牽扯 ETF 成分股調整買盤，建議觀察換股期結束後動能是否延續！"
-      },
-      "ignition": false,
-      "ruleA": false,
-      "valueTrap": false,
-      "bigPlayerExit": false,
-      "climaxVolWarn": false,
-      "avoidCount": 0,
-      "buyMode": null,
-      "overheated": false,
-      "tags": [
-        "疑ETF換股買盤",
-        "跑贏大盤+19%",
-        "短中平均線排隊往上",
-        "投信認真連3買"
-      ],
-      "gates": {
-        "trend": true,
-        "chip": true,
-        "position": true,
-        "trigger": false,
-        "safe": true
-      },
-      "finalScore": 95.2,
-      "reason": "投信認真連3買・人潮1.2倍・跑贏大盤+19%",
-      "industry": "生技",
-      "companyDesc": "拋棄式隱形眼鏡製造及銷售"
     }
   ]
 }
