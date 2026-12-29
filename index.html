@@ -128,6 +128,10 @@
           <span>🏦</span>
           <span id="openHoldingsChipBtnText">持股籌碼總表</span>
         </button>
+        <button id="openSoldBtn" onclick="openSoldModal()" class="flex items-center gap-1 px-3 py-2 rounded-full bg-amber-950/90 border border-amber-400/50 text-amber-200 text-xs font-semibold shadow-sm active:scale-95 transition">
+          <span>💰</span>
+          <span id="openSoldBtnText">已賣出</span>
+        </button>
       </div>
       <span id="countdownText" class="text-[11px] text-slate-400 font-mono shrink-0"></span>
     </div>
@@ -315,6 +319,86 @@
       <div id="holdingsChipModalBody" class="overflow-y-auto flex-1"></div>
       <div class="p-3 border-t border-slate-800 shrink-0">
         <button onclick="closeModal('holdingsChipModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">關閉總表</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sold Stocks Post-Sale Tracker Modal (z-40 so stockDetailModal z-50 opens on top) -->
+  <div id="soldModal" onclick="if(event.target===this) closeModal('soldModal')" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-2.5">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden text-xs text-slate-300 shadow-2xl">
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <div class="font-bold text-white text-sm flex items-center gap-1.5">
+            <span>💰 已賣出紀錄・賣後追蹤</span>
+            <span id="soldModalCount" class="text-xs font-mono text-amber-300"></span>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-0.5">追蹤賣掉後是「好險先跑」還是「小賣飛」，點股票可看最新完整數據</p>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="refreshSoldLivePrices()" title="更新已賣出最新現價" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-semibold">🔄 更新現價</button>
+          <button onclick="closeModal('soldModal')" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+        </div>
+      </div>
+      <div id="soldModalBody" class="overflow-y-auto flex-1"></div>
+      <div class="p-3 border-t border-slate-800 shrink-0">
+        <button onclick="closeModal('soldModal')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">關閉已賣出紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sell Settlement Confirm Modal (z-[60] opens on top of stockDetailModal) -->
+  <div id="sellConfirmModal" onclick="if(event.target===this) closeModal('sellConfirmModal')" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-2.5">
+    <div class="bg-slate-900 border border-amber-500/60 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto p-4 text-xs text-slate-300 shadow-2xl">
+      <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-800">
+        <div>
+          <h3 class="text-base font-extrabold text-amber-300">💰 賣出結算・移入「已賣出追蹤」</h3>
+          <div id="sellModalStockLabel" class="text-xs text-slate-300 font-bold mt-0.5">--</div>
+        </div>
+        <button onclick="closeModal('sellConfirmModal')" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">買進均價（選填）</label>
+            <input id="sellBuyPriceInput" type="number" step="0.01" inputmode="decimal" oninput="updateSellPreview()" placeholder="買進價" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="text-[11px] text-amber-300 font-semibold block mb-1">賣出價（預設最新價）</label>
+            <input id="sellPriceInput" type="number" step="0.01" inputmode="decimal" oninput="updateSellPreview()" placeholder="實際賣出價" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-amber-500/60 text-white font-mono font-bold focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] text-slate-400">賣出股數（零股）</label>
+              <div id="sellShareQuickBtns" class="flex items-center gap-1"></div>
+            </div>
+            <input id="sellSharesInput" type="number" step="1" inputmode="numeric" oninput="updateSellPreview()" placeholder="賣出股數" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">賣出日期</label>
+            <input id="sellDateInput" type="date" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-slate-400 block mb-1">賣出筆記（選填）</label>
+          <input id="sellNoteInput" type="text" placeholder="例如：到達目標先獲利了結 / 破月線停損" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div id="sellPnlPreview" class="p-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] leading-relaxed"></div>
+
+        <label class="flex items-start gap-2 p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/70 cursor-pointer">
+          <input id="sellRemoveFromListChk" type="checkbox" checked class="mt-0.5 rounded border-slate-600 text-amber-500 focus:ring-0" />
+          <span id="sellRemoveFromListLabel" class="text-[11px] text-slate-200 leading-snug">全部賣出時，同時從「我的股票」列表移出（仍會留在「💰 已賣出」幫你追蹤賣後走勢，隨時可一鍵復原）</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="closeModal('sellConfirmModal')" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">取消</button>
+          <button onclick="confirmSellStock()" class="py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-extrabold active:scale-95">✅ 確認賣出並追蹤</button>
+        </div>
       </div>
     </div>
   </div>
@@ -510,6 +594,8 @@
     const STORAGE_OBSERVE_TRASH = 'stock_radar_observe_trash_v1';
     const STORAGE_FRIENDS = 'stock_radar_friends_v1';
     const STORAGE_FRIENDS_TRASH = 'stock_radar_friends_trash_v1';
+    const STORAGE_SOLD = 'stock_radar_sold_v1';
+    const STORAGE_HIDDEN_BASE = 'stock_radar_hidden_base_v1';
     const STORAGE_STOCK_INFO_CACHE = 'stock_radar_stock_info_cache_v1';
     const STORAGE_PERSONAL = 'stock_radar_personal_v6';
     const STORAGE_PRIVATE_ONLY = 'stock_radar_private_only_v6';
@@ -556,6 +642,9 @@
       observeTrashOpen: false,
       friendsList: [],
       friendsTrash: loadJsonArray(STORAGE_FRIENDS_TRASH),
+      soldList: loadJsonArray(STORAGE_SOLD),
+      hiddenBaseCodes: loadJsonArray(STORAGE_HIDDEN_BASE),
+      sellingCode: null,
       lastUndoType: 'observe', // 'observe' | 'friends'
       undoToastTimer: null,
       stockNotes: loadJsonObject(STORAGE_NOTES),
@@ -1036,6 +1125,8 @@
         STORAGE_OBSERVE_TRASH,
         STORAGE_FRIENDS,
         STORAGE_FRIENDS_TRASH,
+        STORAGE_SOLD,
+        STORAGE_HIDDEN_BASE,
         STORAGE_STOCK_INFO_CACHE,
         STORAGE_GEMS_CACHE,
         STORAGE_NOTES,
@@ -2922,6 +3013,10 @@
           shares: sharesRaw > 0 ? sharesRaw : 0,
           targetPrice: targetRaw > 0 ? targetRaw : 0
         };
+        if ((appState.hiddenBaseCodes || []).includes(code)) {
+          appState.hiddenBaseCodes = appState.hiddenBaseCodes.filter(c => c !== code);
+          saveHiddenBaseCodes();
+        }
       }
       localStorage.setItem(STORAGE_NOTES, JSON.stringify(appState.stockNotes));
 
@@ -3570,6 +3665,11 @@
                   [0.2, '2折 (0.0285%)']
                 ].map(([v, label]) => `<option value="${v}" ${Math.abs((appState.feeDiscount ?? 0.6) - v) < 0.005 ? 'selected' : ''}>${label}</option>`).join('')}
               </select>
+            </div>
+            <div class="pt-1.5 border-t border-slate-700/60 flex items-center justify-between gap-2">
+              <button onclick="openSellModal('${stock.code}')" class="w-full py-2 rounded-xl bg-amber-950/90 hover:bg-amber-900/90 border border-amber-500/60 text-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                <span>💰 我已賣出（移出並放入「已賣出」追蹤）</span>
+              </button>
             </div>
           </div>
         </div>
@@ -4333,7 +4433,8 @@
       if (appState.mainTab === 'friends') return appState.friendsList;
       if (appState.privateOnly) return appState.personalStocks;
       const personalCodes = new Set(appState.personalStocks.map(s => s.code));
-      const filteredBase = appState.baseWatchlist.filter(s => !personalCodes.has(s.code));
+      const hiddenBase = new Set(appState.hiddenBaseCodes || []);
+      const filteredBase = appState.baseWatchlist.filter(s => !personalCodes.has(s.code) && !hiddenBase.has(s.code));
       return [...appState.personalStocks, ...filteredBase];
     }
 
@@ -4562,10 +4663,462 @@
       `;
     }
 
+    // ==========================================
+    // 12B. Sell Settlement & Post-Sale Tracker (💰 已賣出追蹤)
+    // ==========================================
+    function saveSoldList() {
+      localStorage.setItem(STORAGE_SOLD, JSON.stringify(appState.soldList));
+    }
+
+    function saveHiddenBaseCodes() {
+      localStorage.setItem(STORAGE_HIDDEN_BASE, JSON.stringify([...new Set(appState.hiddenBaseCodes || [])]));
+    }
+
+    function openSellModal(code) {
+      const stock = findActiveStockByCode(code);
+      if (!stock) return;
+      appState.sellingCode = code;
+      const note = appState.stockNotes[code] || {};
+      const tw = getTaiwanNowParts();
+      const pad = (n) => String(n).padStart(2, '0');
+      const today = `${tw.year}-${pad(tw.month)}-${pad(tw.day)}`;
+
+      document.getElementById('sellModalStockLabel').textContent = `${stock.name} (${stock.code})・目前價 ${stock.price > 0 ? stock.price.toFixed(2) + ' 元' : '--'}`;
+      document.getElementById('sellBuyPriceInput').value = note.costPrice > 0 ? note.costPrice : '';
+      document.getElementById('sellPriceInput').value = stock.price > 0 ? stock.price : '';
+      document.getElementById('sellSharesInput').value = note.shares > 0 ? note.shares : '';
+      document.getElementById('sellDateInput').value = today;
+      document.getElementById('sellNoteInput').value = note.tipster || '';
+
+      const quickEl = document.getElementById('sellShareQuickBtns');
+      if (quickEl) {
+        if (note.shares > 1) {
+          const half = Math.max(1, Math.floor(note.shares / 2));
+          quickEl.innerHTML = `
+            <button type="button" onclick="setSellQuickShares(${half})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 border border-slate-700">賣一半</button>
+            <button type="button" onclick="setSellQuickShares(${note.shares})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-amber-300 border border-slate-700">全賣</button>
+          `;
+        } else {
+          quickEl.innerHTML = '';
+        }
+      }
+
+      const rmChk = document.getElementById('sellRemoveFromListChk');
+      if (rmChk) rmChk.checked = true;
+
+      updateSellPreview();
+      openModal('sellConfirmModal');
+    }
+
+    function setSellQuickShares(n) {
+      const el = document.getElementById('sellSharesInput');
+      if (el) {
+        el.value = n;
+        updateSellPreview();
+      }
+    }
+
+    function updateSellPreview() {
+      const code = appState.sellingCode;
+      const previewEl = document.getElementById('sellPnlPreview');
+      if (!code || !previewEl) return;
+
+      const buyP = parseFloat(document.getElementById('sellBuyPriceInput')?.value || '');
+      const sellP = parseFloat(document.getElementById('sellPriceInput')?.value || '');
+      const sellShares = parseInt(document.getElementById('sellSharesInput')?.value || '0', 10) || 0;
+      const note = appState.stockNotes[code] || {};
+      const origShares = Number(note.shares || 0);
+      const isPartial = origShares > 0 && sellShares > 0 && sellShares < origShares;
+
+      const rmLbl = document.getElementById('sellRemoveFromListLabel');
+      if (rmLbl) {
+        rmLbl.textContent = isPartial
+          ? `這次只賣出 ${sellShares} 股（還剩 ${origShares - sellShares} 股，會留在持股裡不移除，僅將這批賣出記入「💰 已賣出」追蹤）`
+          : '全部賣出時，同時從「我的股票」列表移出（仍會留在「💰 已賣出」幫你追蹤賣後走勢，隨時可一鍵復原）';
+      }
+
+      if (!(sellP > 0)) {
+        previewEl.innerHTML = '<span class="text-slate-400">請輸入賣出價，就會自動幫你預估扣完手續費與證交稅後的實領損益。</span>';
+        return;
+      }
+
+      if (buyP > 0) {
+        const pnl = calcHoldingPnl(code, buyP, sellShares, sellP);
+        const isPos = pnl.netPct >= 0;
+        const col = isPos ? 'text-rose-300' : 'text-emerald-300';
+        const taxLabel = pnl.isEtf ? '0.1% ETF稅' : '0.3%';
+        const discLabel = pnl.discount >= 1 ? '原價' : `${Number((pnl.discount * 10).toFixed(1))}折`;
+        if (sellShares > 0) {
+          const netPos = pnl.netPnl >= 0;
+          const netCol = netPos ? 'text-rose-300' : 'text-emerald-300';
+          previewEl.innerHTML = `
+            <div class="font-bold ${netCol} flex items-center gap-1">
+              ${renderSignalArrow(netPos, 'xs')}
+              <span>預估實領${netPos ? '淨賺' : '淨虧'} ${netPos ? '+' : ''}${pnl.netPnl.toLocaleString()} 元（${isPos ? '+' : ''}${pnl.netPct.toFixed(2)}%）</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1">🧾 純價差 ${pnl.grossPnl >= 0 ? '+' : ''}${pnl.grossPnl.toLocaleString()} 元｜手續費(${discLabel}) -${pnl.buyFee + pnl.sellFee}｜證交稅(${taxLabel}) -${pnl.sellTax}</div>
+          `;
+        } else {
+          previewEl.innerHTML = `
+            <div class="font-bold ${col} flex items-center gap-1">
+              ${renderSignalArrow(isPos, 'xs')}
+              <span>預估實領報酬率 ${isPos ? '+' : ''}${pnl.netPct.toFixed(2)}%（已估扣手續費 ${discLabel}＋證交稅 ${taxLabel}）</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">若補填賣出股數（零股），會一併算出實領幾元喔！</div>
+          `;
+        }
+      } else {
+        previewEl.innerHTML = `<div class="text-slate-300">📌 將以賣出價 <b class="text-amber-300">${sellP.toFixed(2)} 元</b> 存入「💰 已賣出」追蹤賣後漲跌（未填買價則不計算損益）。</div>`;
+      }
+    }
+
+    function confirmSellStock() {
+      const code = appState.sellingCode;
+      const stock = findActiveStockByCode(code);
+      if (!code || !stock) return;
+
+      const buyPrice = parseFloat(document.getElementById('sellBuyPriceInput')?.value || '') || 0;
+      const sellPrice = parseFloat(document.getElementById('sellPriceInput')?.value || '') || 0;
+      const sellShares = parseInt(document.getElementById('sellSharesInput')?.value || '0', 10) || 0;
+      const sellDate = (document.getElementById('sellDateInput')?.value || '').slice(0, 10);
+      const sellNote = (document.getElementById('sellNoteInput')?.value || '').trim();
+      const removeFromList = Boolean(document.getElementById('sellRemoveFromListChk')?.checked);
+
+      if (!(sellPrice > 0)) {
+        alert('請輸入賣出價喔！');
+        return;
+      }
+
+      const origNote = appState.stockNotes[code] ? JSON.parse(JSON.stringify(appState.stockNotes[code])) : null;
+      const origShares = Number(origNote?.shares || 0);
+      const isPartial = origShares > 0 && sellShares > 0 && sellShares < origShares;
+
+      let netPnl = null;
+      let netPct = null;
+      let totalFees = 0;
+      if (buyPrice > 0) {
+        const pnl = calcHoldingPnl(code, buyPrice, sellShares, sellPrice);
+        netPct = Number(pnl.netPct.toFixed(2));
+        if (sellShares > 0) {
+          netPnl = pnl.netPnl;
+          totalFees = pnl.totalFees;
+        }
+      }
+
+      const wasPersonal = appState.personalStocks.some(s => s.code === code);
+      const wasBase = appState.baseWatchlist.some(s => s.code === code);
+      const wasFriend = appState.friendsList.some(f => f.code === code);
+      const personalSnap = wasPersonal ? JSON.parse(JSON.stringify(appState.personalStocks.find(s => s.code === code))) : null;
+
+      const record = {
+        id: `${code}_${Date.now()}`,
+        code,
+        name: stock.name || code,
+        buyPrice,
+        sellPrice,
+        shares: sellShares,
+        sellDate: sellDate || appState.dataDate || '',
+        note: sellNote,
+        netPnl,
+        netPct,
+        totalFees,
+        lastPrice: stock.price > 0 ? stock.price : sellPrice,
+        lastPriceUpdatedAt: Date.now(),
+        isPartial,
+        origNote,
+        wasPersonal,
+        wasBase,
+        wasFriend,
+        personalSnap
+      };
+
+      appState.soldList.unshift(record);
+      saveSoldList();
+
+      if (isPartial) {
+        // 分批賣出：保留剩餘股數
+        appState.stockNotes[code] = {
+          ...origNote,
+          shares: origShares - sellShares
+        };
+        localStorage.setItem(STORAGE_NOTES, JSON.stringify(appState.stockNotes));
+      } else {
+        // 全部賣出：清除持股筆記與移動保護線
+        delete appState.stockNotes[code];
+        delete appState.trailingDefenses[code];
+        localStorage.setItem(STORAGE_NOTES, JSON.stringify(appState.stockNotes));
+        localStorage.setItem(STORAGE_TRAILING_DEFENSE, JSON.stringify(appState.trailingDefenses));
+
+        if (removeFromList) {
+          if (wasPersonal) {
+            appState.personalStocks = appState.personalStocks.filter(s => s.code !== code);
+            localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
+          }
+          if (wasBase && !appState.hiddenBaseCodes.includes(code)) {
+            appState.hiddenBaseCodes.push(code);
+            saveHiddenBaseCodes();
+          }
+          if (wasFriend && appState.mainTab === 'friends') {
+            appState.friendsList = appState.friendsList.filter(f => f.code !== code);
+            localStorage.setItem(STORAGE_FRIENDS, JSON.stringify(appState.friendsList));
+          }
+        }
+      }
+
+      closeModal('sellConfirmModal');
+      closeModal('stockDetailModal');
+      renderPersonalManagerList();
+      renderAll();
+      setBanner(`✅ 已將 ${stock.name} (${code}) 移入「💰 已賣出」追蹤！`, 'good');
+      openSoldModal();
+    }
+
+    function openSoldModal() {
+      renderSoldModal();
+      openModal('soldModal');
+      refreshSoldLivePrices();
+    }
+
+    function getSoldCurrentPrice(rec) {
+      const liveMatch = [...appState.baseWatchlist, ...appState.personalStocks, ...appState.gemsList, ...appState.observeList, ...appState.friendsList]
+        .find(s => s.code === rec.code && s.price > 0);
+      if (liveMatch) return liveMatch.price;
+      return Number(rec.lastPrice || rec.sellPrice || 0);
+    }
+
+    async function refreshSoldLivePrices() {
+      if (!appState.soldList || appState.soldList.length === 0) return;
+      const uniqueCodes = [...new Set(appState.soldList.map(r => r.code).filter(Boolean))];
+      let updated = false;
+      for (let i = 0; i < uniqueCodes.length; i += 4) {
+        const batch = uniqueCodes.slice(i, i + 4);
+        const results = await Promise.all(batch.map(c => fetchSingleTickerLive(c)));
+        batch.forEach((code, idx) => {
+          const q = results[idx];
+          if (q && q.price > 0) {
+            updated = true;
+            appState.soldList.filter(r => r.code === code).forEach(r => {
+              r.lastPrice = q.price;
+              r.lastPriceUpdatedAt = Date.now();
+              if (r.name === r.code && q.name && q.name !== code) r.name = q.name;
+            });
+          }
+        });
+      }
+      if (updated) {
+        saveSoldList();
+        renderSoldModal();
+      }
+    }
+
+    async function openSoldStockDetail(code) {
+      let stock = findActiveStockByCode(code);
+      if (!stock) {
+        const rec = appState.soldList.find(r => r.code === code);
+        stock = await fetchEnrichedStock(code, rec ? rec.name : '', '已賣出追蹤');
+        if (stock && stock.price > 0 && rec) {
+          appState.soldList.filter(r => r.code === code).forEach(r => {
+            r.lastPrice = stock.price;
+            r.lastPriceUpdatedAt = Date.now();
+          });
+          saveSoldList();
+        }
+        appState.tipCheckedStock = stock;
+      }
+      if (stock) {
+        openStockDetail(code);
+      }
+    }
+
+    async function addSoldStockToObserve(code) {
+      if (appState.observeList.some(o => o.code === code)) {
+        alert('這檔已經在「👀 先觀察」裡囉！');
+        return;
+      }
+      const rec = appState.soldList.find(r => r.code === code);
+      let entry = findActiveStockByCode(code);
+      if (entry) {
+        entry = JSON.parse(JSON.stringify(entry));
+      } else {
+        entry = await fetchEnrichedStock(code, rec ? rec.name : '', '先觀察');
+      }
+      const tw = getTaiwanNowParts();
+      const pad = (n) => String(n).padStart(2, '0');
+      const today = `${tw.year}-${pad(tw.month)}-${pad(tw.day)}`;
+      appState.observeList.unshift({
+        ...entry,
+        lockedPrice: entry.price || (rec ? rec.lastPrice : 0),
+        lockedDate: today
+      });
+      localStorage.setItem(STORAGE_OBSERVE, JSON.stringify(appState.observeList));
+      renderAll();
+      renderSoldModal();
+    }
+
+    function restoreSoldRecordToHolding(recordId) {
+      const idx = appState.soldList.findIndex(r => r.id === recordId);
+      if (idx < 0) return;
+      const rec = appState.soldList[idx];
+      if (!confirm(`要把「${rec.name} (${rec.code})」從已賣出復原回原本的持股清單嗎？`)) return;
+
+      appState.soldList.splice(idx, 1);
+      saveSoldList();
+
+      if (rec.wasBase) {
+        appState.hiddenBaseCodes = (appState.hiddenBaseCodes || []).filter(c => c !== rec.code);
+        saveHiddenBaseCodes();
+      }
+      if (rec.wasPersonal && rec.personalSnap && !appState.personalStocks.some(s => s.code === rec.code)) {
+        appState.personalStocks.unshift(rec.personalSnap);
+        localStorage.setItem(STORAGE_PERSONAL, JSON.stringify(appState.personalStocks));
+      }
+      if (rec.origNote) {
+        appState.stockNotes[rec.code] = rec.origNote;
+        localStorage.setItem(STORAGE_NOTES, JSON.stringify(appState.stockNotes));
+      }
+
+      renderPersonalManagerList();
+      renderAll();
+      renderSoldModal();
+    }
+
+    function deleteSoldRecord(recordId) {
+      const idx = appState.soldList.findIndex(r => r.id === recordId);
+      if (idx < 0) return;
+      const rec = appState.soldList[idx];
+      if (!confirm(`確定要刪除「${rec.name} (${rec.code}) ${rec.sellDate || ''}」這筆已賣出紀錄嗎？`)) return;
+      appState.soldList.splice(idx, 1);
+      saveSoldList();
+      renderAll();
+      renderSoldModal();
+    }
+
+    function renderSoldModal() {
+      const list = appState.soldList || [];
+      const btnText = document.getElementById('openSoldBtnText');
+      if (btnText) btnText.textContent = list.length > 0 ? `已賣出 (${list.length})` : '已賣出';
+      const countEl = document.getElementById('soldModalCount');
+      if (countEl) countEl.textContent = list.length > 0 ? `(${list.length} 筆)` : '';
+      const body = document.getElementById('soldModalBody');
+      if (!body) return;
+
+      if (list.length === 0) {
+        body.innerHTML = `
+          <div class="p-6 text-center text-xs text-slate-400 leading-relaxed">
+            <div class="text-2xl mb-2">💰</div>
+            <div class="font-bold text-slate-200 mb-1">目前還沒有「已賣出」紀錄</div>
+            <p>點開任一檔你賣掉的股票，滑到下方「📝 我的持股筆記」按 <b class="text-amber-300">「💰 我已賣出」</b>，就會幫你移出持股清單並收錄在這裡，繼續追蹤它賣掉後是繼續漲還是跌下來！</p>
+          </div>
+        `;
+        return;
+      }
+
+      // 統計總已實現淨損益與勝率
+      let totalNetPnl = 0;
+      let hasAmtCount = 0;
+      let winCnt = 0;
+      let judgedCnt = 0;
+      list.forEach(r => {
+        if (typeof r.netPnl === 'number' && Number.isFinite(r.netPnl)) {
+          totalNetPnl += r.netPnl;
+          hasAmtCount++;
+        }
+        if (typeof r.netPct === 'number' && Number.isFinite(r.netPct)) {
+          judgedCnt++;
+          if (r.netPct >= 0) winCnt++;
+        }
+      });
+      const winRateTxt = judgedCnt > 0 ? `${Math.round((winCnt / judgedCnt) * 100)}%（${winCnt}勝${judgedCnt - winCnt}負）` : '--';
+      const totalPos = totalNetPnl >= 0;
+      const totalCol = totalPos ? 'text-rose-300' : 'text-emerald-300';
+
+      const cardsHtml = list.map(rec => {
+        const curPrice = getSoldCurrentPrice(rec);
+        const afterDiffPct = (curPrice > 0 && rec.sellPrice > 0)
+          ? ((curPrice - rec.sellPrice) / rec.sellPrice) * 100
+          : null;
+
+        let afterBadgeHtml = '';
+        if (afterDiffPct !== null) {
+          if (afterDiffPct >= 2) {
+            afterBadgeHtml = `<span class="inline-flex items-center gap-0.5 text-rose-300 font-bold">${renderSignalArrow(true, 'xs')}賣後又漲 +${afterDiffPct.toFixed(1)}%（小賣飛 😅）</span>`;
+          } else if (afterDiffPct <= -2) {
+            afterBadgeHtml = `<span class="inline-flex items-center gap-0.5 text-emerald-300 font-bold">${renderSignalArrow(false, 'xs')}賣後跌 ${afterDiffPct.toFixed(1)}%（好險先跑 🎉）</span>`;
+          } else {
+            afterBadgeHtml = `<span class="text-slate-300 font-semibold">賣後平盤 (${afterDiffPct >= 0 ? '+' : ''}${afterDiffPct.toFixed(1)}%)</span>`;
+          }
+        }
+
+        let tradeResultHtml = `<span class="text-slate-300">賣出價 <b class="text-white font-mono">${Number(rec.sellPrice).toFixed(2)}</b></span>`;
+        if (rec.buyPrice > 0 && rec.netPct !== null) {
+          const isWin = rec.netPct >= 0;
+          const resCol = isWin ? 'text-rose-300' : 'text-emerald-300';
+          const amtTxt = (typeof rec.netPnl === 'number' && Number.isFinite(rec.netPnl))
+            ? `${rec.netPnl >= 0 ? '+' : ''}${rec.netPnl.toLocaleString()}元 / `
+            : '';
+          tradeResultHtml = `
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-slate-400 font-mono text-[11px]">買 ${Number(rec.buyPrice).toFixed(2)} → 賣 <b class="text-white">${Number(rec.sellPrice).toFixed(2)}</b>${rec.shares > 0 ? ` (${rec.shares}股)` : ''}</span>
+              <span class="inline-flex items-center gap-0.5 font-mono font-bold ${resCol}">${renderSignalArrow(isWin, 'xs')}${amtTxt}${isWin ? '+' : ''}${Number(rec.netPct).toFixed(1)}%</span>
+            </div>
+          `;
+        }
+
+        const isObs = appState.observeList.some(o => o.code === rec.code);
+
+        return `
+          <div class="p-3 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="openSoldStockDetail('${rec.code}')" class="text-left flex items-baseline gap-1.5 hover:opacity-85">
+                <span class="text-sm font-bold text-white">${escapeHTML(rec.name)}</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHTML(rec.code)}</span>
+                ${rec.isPartial ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-sky-950 text-sky-300 border border-sky-700/60">分批賣</span>' : ''}
+              </button>
+              <span class="text-[10px] font-mono text-slate-400">${escapeHTML(rec.sellDate || '')} 賣出</span>
+            </div>
+
+            ${tradeResultHtml}
+
+            <div class="px-2.5 py-1.5 rounded-lg bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2 text-[11px] flex-wrap">
+              <span class="text-slate-400">賣後現價 <b class="text-white font-mono">${curPrice > 0 ? curPrice.toFixed(2) : '--'}</b></span>
+              ${afterBadgeHtml}
+            </div>
+
+            ${rec.note ? `<div class="text-[11px] text-amber-200/85">📝 ${escapeHTML(rec.note)}</div>` : ''}
+
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <button onclick="openSoldStockDetail('${rec.code}')" class="flex-1 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold active:scale-95">📋 看最新數據</button>
+              <button onclick="addSoldStockToObserve('${rec.code}')" class="px-2.5 py-1.5 rounded-lg bg-sky-950/80 hover:bg-sky-900 border border-sky-600/50 text-sky-200 text-[11px] font-semibold active:scale-95">${isObs ? '👀觀察中' : '👀 加觀察'}</button>
+              <button onclick="restoreSoldRecordToHolding('${rec.id}')" title="復原回原本持股" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-semibold active:scale-95">↩️ 復原</button>
+              <button onclick="deleteSoldRecord('${rec.id}')" title="刪除這筆紀錄" class="px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-rose-300 text-[11px]">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="px-3.5 py-2.5 bg-slate-950/75 border-b border-slate-800 grid grid-cols-2 gap-2">
+          <div>
+            <div class="text-[10px] text-slate-400">累計已實現實領損益</div>
+            <div class="text-sm font-extrabold font-mono ${hasAmtCount > 0 ? totalCol : 'text-slate-300'} mt-0.5">
+              ${hasAmtCount > 0 ? `${totalPos ? '+' : ''}${totalNetPnl.toLocaleString()} 元` : '尚未填股數'}
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">歷史勝率</div>
+            <div class="text-xs font-bold text-amber-200 mt-0.5">${winRateTxt}</div>
+          </div>
+        </div>
+        <div>${cardsHtml}</div>
+      `;
+    }
+
     function renderAll() {
+      const hiddenBase = new Set(appState.hiddenBaseCodes || []);
+      const visibleBase = appState.baseWatchlist.filter(s => !hiddenBase.has(s.code));
       const watchCount = appState.privateOnly
         ? appState.personalStocks.length
-        : new Set([...appState.personalStocks.map(s => s.code), ...appState.baseWatchlist.map(s => s.code)]).size;
+        : new Set([...appState.personalStocks.map(s => s.code), ...visibleBase.map(s => s.code)]).size;
       document.getElementById('count-watchlist').textContent = `(${watchCount})`;
       const gemsShownCount = appState.gemsFilterMode === 'top50_or_ai'
         ? appState.gemsList.filter(isTop50OrAiStock).length
@@ -4574,6 +5127,8 @@
       document.getElementById('count-observe').textContent = `(${appState.observeList.length})`;
       const friendCountEl = document.getElementById('count-friends');
       if (friendCountEl) friendCountEl.textContent = `(${appState.friendsList.length})`;
+      const soldBtnTxt = document.getElementById('openSoldBtnText');
+      if (soldBtnTxt) soldBtnTxt.textContent = (appState.soldList && appState.soldList.length > 0) ? `已賣出 (${appState.soldList.length})` : '已賣出';
 
       ['watchlist', 'gems', 'observe', 'friends'].forEach(t => {
         const btn = document.getElementById(`tab-${t}`);
