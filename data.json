@@ -1,6 +1,6 @@
 {
   "tradeDate": "2026-12-29",
-  "updatedAt": "2026-12-29 17:25",
+  "updatedAt": "2026-12-29 22:16",
   "etfRebalanceWindow": {
     "active": true,
     "label": "11～12月高股息/年底ETF換股期",
@@ -11,7 +11,7 @@
     "isGood": true,
     "badge": "昨晚美股平平的・看台灣股票各自表現",
     "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
-    "updatedAt": "12/29 17:25",
+    "updatedAt": "12/29 22:16",
     "usTradeDate": "12/28(一)",
     "marketState": "closed",
     "stateLabel": "美股 12/28(一) 已收盤",
@@ -128,21 +128,21 @@
         "down"
       ],
       "foreignToday": -655,
-      "trustToday": 694,
+      "trustToday": 690,
       "dealerToday": 953,
       "foreignAmtWan": -140170.0,
-      "trustAmtWan": 148516.0,
+      "trustAmtWan": 147660.0,
       "foreignStreak": -2,
       "trustStreak": 3,
       "foreign_5d": -8427,
-      "trust_5d": 2023,
+      "trust_5d": 2019,
       "foreign_20d": -40591,
-      "trust_20d": -5571,
+      "trust_20d": -5575,
       "chipDays": [
         {
           "date": "2026-12-29",
           "foreign": -655,
-          "trust": 694,
+          "trust": 690,
           "dealer": 953
         },
         {
@@ -265,7 +265,7 @@
         "tag": "疑ETF換股買盤",
         "window": "11～12月高股息/年底ETF換股期",
         "pattern": "counter_buy",
-        "reason": "正值11～12月高股息/年底ETF換股期，投信大買（+43.3億）但外資反向大賣（-180.3億）出現土洋對作，高度疑似 ETF 換股接盤，小心換股結束後拉回！"
+        "reason": "正值11～12月高股息/年底ETF換股期，投信大買（+43.2億）但外資反向大賣（-180.3億）出現土洋對作，高度疑似 ETF 換股接盤，小心換股結束後拉回！"
       },
       "ignition": false,
       "ruleA": false,
@@ -1171,18 +1171,24 @@
         "down",
         "down"
       ],
-      "foreignToday": 4,
+      "foreignToday": 22,
       "trustToday": 0,
       "dealerToday": 0,
-      "foreignAmtWan": 8.5,
+      "foreignAmtWan": 46.8,
       "trustAmtWan": 0.0,
-      "foreignStreak": 0,
+      "foreignStreak": 1,
       "trustStreak": 0,
-      "foreign_5d": 36,
+      "foreign_5d": 9,
       "trust_5d": 0,
-      "foreign_20d": 123,
+      "foreign_20d": 52,
       "trust_20d": 0,
       "chipDays": [
+        {
+          "date": "2026-12-29",
+          "foreign": 22,
+          "trust": 0,
+          "dealer": 0
+        },
         {
           "date": "2026-12-28",
           "foreign": 4,
@@ -1296,12 +1302,6 @@
           "foreign": 31,
           "trust": 0,
           "dealer": 0
-        },
-        {
-          "date": "2026-11-30",
-          "foreign": 93,
-          "trust": 0,
-          "dealer": 0
         }
       ],
       "etfRebalance": null,
@@ -1375,21 +1375,21 @@
         "down"
       ],
       "foreignToday": 89,
-      "trustToday": 0,
+      "trustToday": 2,
       "dealerToday": 1,
       "foreignAmtWan": 22739.5,
-      "trustAmtWan": 0.0,
+      "trustAmtWan": 511.0,
       "foreignStreak": 3,
       "trustStreak": 0,
       "foreign_5d": 316,
-      "trust_5d": -553,
+      "trust_5d": -551,
       "foreign_20d": -598,
-      "trust_20d": -392,
+      "trust_20d": -390,
       "chipDays": [
         {
           "date": "2026-12-29",
           "foreign": 89,
-          "trust": 0,
+          "trust": 2,
           "dealer": 1
         },
         {
