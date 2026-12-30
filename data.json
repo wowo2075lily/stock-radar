@@ -1,6 +1,6 @@
 {
   "tradeDate": "2026-12-30",
-  "updatedAt": "2026-12-30 17:20",
+  "updatedAt": "2026-12-30 22:19",
   "etfRebalanceWindow": {
     "active": true,
     "label": "11～12月高股息/年底ETF換股期",
@@ -11,7 +11,7 @@
     "isGood": true,
     "badge": "昨晚美股平平的・看台灣股票各自表現",
     "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
-    "updatedAt": "12/30 17:20",
+    "updatedAt": "12/30 22:19",
     "usTradeDate": "12/29(二)",
     "marketState": "closed",
     "stateLabel": "美股 12/29(二) 已收盤",
@@ -1168,18 +1168,24 @@
         "down",
         "down"
       ],
-      "foreignToday": 22,
+      "foreignToday": -5,
       "trustToday": 0,
       "dealerToday": 0,
-      "foreignAmtWan": 47.0,
+      "foreignAmtWan": -10.7,
       "trustAmtWan": 0.0,
-      "foreignStreak": 1,
+      "foreignStreak": 0,
       "trustStreak": 0,
-      "foreign_5d": 9,
+      "foreign_5d": -6,
       "trust_5d": 0,
-      "foreign_20d": 52,
+      "foreign_20d": 16,
       "trust_20d": 0,
       "chipDays": [
+        {
+          "date": "2026-12-30",
+          "foreign": -5,
+          "trust": 0,
+          "dealer": 0
+        },
         {
           "date": "2026-12-29",
           "foreign": 22,
@@ -1293,25 +1299,21 @@
           "foreign": 5,
           "trust": 0,
           "dealer": 0
-        },
-        {
-          "date": "2026-12-01",
-          "foreign": 31,
-          "trust": 0,
-          "dealer": 0
         }
       ],
       "etfRebalance": null,
       "ignition": false,
       "ruleA": false,
-      "valueTrap": false,
+      "valueTrap": true,
       "bigPlayerExit": false,
       "climaxVolWarn": false,
-      "avoidCount": 0,
+      "avoidCount": 1,
       "buyMode": null,
       "overheated": false,
       "tags": [
-        "太冷門不好賣"
+        "太冷門不好賣",
+        "假便宜別接刀",
+        "壞消息避開×1"
       ],
       "gates": {
         "trend": false,
@@ -3225,7 +3227,7 @@
       "foreignAmtWan": 43718.8,
       "trustAmtWan": 10181.2,
       "foreignStreak": 1,
-      "trustStreak": 7,
+      "trustStreak": 10,
       "foreign_5d": 4023,
       "trust_5d": 13508,
       "foreign_20d": 24180,
@@ -3373,7 +3375,7 @@
         "可以考慮買・剛突破",
         "跑贏大盤+16%",
         "短中平均線排隊往上",
-        "投信認真連7買"
+        "投信認真連10買"
       ],
       "gates": {
         "trend": true,
@@ -3383,7 +3385,7 @@
         "safe": true
       },
       "finalScore": 147.0,
-      "reason": "投信連7買(近5日+8.2億)・離月線+6.8%・人潮2.0倍",
+      "reason": "投信連10買(近5日+8.2億)・離月線+6.8%・人潮2.0倍",
       "industry": "航運",
       "companyDesc": "國內外水上貨運、客運業務之經營、倉庫、碼頭、拖船、駁船、貨櫃集散場站業務之經營、船舶、貨櫃及車架之修理、租賃、買賣業務之經營"
     },
@@ -3440,7 +3442,7 @@
       "dealerToday": 513,
       "foreignAmtWan": 17023.7,
       "trustAmtWan": -43.4,
-      "foreignStreak": 7,
+      "foreignStreak": 9,
       "trustStreak": 0,
       "foreign_5d": 4417,
       "trust_5d": 82,
@@ -3582,7 +3584,7 @@
         "可以考慮買・剛突破",
         "跑贏大盤+13%",
         "短中平均線排隊往上",
-        "外資認真連7買"
+        "外資認真連9買"
       ],
       "gates": {
         "trend": true,
@@ -3592,7 +3594,7 @@
         "safe": true
       },
       "finalScore": 140.0,
-      "reason": "外資連7買(近5日+4.7億)・離月線+6.2%・人潮1.5倍",
+      "reason": "外資連9買(近5日+4.7億)・離月線+6.2%・人潮1.5倍",
       "industry": "航運",
       "companyDesc": "船舶運送業、船務代理業、其他批發業零售業、船舶及其零件批發業、船舶及其零件零售業、貨櫃集散站經營業、船舶及貨櫃出租業、船舶貨物裝卸承攬業、除許可業務外得經營法令非禁止或限制之業務"
     },
