@@ -1,6 +1,6 @@
 {
   "tradeDate": "2026-12-31",
-  "updatedAt": "2027-01-02 04:57",
+  "updatedAt": "2027-01-02 14:54",
   "etfRebalanceWindow": {
     "active": true,
     "label": "11～12月高股息/年底ETF換股期",
@@ -11,7 +11,7 @@
     "isGood": true,
     "badge": "昨晚美股平平的・看台灣股票各自表現",
     "advice": "昨晚美股漲跌不大，台股看每檔股票自己的紅綠箭頭與大老闆有沒有在買就好。",
-    "updatedAt": "01/02 04:57",
+    "updatedAt": "01/02 14:54",
     "usTradeDate": "12/31(四)",
     "marketState": "closed",
     "stateLabel": "美股 12/31(四) 已收盤",
